@@ -128,7 +128,7 @@ export class DashboardComponent {
       }
       return;
     }
-    // Number keys 1 to 4 open the matching card.
+    // Number keys open the matching card.
     const card = this.cards().find(item => item.shortcut === event.key);
     if (card) {
       event.preventDefault();

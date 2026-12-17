@@ -10,8 +10,8 @@
     <div class="field-row">
       <div class="color-field">
         <tui-textfield [tuiTextfieldCleaner]="false" [invalid]="invalid()">
-          <label tuiLabel>Color</label>
-          <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="text()" (ngModelChange)="onText($event)"
+          <label tuiLabel for="inspector-color">Color</label>
+          <input id="inspector-color" tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="text()" (ngModelChange)="onText($event)"
             [attr.aria-invalid]="invalid()" aria-describedby="color-help" placeholder="#9575CD, rgb(...), hsl(...), oklch(...), rebeccapurple">
         </tui-textfield>
         @if (invalid()) {

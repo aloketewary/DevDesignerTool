@@ -30,7 +30,7 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press 1 to 4 to open a tool, or use the arrow keys to move between tools",
+        "HINT": "Press a tool's number key to open it, or use the arrow keys to move between tools",
         "RECENT": "Recently opened",
         "PREVIEW": {
             "ICONS": "{{count}} icons across {{libraries}} libraries",
