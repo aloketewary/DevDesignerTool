@@ -1,0 +1,62 @@
+<div class="inner-content">
+  <div class="prompt-page">
+    <header class="page-head">
+      <p class="eyebrow">Prompt builder</p>
+      <h1 tuiTitle class="page-title">Prompt</h1>
+      <p class="page-meta">Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.</p>
+    </header>
+
+    <div class="prompt-layout">
+      <section class="form-col" aria-label="Prompt details">
+        <div class="task-row" role="group" aria-label="Task type">
+          @for (item of tasks; track item.id) {
+            <button tuiButton type="button" size="s" class="task-chip"
+              [appearance]="item.id === task() ? 'primary' : 'outline'"
+              [attr.aria-pressed]="item.id === task()" (click)="selectTask(item.id)">{{item.label}}</button>
+          }
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="prompt-request">What do you need?</label>
+          <tui-textfield multi class="field-input">
+          <textarea id="prompt-request" tuiTextarea [minRows]="4" [maxRows]="10" placeholder="e.g. I need to update the UI of my icon page"
+            [ngModel]="request()" (ngModelChange)="request.set($event)"></textarea>
+          </tui-textfield>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="prompt-context">Project context (optional)</label>
+          <tui-textfield multi class="field-input">
+          <textarea id="prompt-context" tuiTextarea [minRows]="3" [maxRows]="8" placeholder="Stack, conventions, what the app does"
+            [ngModel]="context()" (ngModelChange)="context.set($event)"></textarea>
+          </tui-textfield>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="prompt-constraints">Extra constraints (optional, one per line)</label>
+          <tui-textfield multi class="field-input">
+          <textarea id="prompt-constraints" tuiTextarea [minRows]="3" [maxRows]="8" placeholder="e.g. Keep the public API unchanged"
+            [ngModel]="constraints()" (ngModelChange)="constraints.set($event)"></textarea>
+          </tui-textfield>
+        </div>
+      </section>
+
+      <section class="output-col" aria-label="Generated prompt">
+        <div class="output-head">
+          <span tuiTitle class="output-title">Generated prompt</span>
+          @if (ready()) {
+            <span class="count" aria-live="polite">{{prompt().length}} characters</span>
+          }
+          <button tuiButton type="button" appearance="outline" size="s" iconStart="@tui.copy"
+            [disabled]="!ready()" (click)="copy()">Copy prompt</button>
+        </div>
+        @if (ready()) {
+          <pre class="prompt-output" tabindex="0">{{prompt()}}</pre>
+        } @else {
+          <app-state-message kind="empty" heading="Describe what you need"
+            description="Write a short request on the left. The structured prompt appears here." />
+        }
+      </section>
+    </div>
+  </div>
+</div>

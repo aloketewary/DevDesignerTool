@@ -32,6 +32,11 @@ export const routes: Routes = [
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
   {
+    path: 'prompt',
+    title: 'Prompt',
+    loadComponent: () => import('./prompt/components/prompt/prompt.component').then(m => m.PromptComponent)
+  },
+  {
     path: 'about/terms',
     title: 'Terms of use',
     loadComponent: () => import('./about/components/terms/terms.component').then(m => m.TermsComponent)
