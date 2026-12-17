@@ -7773,6 +7773,96 @@
                     ],
                     "ligature": "fa-youtube-square",
                     "codepoint": "fa-youtube-square"
+                },
+                {
+                    "id": "fa-adn",
+                    "name": "fa-adn",
+                    "group_id": "fa-adn",
+                    "keywords": [
+                        "adn"
+                    ],
+                    "ligature": "fa-adn",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-align-center",
+                    "name": "fa-align-center",
+                    "group_id": "fa-align-center",
+                    "keywords": [
+                        "align center"
+                    ],
+                    "ligature": "fa-align-center",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-align-justify",
+                    "name": "fa-align-justify",
+                    "group_id": "fa-align-justify",
+                    "keywords": [
+                        "align justify"
+                    ],
+                    "ligature": "fa-align-justify",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-align-left",
+                    "name": "fa-align-left",
+                    "group_id": "fa-align-left",
+                    "keywords": [
+                        "align left"
+                    ],
+                    "ligature": "fa-align-left",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-align-right",
+                    "name": "fa-align-right",
+                    "group_id": "fa-align-right",
+                    "keywords": [
+                        "align right"
+                    ],
+                    "ligature": "fa-align-right",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-amazon",
+                    "name": "fa-amazon",
+                    "group_id": "fa-amazon",
+                    "keywords": [
+                        "amazon"
+                    ],
+                    "ligature": "fa-amazon",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-ambulance",
+                    "name": "fa-ambulance",
+                    "group_id": "fa-ambulance",
+                    "keywords": [
+                        "ambulance"
+                    ],
+                    "ligature": "fa-ambulance",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-american-sign-language-interpreting",
+                    "name": "fa-american-sign-language-interpreting",
+                    "group_id": "fa-american-sign-language-interpreting",
+                    "keywords": [
+                        "american sign language interpreting"
+                    ],
+                    "ligature": "fa-american-sign-language-interpreting",
+                    "codepoint": ""
+                },
+                {
+                    "id": "fa-anchor",
+                    "name": "fa-anchor",
+                    "group_id": "fa-anchor",
+                    "keywords": [
+                        "anchor"
+                    ],
+                    "ligature": "fa-anchor",
+                    "codepoint": ""
                 }
             ]
         }

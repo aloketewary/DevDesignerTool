@@ -2,9 +2,11 @@
   <h3 class="group-title">Icons and usage</h3>
   <ul class="usage-list">
     @for (row of rows(); track $index) {
-      <li tuiCell="m" class="usage-row">
+      <li class="usage-row">
         <span class="usage-glyph" aria-hidden="true">
-          @if (isFontAwesome()) {
+          @if (isSvg()) {
+            <span class="svg-glyph" [innerHTML]="icon().svg | safeSvg"></span>
+          } @else if (isFontAwesome()) {
             <span [innerHTML]="faMarkup()"></span>
           } @else {
             <i class="material-icons">{{icon().ligature}}</i>
@@ -22,7 +24,7 @@
   @if (!isFontAwesome()) {
     <h3 class="group-title">Assets</h3>
     <ul class="usage-list">
-      <li tuiCell="m" class="usage-row">
+      <li class="usage-row">
         <span class="usage-glyph" aria-hidden="true"><tui-icon icon="@tui.file" /></span>
         <span tuiTitle class="usage-text">
           Download .svg file

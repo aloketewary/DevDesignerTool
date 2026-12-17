@@ -21,39 +21,21 @@
       }
       @default {
         @if (!isSmallDevice()) {
-          <aside class="side-col" aria-label="Icon collections and details">
-            @if (selectedIcon().name) {
-              <article tuiCardMedium class="side-card details">
-                <header tuiHeader class="details-head">
-                  <div tuiTitle class="details-title">{{selectedIcon().name}}</div>
-                  <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" aria-label="Close details"
-                    (click)="selectIcon(selectedIcon())"></button>
-                </header>
-                <div class="details-preview" aria-hidden="true">
-                  @if (isFontAwesomeList()) {
-                    <i class="fa {{selectedIcon().ligature}}"></i>
-                  } @else {
-                    <i class="material-icons">{{selectedIcon().ligature}}</i>
-                  }
-                </div>
-                <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
-              </article>
-            } @else {
-              <p class="rail-label">Collections</p>
-              <div class="collections" role="group" aria-label="Icon collections">
-                @for (list of collections(); track list.for) {
-                  <button tuiCell="l" type="button" class="collection-choice"
-                    [class.selected]="list === selectedIconList()"
-                    [attr.aria-current]="list === selectedIconList() ? 'true' : null" (click)="selectList(list)">
-                    <span tuiTitle class="collection-title">
-                      {{list.name | translate}}
-                      <span class="collection-meta">{{list.desc | translate}}</span>
-                      <span class="collection-meta">{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
-                    </span>
-                  </button>
-                }
-              </div>
-            }
+          <aside class="side-col" aria-label="Icon collections">
+            <p class="rail-label">Collections</p>
+            <div class="collections" role="group" aria-label="Icon collections">
+              @for (list of collections(); track list.for) {
+                <button tuiCell="l" type="button" class="collection-choice"
+                  [class.selected]="list === selectedIconList()"
+                  [attr.aria-current]="list === selectedIconList() ? 'true' : null" (click)="selectList(list)">
+                  <span tuiTitle class="collection-title">
+                    {{list.name | translate}}
+                    <span class="collection-meta">{{list.desc | translate}}</span>
+                    <span class="collection-meta">{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
+                  </span>
+                </button>
+              }
+            </div>
           </aside>
         }
         <div class="icons-main">
@@ -76,10 +58,7 @@
               }
             </tui-data-list>
           </ng-template>
-          @if (isMdiList()) {
-            <app-state-message heading="This collection is not available yet" description="Choose another collection to browse icons." />
-          } @else {
-            @switch (iconData.status()) {
+          @switch (iconData.status()) {
               @case ('error') {
                 <app-state-message kind="error" heading="Could not load this collection"
                   description="The icon data failed to load. Try again."
@@ -104,7 +83,9 @@
                           [appearance]="ico === selectedIcon() ? 'primary' : 'flat'"
                           [tuiHint]="ico.ligature" [attr.aria-label]="ico.name || ico.ligature"
                           [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
-                          @if (isFontAwesomeList()) {
+                          @if (isSvgList()) {
+                            <span class="svg-glyph" aria-hidden="true" [innerHTML]="ico.svg | safeSvg"></span>
+                          } @else if (isFontAwesomeList()) {
                             <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
                           } @else {
                             <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
@@ -118,9 +99,29 @@
                     actionLabel="Clear search" (action)="searchVal.set('')" />
                 }
               }
-            }
           }
         </div>
+        @if (!isSmallDevice() && selectedIcon().name) {
+          <aside class="details-col" aria-label="Icon details">
+            <article tuiCardMedium class="side-card details">
+              <header tuiHeader class="details-head">
+                <div tuiTitle class="details-title">{{selectedIcon().name}}</div>
+                <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" aria-label="Close details"
+                  (click)="selectIcon(selectedIcon())"></button>
+              </header>
+              <div class="details-preview" aria-hidden="true">
+                @if (isSvgList()) {
+                  <span class="svg-glyph" [innerHTML]="selectedIcon().svg | safeSvg"></span>
+                } @else if (isFontAwesomeList()) {
+                  <i class="fa {{selectedIcon().ligature}}"></i>
+                } @else {
+                  <i class="material-icons">{{selectedIcon().ligature}}</i>
+                }
+              </div>
+              <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+            </article>
+          </aside>
+        }
       }
     }
   </div>

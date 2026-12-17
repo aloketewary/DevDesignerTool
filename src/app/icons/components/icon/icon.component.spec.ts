@@ -76,4 +76,15 @@ describe('IconComponent', () => {
     await create({ getIconsData: () => throwError(() => new Error('boom')) });
     expect(host().textContent).toContain('Could not load this collection');
   });
+
+  it('draws svg collections inline from the icon markup', async () => {
+    const svgList = { name: 'Lucide', desc: 'd', author: 'a', icon: '', for: 'lucide', format: 'svg', data: 'x' };
+    const svgCategories = [{ name: 'all', key: 'all', icons: [
+      { id: 's1', ligature: 'house', name: 'house', keywords: ['home'], codepoint: '', group_id: 'all',
+        svg: '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>' }
+    ] }];
+    await create({ getIconsList: () => of([svgList]), getIconsData: () => of(svgCategories) });
+    expect(host().querySelector('button.icon-pack__icon .svg-glyph svg')).not.toBeNull();
+    expect(host().querySelector('button.icon-pack__icon .material-icons')).toBeNull();
+  });
 });
