@@ -1,10 +1,394 @@
 [
     {
-        "logDate": "Mon Oct 15 2018 13:27:07 GMT+0530 (India Standard Time)",
+        "logDate": "Fri Dec 18 2026 01:16:34 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "BUILD",
+            "secondText": "GITHUB PAGES DEPLOY"
+        },
+        "description": "Added a GitHub Actions workflow that builds the app and deploys it to GitHub Pages."
+    },
+    {
+        "logDate": "Fri Dec 18 2026 01:02:44 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "DASHBOARD"
+        },
+        "description": "Added a dashboard, sidebar and palette tools."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 17:35:07 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "ABOUT AND FALLBACK UI"
+        },
+        "description": "Restyled the About and Page Not Found screens."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 17:17:25 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLOR TOOLS UI"
+        },
+        "description": "Restyled the color tools and color popups."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 17:07:05 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "ICON AND FONT UI"
+        },
+        "description": "Restyled the icon and font workspaces."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 16:44:46 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "DARK APP SHELL"
+        },
+        "description": "Added the dark technical app shell."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 17:57:49 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLOR INSPECTOR"
+        },
+        "description": "Added a color inspector and contrast checker."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 17:40:53 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "UX STATES"
+        },
+        "description": "Added loading, error and empty states, accessibility and reduced motion support."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 16:22:11 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "CHORE",
+            "secondText": "IGNORE AGENT FILES"
+        },
+        "description": "Ignored agent artifacts in git."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 16:18:55 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "BUILD",
+            "secondText": "ESBUILD AND CI"
+        },
+        "description": "Switched to the esbuild builder and added a service worker, ESLint and CI."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 16:09:52 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "SIGNALS"
+        },
+        "description": "Moved to signals, OnPush and zoneless change detection."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 16:02:26 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "LEGACY REMOVED"
+        },
+        "description": "Removed flex-layout, hammerjs and legacy polyfills."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 15:46:37 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "MODERN TEMPLATES"
+        },
+        "description": "Switched to inject() and built-in control flow."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 15:44:50 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "STANDALONE COMPONENTS"
+        },
+        "description": "Migrated to standalone components and the app config."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 15:39:02 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PAGE RESTYLE"
+        },
+        "description": "Restyled the Icons, Fonts, About, Palette and Templates pages."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 15:39:02 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLORS PAGE"
+        },
+        "description": "Reworked the Colors page with signals and a detail panel."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 15:39:02 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "MATERIAL 3 THEME"
+        },
+        "description": "Added the Material 3 theme, dark mode and a new app shell."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 13:17:46 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "TEST",
+            "secondText": "ICON FIXTURE"
+        },
+        "description": "Typed the packaged icon fixture in the UI service spec."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 13:12:59 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "BUNDLED CONFIG"
+        },
+        "description": "Bundled the config data into the app and removed the startup wait."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 13:05:29 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "LOCAL DATA"
+        },
+        "description": "Loaded app data from local files instead of remote JSON."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 12:59:56 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "ANGULAR 22 MIGRATION"
+        },
+        "description": "Migrated the app to Angular 22."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 12:38:23 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DEPS",
+            "secondText": "LOCKFILE"
+        },
+        "description": "Updated yarn.lock for Angular 22 and core dependencies."
+    },
+    {
+        "logDate": "Thu Dec 17 2026 12:37:58 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DEPS",
+            "secondText": "ANGULAR 22"
+        },
+        "description": "Upgraded Angular and core dependencies to v22."
+    },
+    {
+        "logDate": "Fri Jan 11 2019 19:47:52 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "ISSUE FIXES"
+        },
+        "description": "Fixed issues on the About, Colors and Icons pages and the index page."
+    },
+    {
+        "logDate": "Fri Jan 11 2019 19:47:39 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PWA"
+        },
+        "description": "Added Progressive Web App support with a precache config and app icons."
+    },
+    {
+        "logDate": "Mon Oct 15 2018 15:45:55 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "CHANGELOG UPDATE"
+        },
+        "description": "Updated the changelog data file."
+    },
+    {
+        "logDate": "Mon Oct 15 2018 13:29:40 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "CHANGELOG ADDED"
+        },
+        "description": "Added the About page changelog, driven by about_data.json."
+    },
+    {
+        "logDate": "Mon Oct 15 2018 13:11:43 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "CHANGED IN API",
             "secondText": "WE USED GITHUB"
         },
         "description": "From now we used Github raw resource of JSON data."
+    },
+    {
+        "logDate": "Fri Oct 12 2018 12:26:29 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "JSON HOST"
+        },
+        "description": "Moved the JSON data base to jasonbase.com."
+    },
+    {
+        "logDate": "Fri Oct 12 2018 11:51:55 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "CHANGE",
+            "secondText": "ROOT URL"
+        },
+        "description": "Changed the root URL to DevDesignerTool and updated the About page styles."
+    },
+    {
+        "logDate": "Thu Oct 11 2018 14:24:55 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "NEW DATA AND MODULES"
+        },
+        "description": "Added new data and fixed major issues, including the About module with routing and specs."
+    },
+    {
+        "logDate": "Thu Oct 11 2018 11:14:18 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "ISSUE TEMPLATES"
+        },
+        "description": "Updated the bug report and feature request issue templates."
+    },
+    {
+        "logDate": "Wed Sep 05 2018 11:35:59 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "README"
+        },
+        "description": "Updated the README after the project change."
+    },
+    {
+        "logDate": "Wed Sep 05 2018 11:23:22 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "ABOUT TAB"
+        },
+        "description": "Added the About tab, a font library experiment, and updated the main tabs data."
+    },
+    {
+        "logDate": "Sat Aug 25 2018 18:28:14 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "FONT MODULE"
+        },
+        "description": "Added the Fonts module and fixed a small icon bug."
+    },
+    {
+        "logDate": "Fri Aug 24 2018 09:46:32 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "SEARCH BAR"
+        },
+        "description": "Added a search bar with a search pipe and fixed icon page bugs."
+    },
+    {
+        "logDate": "Thu Aug 23 2018 23:06:06 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PAGE NOT FOUND"
+        },
+        "description": "Added a Page Not Found screen and Font Awesome icons."
+    },
+    {
+        "logDate": "Thu Aug 23 2018 02:02:58 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "FONT AWESOME DATA"
+        },
+        "description": "Updated the Font Awesome icon data and the icon component that uses it."
+    },
+    {
+        "logDate": "Wed Aug 22 2018 21:10:33 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "MISC FIXES"
+        },
+        "description": "Fixed header, icon and UI service issues and updated the English locale strings."
+    },
+    {
+        "logDate": "Wed Aug 22 2018 10:35:45 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "ICON FIXES"
+        },
+        "description": "Fixed bugs in the icon component and updated the icon list data."
+    },
+    {
+        "logDate": "Wed Aug 22 2018 10:13:08 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "REFACTOR",
+            "secondText": "ICONS MODULE"
+        },
+        "description": "Moved the Icons screens into their own module."
+    },
+    {
+        "logDate": "Tue Aug 21 2018 22:06:26 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLORS MODULE"
+        },
+        "description": "Added the Colors module with its own routing and data."
+    },
+    {
+        "logDate": "Tue Aug 21 2018 18:28:31 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "NEW ICON DATA LOCATION"
+        },
+        "description": "Moved the icon data to a new location and updated the app config to match."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 15:01:41 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FIX",
+            "secondText": "CONFIG URLS"
+        },
+        "description": "Updated the config URLs and removed the HTTP interceptor."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 14:30:04 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "TEST",
+            "secondText": "TEST FIXES"
+        },
+        "description": "Fixed failing unit tests for the config loader and HTTP service."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 10:32:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "API DATA HOST"
+        },
+        "description": "Added sample data to the API host, including the main tabs and locale files."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 10:21:50 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "JEKYLL THEME"
+        },
+        "description": "Set the jekyll-theme-hacker theme for the GitHub Pages site."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 10:20:11 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "STATIC DATA IN DOCS"
+        },
+        "description": "Added a docs folder with static JSON config and served the pages from GitHub Pages."
+    },
+    {
+        "logDate": "Mon Aug 20 2018 10:10:29 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "SETUP",
+            "secondText": "PROJECT CREATED"
+        },
+        "description": "Initial import of the Material Color Tool Angular project."
     }
 ]
