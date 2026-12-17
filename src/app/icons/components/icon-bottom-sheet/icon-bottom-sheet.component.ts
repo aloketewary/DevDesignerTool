@@ -5,10 +5,10 @@ import { IconsProperty } from '../../models/icon-data';
 import { UiService } from './../../../shared/services/ui.service';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ChangeDetectionStrategy, Component, Inject, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { saveAs } from 'file-saver';
 import { MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine, MatListItemMeta } from '@angular/material/list';
-import { NgIf } from '@angular/common';
+
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -21,19 +21,23 @@ import { TranslatePipe } from '@ngx-translate/core';
     templateUrl: './icon-bottom-sheet.component.html',
     styleUrls: ['./icon-bottom-sheet.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    imports: [MatNavList, MatListSubheaderCssMatStyler, MatListItem, NgIf, MatIcon, MatListItemIcon, MatListItemTitle, MatListItemLine, MatIconButton, MatListItemMeta, MatTooltip, MatDivider, TranslatePipe]
+    imports: [MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatIcon, MatListItemIcon, MatListItemTitle, MatListItemLine, MatIconButton, MatListItemMeta, MatTooltip, MatDivider, TranslatePipe]
 })
 export class IconBottomSheetComponent implements OnInit {
+  private bottomSheetRef = inject<MatBottomSheetRef<IconBottomSheetComponent>>(MatBottomSheetRef);
+  data = inject<{
+    icon: IconsProperty;
+    listFor: IconsList;
+}>(MAT_BOTTOM_SHEET_DATA);
+  snackBar = inject(MatSnackBar);
+  private uiService = inject(UiService);
+
   copyMatForModernBrowser: string;
   copyMatForOlderBrowser: string;
   config: Config;
-  constructor(
-    private bottomSheetRef: MatBottomSheetRef<IconBottomSheetComponent>,
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: {icon: IconsProperty, listFor: IconsList},
-    public snackBar: MatSnackBar,
-    private uiService: UiService,
-    configLoader: ConfigLoaderService
-  ) {
+  constructor() {
+    const configLoader = inject(ConfigLoaderService);
+
     this.config = configLoader.getConfigData();
    }
 

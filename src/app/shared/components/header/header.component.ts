@@ -5,7 +5,7 @@ import { ConfigLoaderService } from 'src/app/config-loader.service';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { MatTabNavPanel, MatTabNav, MatTabLink } from '@angular/material/tabs';
-import { ChangeDetectionStrategy, Component, Input, NgZone, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, NgZone, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 import { Config } from '../../../models/config';
@@ -14,7 +14,7 @@ import { StateManager } from '../../class/state-manager';
 import { ThemeService } from '../../services/theme.service';
 import { MainTabs } from '../../model/main-tabs';
 import { UiService } from '../../services/ui.service';
-import { NgFor, NgIf } from '@angular/common';
+
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
@@ -38,9 +38,17 @@ import packageJson from '../../../../../package.json';
             ])
         ])
     ],
-    imports: [MatTabNav, NgFor, MatTabLink, MatTooltip, NgIf, MatIconButton, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, TranslatePipe]
+    imports: [MatTabNav, MatTabLink, MatTooltip, MatIconButton, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, TranslatePipe]
 })
 export class HeaderComponent implements OnInit {
+  private route = inject(Router);
+  state = inject(StateManager);
+  private uiService = inject(UiService);
+  private scrollDispatcher = inject(ScrollDispatcher);
+  private ngZone = inject(NgZone);
+  locale = inject(TranslateService);
+  theme = inject(ThemeService);
+
   @Input() tabPanel: MatTabNavPanel;
   asyncTabs: MainTabs[];
   private config: Config;
@@ -49,16 +57,9 @@ export class HeaderComponent implements OnInit {
   shrinkToolbar = false;
   _appVersion = packageJson.version;
   languageList: Array<LanguageDataModel>;
-  constructor(
-    private route: Router,
-    public state: StateManager,
-    configLoader: ConfigLoaderService,
-    private uiService: UiService,
-    private scrollDispatcher: ScrollDispatcher,
-    private ngZone: NgZone,
-    public locale: TranslateService,
-    public theme: ThemeService
-  ) {
+  constructor() {
+    const configLoader = inject(ConfigLoaderService);
+
     this.config = configLoader.getConfigData();
     this.languageList = new Array<LanguageDataModel>(0);
   }

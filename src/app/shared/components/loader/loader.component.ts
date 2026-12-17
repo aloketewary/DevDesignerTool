@@ -1,6 +1,6 @@
 import { LoaderType } from './../../model/loader-type.enum';
 import { ChangeDetectionStrategy, Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
-import { NgIf } from '@angular/common';
+
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -8,7 +8,7 @@ import { NgIf } from '@angular/common';
     templateUrl: './loader.component.html',
     styleUrls: ['./loader.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    imports: [NgIf]
+    imports: []
 })
 export class LoaderComponent implements OnInit {
 

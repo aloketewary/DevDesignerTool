@@ -7,7 +7,7 @@ import { IconsList } from './../../icons/models/icon-data';
 import { IconData } from '../../icons/models/icon-data';
 import { ConfigLoaderService } from './../../config-loader.service';
 import { Config } from './../../models/config';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -17,12 +17,13 @@ import { MainTabs } from '../model/main-tabs';
   providedIn: 'root'
 })
 export class UiService {
+  private http = inject(HttpClient);
+
   darkModeState: BehaviorSubject<boolean>;
   config: Config;
-  constructor(
-    private http: HttpClient,
-    configLoader: ConfigLoaderService
-  ) {
+  constructor() {
+    const configLoader = inject(ConfigLoaderService);
+
     this.config = configLoader.getConfigData();
     this.darkModeState = new BehaviorSubject<boolean>(false);
   }

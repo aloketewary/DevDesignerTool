@@ -2,7 +2,7 @@ import { Subscription } from 'rxjs';
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MediaChange, MediaObserver } from '@angular/flex-layout';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,7 +12,7 @@ import { Config } from '../../../models/config';
 import { UiService } from '../../../shared/services/ui.service';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
-import { NgIf, NgFor, NgClass, UpperCasePipe } from '@angular/common';
+import { NgClass, UpperCasePipe } from '@angular/common';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { FlexModule } from '@angular/flex-layout/flex';
 import { MatCard, MatCardContent } from '@angular/material/card';
@@ -66,9 +66,16 @@ import { TranslatePipe } from '@ngx-translate/core';
             // ]),
         ])
     ],
-    imports: [NgIf, LoaderComponent, FlexModule, MatCard, MatCardContent, MatNavList, NgFor, MatListItem, NgClass, ExtendedModule, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
+    imports: [LoaderComponent, FlexModule, MatCard, MatCardContent, MatNavList, MatListItem, NgClass, ExtendedModule, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
 })
 export class IconComponent implements OnInit, OnDestroy {
+  private uiService = inject(UiService);
+  private bottomSheet = inject(MatBottomSheet);
+  private media = inject(MediaObserver);
+  private titleService = inject(Title);
+  snackBar = inject(MatSnackBar);
+  private sanitizer = inject(DomSanitizer);
+
 
   selectedIcon: IconsProperty;
   selectedIconList: IconsList;
@@ -82,15 +89,9 @@ export class IconComponent implements OnInit, OnDestroy {
   watcher: Subscription;
   copyMatForModernBrowser: string;
   copyMatForOlderBrowser: string;
-  constructor(
-    configLoader: ConfigLoaderService,
-    private uiService: UiService,
-    private bottomSheet: MatBottomSheet,
-    private media: MediaObserver,
-    private titleService: Title,
-    public snackBar: MatSnackBar,
-    private sanitizer: DomSanitizer
-  ) {
+  constructor() {
+    const configLoader = inject(ConfigLoaderService);
+
     this.isLoading = true;
     this.iconsLoading = true;
     this.config = configLoader.getConfigData();

@@ -1,8 +1,12 @@
 <mat-nav-list>
   <h3 matSubheader>Icons and Usage</h3>
   <mat-list-item>
-    <mat-icon *ngIf="data.listFor.for !== config['ICONS_NAME_FA']" color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
-    <span  *ngIf="data.listFor.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    @if (data.listFor.for !== config['ICONS_NAME_FA']) {
+      <mat-icon color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
+    }
+    @if (data.listFor.for === config['ICONS_NAME_FA']) {
+      <span  [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    }
     <span matListItemTitle>{{copyMatForModernBrowser}}</span>
     <span matListItemLine> For modern browsers </span>
     <button mat-icon-button matListItemMeta (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
@@ -10,8 +14,12 @@
     </button>
   </mat-list-item>
   <mat-list-item>
-    <mat-icon *ngIf="data.listFor.for !== config['ICONS_NAME_FA']" color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
-    <span  *ngIf="data.listFor.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    @if (data.listFor.for !== config['ICONS_NAME_FA']) {
+      <mat-icon color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
+    }
+    @if (data.listFor.for === config['ICONS_NAME_FA']) {
+      <span  [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    }
     <span matListItemTitle>{{copyMatForOlderBrowser}}</span>
     <span matListItemLine> For older browsers </span>
     <button mat-icon-button matListItemMeta (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
@@ -19,8 +27,12 @@
     </button>
   </mat-list-item>
   <mat-list-item>
-    <mat-icon *ngIf="data.listFor.for !== config['ICONS_NAME_FA']" color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
-    <span  *ngIf="data.listFor.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    @if (data.listFor.for !== config['ICONS_NAME_FA']) {
+      <mat-icon color="primary" matListItemIcon>{{data.icon.ligature}}</mat-icon>
+    }
+    @if (data.listFor.for === config['ICONS_NAME_FA']) {
+      <span  [innerHTML]="getFAIcon(data.icon)" matListItemIcon></span>
+    }
     <span matListItemTitle><strong>{{data.icon.ligature}}</strong></span>
     <span matListItemLine> Only Icon name </span>
     <button mat-icon-button matListItemMeta (click)="copyMessage(data.icon.ligature)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
@@ -34,7 +46,7 @@
     <span matListItemTitle>Download .svg file</span>
     <span matListItemLine>svg are best for responsiveness</span>
     <button mat-icon-button matListItemMeta (click)="downloadFile(data.icon.ligature)" matTooltip="{{'APP.DOWNLOAD.SVG' | translate}}" matTooltipPosition="above">
-        <mat-icon>file_download</mat-icon>
+      <mat-icon>file_download</mat-icon>
     </button>
   </mat-list-item>
 </mat-nav-list>

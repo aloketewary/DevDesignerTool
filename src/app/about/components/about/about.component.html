@@ -9,11 +9,13 @@
     <section aria-labelledby="changelog-title">
       <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
       <ol class="changelog">
-        <li *ngFor="let change of changlogList">
-          <time class="date">{{change.logDate | date:'mediumDate'}}</time>
-          <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
-          <p>{{change.description}}</p>
-        </li>
+        @for (change of changlogList; track change) {
+          <li>
+            <time class="date">{{change.logDate | date:'mediumDate'}}</time>
+            <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
+            <p>{{change.description}}</p>
+          </li>
+        }
       </ol>
     </section>
   </article>

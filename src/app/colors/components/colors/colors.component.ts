@@ -1,12 +1,12 @@
 
 import { animate, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, OnInit, signal, inject } from '@angular/core';
 
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
-import { NgFor, NgClass, NgIf, UpperCasePipe, TitleCasePipe } from '@angular/common';
+import { NgClass, UpperCasePipe, TitleCasePipe } from '@angular/common';
 import { ExtendedModule } from '@angular/flex-layout/extended';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -55,21 +55,18 @@ export interface ContrastInfo {
             // ]),
         ])
     ],
-    imports: [NgFor, NgClass, ExtendedModule, NgIf, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
+    imports: [NgClass, ExtendedModule, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
 })
 export class ColorsComponent implements OnInit, OnDestroy {
+  private uiService = inject(UiService);
+  utilService = inject(UtilService);
+
   materialColors = signal<Array<ColorsModel>>([]);
   selection = signal<ColorSelection | null>(null);
   copyRows = computed(() => this.buildCopyRows(this.selection()));
   contrast = computed(() => this.buildContrast(this.selection()));
   copiedLabel = signal<string | null>(null);
   private copiedTimer: ReturnType<typeof setTimeout>;
-
-  constructor(
-    private uiService: UiService,
-    public utilService: UtilService
-  ) {
-  }
 
   ngOnInit() {
     this.uiService.getColorsData().subscribe((_colorData) => {

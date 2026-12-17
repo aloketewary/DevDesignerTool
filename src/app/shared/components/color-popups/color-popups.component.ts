@@ -1,13 +1,13 @@
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
-import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
 import { MediaObserver } from '@angular/flex-layout';
 import { MatDialogRef } from '@angular/material/dialog';
 
 import { Config } from '../../../models/config';
 import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
-import { NgFor, NgIf } from '@angular/common';
+
 
 @Component({
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -15,19 +15,20 @@ import { NgFor, NgIf } from '@angular/common';
     templateUrl: './color-popups.component.html',
     styleUrls: ['./color-popups.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    imports: [NgFor, NgIf]
+    imports: []
 })
 export class ColorPopupsComponent implements OnInit {
+  dialogRef = inject<MatDialogRef<ColorPopupsComponent>>(MatDialogRef);
+  private uiService = inject(UiService);
+  private observableMedia = inject(MediaObserver);
+
 
   isPrimaryColors: boolean;
   config: Config;
   popupColorsList: Array<PopColorsModel>;
-  constructor(
-    public dialogRef: MatDialogRef<ColorPopupsComponent>,
-    configLoader: ConfigLoaderService,
-    private uiService: UiService,
-    private observableMedia: MediaObserver
-  ) {
+  constructor() {
+    const configLoader = inject(ConfigLoaderService);
+
     this.config = configLoader.getConfigData();
     this.popupColorsList = new Array<PopColorsModel>(0);
   }

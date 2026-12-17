@@ -7,17 +7,21 @@
   </a>
 
   <nav mat-tab-nav-bar class="app-tabs" [tabPanel]="tabPanel" [attr.aria-label]="'Sections'">
-    <a mat-tab-link *ngFor="let tab of asyncTabs" (click)="gotoRoute(tab)" [active]="state.activeTab == tab">
-      {{tab?.label | translate}}
-    </a>
+    @for (tab of asyncTabs; track tab) {
+      <a mat-tab-link (click)="gotoRoute(tab)" [active]="state.activeTab == tab">
+        {{tab?.label | translate}}
+      </a>
+    }
   </nav>
 
   <div class="app-actions">
     <span class="version hide-sm" [matTooltip]="'APP.HEADER.VERSION' | translate">v{{_appVersion}}</span>
-    <button mat-icon-button class="hide-sm" *ngIf="languageList.length > 1" [matMenuTriggerFor]="translationMenu"
-      [matTooltip]="'APP.HEADER.TRANSLATE' | translate" [attr.aria-label]="'APP.HEADER.TRANSLATE' | translate">
-      <mat-icon>translate</mat-icon>
-    </button>
+    @if (languageList.length > 1) {
+      <button mat-icon-button class="hide-sm" [matMenuTriggerFor]="translationMenu"
+        [matTooltip]="'APP.HEADER.TRANSLATE' | translate" [attr.aria-label]="'APP.HEADER.TRANSLATE' | translate">
+        <mat-icon>translate</mat-icon>
+      </button>
+    }
     <button mat-icon-button (click)="changeTheme()" [matTooltip]="'APP.HEADER.THEME' | translate"
       [attr.aria-label]="'APP.HEADER.THEME' | translate">
       <mat-icon>{{theme.mode() === 'dark' ? 'light_mode' : 'dark_mode'}}</mat-icon>
@@ -37,10 +41,12 @@
 </header>
 
 <mat-menu #translationMenu="matMenu">
-  <button mat-menu-item *ngFor="let language of languageList" (click)="selectLanguage(language.code)">
-    <mat-icon>{{language.code === lang ? 'check' : ''}}</mat-icon>
-    <span>{{language.name}}</span>
-  </button>
+  @for (language of languageList; track language) {
+    <button mat-menu-item (click)="selectLanguage(language.code)">
+      <mat-icon>{{language.code === lang ? 'check' : ''}}</mat-icon>
+      <span>{{language.name}}</span>
+    </button>
+  }
 </mat-menu>
 
 <mat-menu #responsiveMenu="matMenu">
@@ -48,10 +54,12 @@
     <mat-icon>info</mat-icon>
     <span>{{'APP.HEADER.VERSION' | translate}} <strong>v{{_appVersion}}</strong></span>
   </button>
-  <button mat-menu-item *ngIf="languageList.length > 1" [matMenuTriggerFor]="translationMenu">
-    <mat-icon>translate</mat-icon>
-    <span>{{'APP.HEADER.TRANSLATE' | translate}}</span>
-  </button>
+  @if (languageList.length > 1) {
+    <button mat-menu-item [matMenuTriggerFor]="translationMenu">
+      <mat-icon>translate</mat-icon>
+      <span>{{'APP.HEADER.TRANSLATE' | translate}}</span>
+    </button>
+  }
   <a target="_blank" rel="noopener" mat-menu-item href="https://twitter.com/aloketewary">
     <mat-icon svgIcon="twitter"></mat-icon>
     <span>{{'APP.HEADER.TWITTER' | translate}}</span>

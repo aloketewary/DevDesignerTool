@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, OnInit, signal, inject } from '@angular/core';
 import { UiService } from './../../shared/services/ui.service';
 import { FontsData } from './../models/fonts-data';
 import { MatFormField, MatPrefix, MatInput } from '@angular/material/input';
 import { MatIcon } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
-import { NgFor, NgIf } from '@angular/common';
+
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { LazyFontDirective } from './lazy-font.directive';
 
@@ -13,9 +13,11 @@ import { LazyFontDirective } from './lazy-font.directive';
     selector: 'app-font',
     templateUrl: './font.component.html',
     styleUrls: ['./font.component.scss'],
-    imports: [MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, NgFor, NgIf, LoaderComponent, LazyFontDirective]
+    imports: [MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, LoaderComponent, LazyFontDirective]
 })
 export class FontComponent implements OnInit {
+  private uiService = inject(UiService);
+
   readonly categories = ['sans-serif', 'serif', 'display', 'handwriting', 'monospace'];
   fontsDatas = signal<Array<FontsData>>([]);
   isLoading = signal(true);
@@ -29,8 +31,6 @@ export class FontComponent implements OnInit {
     return this.fontsDatas().filter(font =>
       (!category || font.category === category) && (!term || font.family.toLowerCase().includes(term)));
   });
-
-  constructor(private uiService: UiService) { }
 
   ngOnInit() {
     this.uiService.getFontsData().subscribe((_fontsData) => {

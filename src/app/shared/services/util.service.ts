@@ -1,16 +1,15 @@
 import { TranslateService } from '@ngx-translate/core';
 
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilService {
-  constructor(private snackBar: MatSnackBar,
-    private transService: TranslateService) {
+  private snackBar = inject(MatSnackBar);
+  private transService = inject(TranslateService);
 
-  }
 
   copyMessage(val: string) {
     const copyText = this.transService.instant('APP.COPY.SUCCESSFULL_MSG');

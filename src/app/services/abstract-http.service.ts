@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpErrorResponse, HttpClient } from '@angular/common/http';
 import { throwError } from 'rxjs';
 
@@ -6,10 +6,6 @@ import { throwError } from 'rxjs';
   providedIn: 'root'
 })
 export class AbstractHttpService {
-
-  constructor(
-    http: HttpClient
-  ) { }
 
   public handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

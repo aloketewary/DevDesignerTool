@@ -1,10 +1,8 @@
 <div class="inner-content">
   <div [ngClass]="{'p-b-1em margin-10-lr':true}" fxFlex>
-    <ng-container *ngIf="!!isLoading; then thenTemplate; else elseTemplate"></ng-container>
-    <ng-template #thenTemplate>
+    @if (!!isLoading) {
       <app-loader></app-loader>
-    </ng-template>
-    <ng-template #elseTemplate>
+    } @else {
       <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="10px" class="flex-full m-l-10 m-r-10">
         <div fxLayout.lt-md="column" fxLayoutAlign.lt-md="space-evenly center"  fxLayout="row" fxLayoutAlign="space-evenly center" fxLayoutGap="10px"  class="flex-full">
           <div class="blog-card mat-elevation-z2">
@@ -28,7 +26,7 @@
               <h2>Opening a door to the future</h2>
               <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ad eum dolorum architecto obcaecati enim
                 dicta
-                praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
+              praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
               <p class="read-more">
                 <a href="#">Read More</a>
               </p>
@@ -54,7 +52,7 @@
               <h2>Java is not the same as JavaScript</h2>
               <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ad eum dolorum architecto obcaecati enim
                 dicta
-                praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
+              praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
               <p class="read-more">
                 <a href="#">Read More</a>
               </p>
@@ -83,7 +81,7 @@
               <h2>Opening a door to the future</h2>
               <p> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Ad eum dolorum architecto obcaecati enim
                 dicta
-                praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
+              praesentium, quam nobis! Neque ad aliquam facilis numquam. Veritatis, sit.</p>
               <p class="read-more">
                 <a href="#">Read More</a>
               </p>
@@ -91,6 +89,6 @@
           </div>
         </div>
       </div>
-    </ng-template>
+    }
   </div>
 </div>

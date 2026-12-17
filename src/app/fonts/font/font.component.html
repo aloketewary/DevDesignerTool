@@ -12,22 +12,34 @@
 
     <div class="category-filter" role="group" aria-label="Font category">
       <button type="button" class="filter-chip" [class.active]="category() === null" [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
-      <button type="button" class="filter-chip" *ngFor="let cat of categories" [class.active]="category() === cat"
+      @for (cat of categories; track cat) {
+        <button type="button" class="filter-chip" [class.active]="category() === cat"
         [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
-      <span class="count" aria-live="polite" *ngIf="!isLoading()">{{filtered().length}} fonts</span>
+      }
+      @if (!isLoading()) {
+        <span class="count" aria-live="polite">{{filtered().length}} fonts</span>
+      }
     </div>
 
-    <app-loader *ngIf="isLoading()"></app-loader>
+    @if (isLoading()) {
+      <app-loader></app-loader>
+    }
 
-    <ul class="font-list" *ngIf="!isLoading()">
-      <li class="font-row" *ngFor="let font of filtered(); trackBy: trackByFamily" [appLazyFont]="font">
-        <div class="font-meta">
-          <span class="font-name">{{font.family}}</span>
-          <span class="font-category">{{font.category}}</span>
-        </div>
-        <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
-      </li>
-    </ul>
-    <p class="empty" *ngIf="!isLoading() && filtered().length === 0">No fonts match your search.</p>
+    @if (!isLoading()) {
+      <ul class="font-list">
+        @for (font of filtered(); track trackByFamily($index, font)) {
+          <li class="font-row" [appLazyFont]="font">
+            <div class="font-meta">
+              <span class="font-name">{{font.family}}</span>
+              <span class="font-category">{{font.category}}</span>
+            </div>
+            <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
+          </li>
+        }
+      </ul>
+    }
+    @if (!isLoading() && filtered().length === 0) {
+      <p class="empty">No fonts match your search.</p>
+    }
   </div>
 </div>
