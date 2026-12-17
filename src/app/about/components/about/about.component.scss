@@ -47,6 +47,13 @@
   .heart {
     color: var(--mat-sys-error);
   }
+  .legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 18px;
+    font-size: 14px;
+  }
 }
 .changelog-section {
   min-width: 0;

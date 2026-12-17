@@ -8,6 +8,11 @@
         <span class="heart" role="img" [attr.aria-label]="'ABOUT.HEART_LABEL' | translate">{{'APP.SUBNAME.HEART' | translate}}</span>
         {{'APP.SUBNAME.2' | translate}}
       </p>
+      <nav class="legal-links" aria-label="Legal">
+        <a tuiLink routerLink="/about/terms">Terms of use</a>
+        <a tuiLink routerLink="/about/privacy">Privacy policy</a>
+        <a tuiLink routerLink="/about/licence">Licences</a>
+      </nav>
     </header>
     <section class="changelog-section" aria-labelledby="changelog-title">
       <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>

@@ -1,0 +1,43 @@
+.table-wrap {
+  overflow-x: auto;
+  margin: 8px 0 20px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--app-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+td {
+  color: var(--app-text-muted);
+  line-height: 1.5;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.attribution {
+  font-size: 13px;
+}
+
+code {
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+}
