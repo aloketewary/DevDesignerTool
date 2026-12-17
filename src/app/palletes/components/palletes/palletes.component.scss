@@ -3,23 +3,12 @@ $background-color: #880E4F;
 $header-color: #3F51B5;
 $fab-color: #F50057;
 
-.inner-content {
+.under-card {
+  display: inline-flex;
+  flex-flow: row wrap;
   overflow-x: hidden;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  top: 112px;
-  background-color: lightgray;
-  & .under-card {
-    display: inline-flex;
-    flex-flow: row wrap;
-    overflow-x: hidden;
-  }
-  &.small {
-    top: 104px !important;
-  }
 }
+
 // ············································
 // TOOLKITS
 // ············································

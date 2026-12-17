@@ -2,7 +2,7 @@ import { Subscription } from 'rxjs';
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { MediaChange, MediaObserver } from '@angular/flex-layout';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -14,6 +14,7 @@ import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-icons',
   templateUrl: './icon.component.html',
@@ -129,7 +130,7 @@ export class IconComponent implements OnInit, OnDestroy {
 
   selectIcon(ico) {
     this.selectedIcon = this.selectedIcon !== ico ? ico : new IconsProperty();
-    if (this.selectedIcon.name !== null || this.selectedIcon.name !== undefined && this.isSmallDevice) {
+    if (this.selectedIcon.name && this.isSmallDevice) {
       this.openBottomSheet();
     }
     if (this.selectedIconList.for === this.config['ICONS_NAME_MATERIAL']) {
@@ -161,10 +162,6 @@ export class IconComponent implements OnInit, OnDestroy {
 
   getFAIcon(faObj: IconsProperty) {
     return `<i class="fa ${faObj.ligature}" aria-hidden="true"></i>`;
-  }
-
-  getVoiceInput() {
-
   }
 
   // openLink(event: MouseEvent): void {

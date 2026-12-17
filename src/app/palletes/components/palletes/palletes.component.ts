@@ -1,11 +1,12 @@
 import { MediaObserver } from '@angular/flex-layout';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 
 import { DialogService } from '../../../shared/services/dialog.service';
 import { PopColorsModel, PopupColorVariation } from '../../model/popup-color.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-palletes',
   templateUrl: './palletes.component.html',

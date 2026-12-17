@@ -1,22 +1,20 @@
 <div class="inner-content">
-  <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="10px" class="flex-full margin-10-t margin-10-lr">
-    <div class="main">
-      <h1 class="f family-kaushan">DEV<br>DESIGNER<br>TOOL</h1>
-      <p class="f family-kaushan">{{'ABOUT.SUBTITLE.TEXT' | translate}}</p>
-    </div>
-    <div class="main">
-      <h2 class="f family-kaushan">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
-    </div>
-    <div class="timeline">
-      <div class="column" *ngFor="let change of changlogList; let i=index">
-        <div class="title">
-          <h1> {{change.logDate | date:'mediumDate' | uppercase}} </h1>
-          <h2> {{change.header.firstText}}: <br> {{change.header.secondText}}</h2>
-        </div>
-        <div class="description">
-          <p>{{change.description}} </p>
-        </div>
-      </div>
-    </div>
-  </div>
+  <article class="about">
+    <header class="about-hero">
+      <h1>{{'APP.NAME' | translate}}</h1>
+      <p class="lead">{{'ABOUT.SUBTITLE.TEXT' | translate}}</p>
+      <p class="made-with">{{'APP.SUBNAME.1' | translate}} <span class="heart" aria-hidden="true">{{'APP.SUBNAME.HEART' | translate}}</span> {{'APP.SUBNAME.2' | translate}}</p>
+    </header>
+
+    <section aria-labelledby="changelog-title">
+      <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
+      <ol class="changelog">
+        <li *ngFor="let change of changlogList">
+          <time class="date">{{change.logDate | date:'mediumDate'}}</time>
+          <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
+          <p>{{change.description}}</p>
+        </li>
+      </ol>
+    </section>
+  </article>
 </div>

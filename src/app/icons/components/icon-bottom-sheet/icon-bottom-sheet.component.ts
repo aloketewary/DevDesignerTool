@@ -5,10 +5,11 @@ import { IconsProperty } from '../../models/icon-data';
 import { UiService } from './../../../shared/services/ui.service';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { saveAs } from 'file-saver';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-icon-bottom-sheet',
   templateUrl: './icon-bottom-sheet.component.html',

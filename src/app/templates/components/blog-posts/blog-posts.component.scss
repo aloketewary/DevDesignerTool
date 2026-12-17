@@ -1,15 +1,7 @@
-.inner-content {
-  overflow: auto;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background-color: whitesmoke;
-  & .under-div {
-      display: inline-flex;
-      flex-flow: row wrap;
-      overflow-x: hidden;
-  }
+.under-div {
+  display: inline-flex;
+  flex-flow: row wrap;
+  overflow-x: hidden;
 }
 
 .p-b-1em {

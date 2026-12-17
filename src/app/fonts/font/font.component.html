@@ -1,13 +1,33 @@
 <div class="inner-content">
-  <div [ngClass]="{'p-b-1em margin-10-lr':true}" fxFlex>
-    <ng-container *ngIf="isLoading; then thenTemplate; else elseTemplate"></ng-container>
-    <ng-template #thenTemplate>
-      <app-loader></app-loader>
-    </ng-template>
-    <ng-template #elseTemplate>
-        <div *ngFor="let font of fontsDatas" class="f size-30" [ngStyle]="{'font-family': getFontName(font), 'src': getUrl(font)}">
-            {{font.family}}
-          </div>
-    </ng-template>
+  <div class="fonts-page">
+    <div class="fonts-controls">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="control-search">
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" placeholder="Search fonts" aria-label="Search fonts" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="control-preview">
+        <input matInput type="text" placeholder="Type to preview text" aria-label="Preview text" [ngModel]="previewText()" (ngModelChange)="previewText.set($event)">
+      </mat-form-field>
+    </div>
+
+    <div class="category-filter" role="group" aria-label="Font category">
+      <button type="button" class="filter-chip" [class.active]="category() === null" [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
+      <button type="button" class="filter-chip" *ngFor="let cat of categories" [class.active]="category() === cat"
+        [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
+      <span class="count" aria-live="polite" *ngIf="!isLoading()">{{filtered().length}} fonts</span>
+    </div>
+
+    <app-loader *ngIf="isLoading()"></app-loader>
+
+    <ul class="font-list" *ngIf="!isLoading()">
+      <li class="font-row" *ngFor="let font of filtered(); trackBy: trackByFamily" [appLazyFont]="font">
+        <div class="font-meta">
+          <span class="font-name">{{font.family}}</span>
+          <span class="font-category">{{font.category}}</span>
+        </div>
+        <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
+      </li>
+    </ul>
+    <p class="empty" *ngIf="!isLoading() && filtered().length === 0">No fonts match your search.</p>
   </div>
 </div>
