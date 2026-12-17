@@ -1,117 +1,48 @@
-<div ngClass="inner-content" ngClass.lt-md="inner-content small">
-  <div fxLayout.gt-sm="row" fxLayoutAlign.gt-sm="start start" fxLayout="column" fxLayoutAlign="center start" class="flex-full">
-    <div fxLayout="column" fxLayoutAlign="center start" class="flex-full margin-10-t margin-10-lr" fxFlex="100"
-      fxFlex.gt-sm="60">
-      <div fxLayout="column" fxLayoutAlign="center start" fxLayoutWrap class="flex-full" *ngFor="let matCol of materialColors; let i=index">
-        <div fxLayout="row" fxLayoutAlign="start center" class="flex-full">
-          <span class="f size-25 family-lato weight-300 padding-10" [style.color]="matCol.color">{{matCol.color |
-            uppercase}}</span>
+<div class="inner-content">
+  <div class="colors-layout" [class.has-selection]="selection()">
+    <section class="palette-list" aria-label="Material colors">
+      <div class="palette-group" *ngFor="let matCol of materialColors()">
+        <h2 class="group-title">
+          <span class="group-dot" aria-hidden="true" [style.background-color]="matCol.variations[5]?.hex"></span>{{matCol.color}}
+        </h2>
+        <div class="swatch-grid" role="group" [attr.aria-label]="matCol.color + ' shades'">
+          <button type="button" class="card" *ngFor="let col of matCol.variations; trackBy: trackByHex"
+            [style.background-color]="col.hex" [ngClass]="col.isDark ? 'col-white' : 'col-black'"
+            [attr.aria-label]="matCol.color + ' ' + col.weight + ' ' + col.hex" [attr.aria-pressed]="col === selection()?.variation"
+            (click)="cardClicked(matCol.color, col)">
+            <mat-icon *ngIf="col === selection()?.variation" class="check" aria-hidden="true">check</mat-icon>
+            <span class="weight">{{col.weight}}</span>
+          </button>
         </div>
-        <div fxLayout="row" fxLayoutAlign="start center" class="under-card">
-          <div [ngClass]="{'card margin-1 mat-elevation-z2 margin-5-tb': true, 'round': col == clickedPrimary}"
-            [style.background-color]="col.hex" *ngFor="let col of matCol.variations;" (mouseenter)="matElevationAdd($event)"
-            (mouseleave)="matElevationRemove($event)" (click)="cardClicked(matCol.color, col)">
-            <div class="container">
-              <div fxLayout="row" fxLayoutAlign="center center" class="flex-full">
-                <ng-container *ngIf="col == clickedPrimary; then thenTemplate; else elseTemplate"></ng-container>
-                <ng-template #thenTemplate>
-                  <span [ngClass]="{'margin-8-t f size-25 family-lato weight-700': true, 'col-white': checkForDarkColor(col?.weight)}"
-                    [style.color]="col.color">{{getTranslationText(col.isPrimary)}}</span>
-                </ng-template>
-                <ng-template #elseTemplate>
-                  <span class="margin-13-t f size-16 family-lato weight-300" [style.color]="col.color">{{col.weight}}</span>
-                </ng-template>
-              </div>
+      </div>
+    </section>
+    <aside class="detail" *ngIf="selection() as sel" [@enterAnimation] aria-label="Selected color details">
+      <header class="detail-head" [style.background-color]="sel.variation.hex" [ngClass]="sel.variation.isDark ? 'col-white' : 'col-black'">
+        <div class="detail-title">
+          <span class="detail-name">{{sel.name | titlecase}} {{sel.variation.weight}}</span>
+          <span class="detail-hex">{{sel.variation.hex | uppercase}}</span>
+        </div>
+        <button mat-icon-button type="button" (click)="clearSelection()" aria-label="Close details">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+      <div class="detail-body">
+        <button type="button" class="copy-row" *ngFor="let row of copyRows()" (click)="copyToClipboard(row)"
+          [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.label">
+          <span class="row-label">{{row.label}}</span>
+          <span class="row-value">{{row.value}}</span>
+          <mat-icon class="row-icon" aria-hidden="true">{{copiedLabel() === row.label ? 'check' : 'content_copy'}}</mat-icon>
+        </button>
+        <div class="contrast">
+          <span class="row-label">WCAG contrast</span>
+          <div class="contrast-chips">
+            <div class="chip" *ngFor="let c of contrast()" [style.background-color]="sel.variation.hex" [style.color]="c.textColor">
+              <span class="chip-sample">Aa</span>
+              <span>{{c.ratio}} · {{c.level}}</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <div fxLayout="row" fxLayoutAlign="end center" [ngClass]="{'flex-full m-t-10 m-r-20': true}" *ngIf="clickedPrimary?.hex" [@enterAnimation]>
-      <mat-card ngClass="color-card" ngClass.gt-sm="color-card-float" [style.background-color]="checkForDarkColor(clickedPrimary?.weight) ? '#ffffff' : '#000000'">
-        <mat-toolbar [style.background-color]="clickedPrimary?.hex">
-          <span [ngClass]="{'f family-lato size-25': true, 'col-white': checkForDarkColor(clickedPrimary?.weight)}">{{colorName
-            | titlecase}} / {{clickedPrimary?.weight}}</span>
-        </mat-toolbar>
-        <mat-card-content class="card-content">
-          <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px">
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>HEX</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">{{clickedPrimary?.hex | uppercase}}</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.HEX, clickedPrimary?.hex)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>RGB</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">rgb({{colorInRGB[0]}}, {{colorInRGB[1]}}, {{colorInRGB[2]}})</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.RGB)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>CMYK</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">{{hexToCMYK(clickedPrimary?.hex)}}</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.CMYK, clickedPrimary.hex)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>CSS Background Color</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">background-color: rgba({{colorInRGB[0]}}, {{colorInRGB[1]}},
-                  {{colorInRGB[2]}}, 1);</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.CSS)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-            <!-- For Future use -->
-            <!-- <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>Swift UIColor RGB</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">UIColor(red: 1.000, green: 0.341, blue: 0.133, alpha: 1.0)</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button>
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div> -->
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>Materialize
-                  css（background color）</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">{{getMaterializeCssText(true)}}</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.MAT_BACK_CSS)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-            <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="5px" class="flex-full">
-              <span class="f family-lato size-12" [style.color]="clickedPrimary?.hex"><strong>Materialize css（text
-                  color）</strong></span>
-              <div fxLayout="row" fxLayoutAlign="start center" fxLayoutGap="10px" class="flex-full" [style.color]="checkForDarkColor(clickedPrimary?.weight) ? '#000000' : '#ffffff'">
-                <span class="f fmaily-lato size-14">{{getMaterializeCssText(false)}}</span>
-                <span class="fill-remaining-space"></span>
-                <button mat-icon-button (click)="copyToClipboard(colorEventType.MAT_TEXT_CSS)">
-                  <mat-icon>content_copy</mat-icon>
-                </button>
-              </div>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
+    </aside>
   </div>
 </div>

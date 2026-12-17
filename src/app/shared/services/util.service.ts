@@ -13,8 +13,17 @@ export class UtilService {
   }
 
   copyMessage(val: string) {
-    const selBox = document.createElement('textarea');
     const copyText = this.transService.instant('APP.COPY.SUCCESSFULL_MSG');
+    const done = () => this.openSnackBar(val + ' ' + copyText);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(val).then(done, () => this.legacyCopy(val) && done());
+    } else if (this.legacyCopy(val)) {
+      done();
+    }
+  }
+
+  private legacyCopy(val: string): boolean {
+    const selBox = document.createElement('textarea');
     selBox.style.position = 'fixed';
     selBox.style.left = '0';
     selBox.style.top = '0';
@@ -23,9 +32,11 @@ export class UtilService {
     document.body.appendChild(selBox);
     selBox.focus();
     selBox.select();
-    document.execCommand('copy');
-    document.body.removeChild(selBox);
-    this.openSnackBar(val + ' ' + copyText);
+    try {
+      return document.execCommand('copy');
+    } finally {
+      document.body.removeChild(selBox);
+    }
   }
 
   openSnackBar(message: string, action?: string) {

@@ -1,14 +1,31 @@
-import { TranslateService } from '@ngx-translate/core';
 
 import { animate, style, transition, trigger } from '@angular/animations';
-import { UpperCasePipe } from '@angular/common';
-import { Component, OnInit, Renderer2, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
+import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
+
+export interface ColorCopyRow {
+  label: string;
+  value: string;
+}
+
+export interface ColorSelection {
+  name: string;
+  variation: ColorVariation;
+}
+
+export interface ContrastInfo {
+  background: string;
+  ratio: string;
+  level: string;
+  textColor: string;
+}
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
   selector: 'app-colors',
   templateUrl: './colors.component.html',
@@ -38,145 +55,112 @@ import { ColorsModel, ColorVariation } from '../../models/colors.model';
     )
   ]
 })
-export class ColorsComponent implements OnInit {
-  clickedPrimary: ColorVariation;
-  materialColors = new Array<ColorsModel>();
-  colorName: string;
-  colorInRGB: Array<number>;
-  colorEventType = ColorEventType;
+export class ColorsComponent implements OnInit, OnDestroy {
+  materialColors = signal<Array<ColorsModel>>([]);
+  selection = signal<ColorSelection | null>(null);
+  copyRows = computed(() => this.buildCopyRows(this.selection()));
+  contrast = computed(() => this.buildContrast(this.selection()));
+  copiedLabel = signal<string | null>(null);
+  private copiedTimer: ReturnType<typeof setTimeout>;
+
   constructor(
-    private renderer2: Renderer2,
     private uiService: UiService,
-    public translationService: TranslateService,
     public utilService: UtilService
   ) {
   }
 
   ngOnInit() {
-    this.clickedPrimary = new ColorVariation();
     this.uiService.getColorsData().subscribe((_colorData) => {
-      this.materialColors = _colorData;
+      _colorData.forEach(color => color.variations.forEach(variation => {
+        const rgb = hexToRgb(variation.hex);
+        variation.isDark = rgb ? needsLightText(rgb) : false;
+      }));
+      this.materialColors.set(_colorData);
     });
   }
 
-  // For Material Card shadow handle not own specific css trick
-  matElevationAdd(ev: Event) {
-    this.renderer2.addClass(ev.target, 'mat-elevation-z12');
+  cardClicked(name: string, variation: ColorVariation) {
+    this.selection.set({ name, variation });
   }
 
-  matElevationRemove(ev: Event) {
-    this.renderer2.removeClass(ev.target, 'mat-elevation-z12');
+  @HostListener('document:keydown.escape')
+  clearSelection() {
+    this.selection.set(null);
   }
 
-  cardClicked(_colorName: string, col: ColorVariation) {
-    this.clickedPrimary = col;
-    this.colorName = _colorName;
-    this.convertHexToRGB(col.hex);
+  copyToClipboard(row: ColorCopyRow) {
+    this.utilService.copyMessage(row.value);
+    this.copiedLabel.set(row.label);
+    clearTimeout(this.copiedTimer);
+    this.copiedTimer = setTimeout(() => this.copiedLabel.set(null), 1500);
   }
 
-  convertHexToRGB(hex: string) {
-    this.colorInRGB = [
-      parseInt((hex).substring(1, 3), 16),
-      parseInt((hex).substring(3, 5), 16),
-      parseInt((hex).substring(5, 7), 16),
+  ngOnDestroy() {
+    clearTimeout(this.copiedTimer);
+  }
+
+  trackByHex(_index: number, col: ColorVariation) {
+    return col.hex;
+  }
+
+  private buildCopyRows(selection: ColorSelection | null): Array<ColorCopyRow> {
+    if (!selection) {
+      return [];
+    }
+    const { name, variation } = selection;
+    const rgb = hexToRgb(variation.hex);
+    if (!rgb) {
+      return [{ label: 'HEX', value: variation.hex }];
+    }
+    const [r, g, b] = rgb;
+    const cmyk = rgbToCmyk(rgb).map(v => v.toFixed(3)).join(', ');
+    const [fr, fg, fb] = rgb.map(v => (v / 255).toFixed(3));
+    const resourceName = `${name.trim().toLowerCase().replace(/\s+/g, '_')}_${variation.weight}`;
+    return [
+      { label: 'HEX', value: variation.hex.toUpperCase() },
+      { label: 'RGB', value: `rgb(${r}, ${g}, ${b})` },
+      { label: 'CMYK', value: cmyk },
+      { label: 'CSS Background Color', value: `background-color: rgba(${r}, ${g}, ${b}, 1);` },
+      { label: 'Swift UIColor', value: `UIColor(red: ${fr}, green: ${fg}, blue: ${fb}, alpha: 1.0)` },
+      { label: 'Android XML', value: `<color name="${resourceName}">${variation.hex.toUpperCase()}</color>` },
+      { label: 'Materialize css (background color)', value: this.getMaterializeCssText(selection, true) },
+      { label: 'Materialize css (text color)', value: this.getMaterializeCssText(selection, false) }
     ];
   }
 
-  convertHexToRGBA() {
-    return this.colorInRGB.map((value) => (value / 255).toFixed(3));
+  private buildContrast(selection: ColorSelection | null): Array<ContrastInfo> {
+    const rgb = selection && hexToRgb(selection.variation.hex);
+    if (!rgb) {
+      return [];
+    }
+    return [
+      { background: 'White text', textColor: '#ffffff', rgb: [255, 255, 255] as [number, number, number] },
+      { background: 'Black text', textColor: '#000000', rgb: [0, 0, 0] as [number, number, number] }
+    ].map(({ background, textColor, rgb: text }) => {
+      const ratio = contrastRatio(rgb, text);
+      return { background, textColor, ratio: `${ratio.toFixed(2)}:1`, level: wcagLevel(ratio) };
+    });
   }
 
-  getMaterializeCssText(isBackGround) {
+  private getMaterializeCssText(selection: ColorSelection, isBackGround: boolean): string {
+    const shade = this.getMaterializeShade(selection.variation.weight);
+    if (shade === null) {
+      return '';
+    }
+    const name = selection.name.trim().toLowerCase().replace(/\s+/g, '-');
     if (isBackGround) {
-      return this.colorName.replace(' ', '-').toLocaleLowerCase() + ' ' + this.clickedPrimary.label;
-    } else {
-      return this.colorName.replace(' ', '-').toLocaleLowerCase() + '-text text-' + this.clickedPrimary.label;
+      return shade ? `${name} ${shade}` : name;
     }
+    return shade ? `${name}-text text-${shade}` : `${name}-text`;
   }
 
-  checkForDarkColor(colorWeight: string | number) {
-    return Number(typeof colorWeight === 'number' ? colorWeight : colorWeight.replace('A', '')) > 300;
+  // Materialize shades map to Material weights: lighten-5 (50) .. lighten-1 (400), base (500), darken-1 (600) .. darken-4 (900).
+  private getMaterializeShade(weight: number): string | null {
+    const shades: Record<number, string> = {
+      50: 'lighten-5', 100: 'lighten-4', 200: 'lighten-3', 300: 'lighten-2', 400: 'lighten-1',
+      500: '', 600: 'darken-1', 700: 'darken-2', 800: 'darken-3', 900: 'darken-4'
+    };
+    const shade = shades[weight];
+    return shade === undefined ? null : shade;
   }
-
-  getTranslationText(isPrimary: boolean) {
-    const transtext = isPrimary ? 'COLORS.TEXT.PRIMARY' : 'COLORS.TEXT.ACCENT';
-    return this.translationService.instant(transtext);
-  }
-
-  hexToCMYK(hex) {
-    let computedC = 0;
-    let computedM = 0;
-    let computedY = 0;
-    let computedK = 0;
-
-    hex = (hex.charAt(0) === '#') ? hex.substring(1, 7) : hex;
-
-    if (hex.length !== 6) {
-      alert('Invalid length of the input hex value!');
-      return;
-    }
-    if (/[0-9a-f]{6}/i.test(hex) !== true) {
-      alert('Invalid digits in the input hex value!');
-      return;
-    }
-
-    const r = parseInt(hex.substring(0, 2), 16);
-    const g = parseInt(hex.substring(2, 4), 16);
-    const b = parseInt(hex.substring(4, 6), 16);
-
-    // BLACK
-    if (r === 0 && g === 0 && b === 0) {
-      computedK = 1;
-      return [0, 0, 0, 1];
-    }
-
-    computedC = 1 - (r / 255);
-    computedM = 1 - (g / 255);
-    computedY = 1 - (b / 255);
-
-    const minCMY = Math.min(computedC, Math.min(computedM, computedY));
-
-    computedC = (computedC - minCMY) / (1 - minCMY);
-    computedM = (computedM - minCMY) / (1 - minCMY);
-    computedY = (computedY - minCMY) / (1 - minCMY);
-    computedK = minCMY;
-
-    return [computedC.toFixed(3), computedM.toFixed(3), computedY.toFixed(3), computedK.toFixed(3)];
-  }
-
-  copyToClipboard(colorEvent: ColorEventType, text?: string, ) {
-    switch (colorEvent) {
-      case ColorEventType.HEX:
-        this.utilService.copyMessage(new UpperCasePipe().transform(text));
-        break;
-      case ColorEventType.RGB:
-        this.utilService.copyMessage('rgb(' + this.colorInRGB[0] + ', ' + this.colorInRGB[1] + ', ' + this.colorInRGB[2] + ')');
-        break;
-      case ColorEventType.CMYK:
-        this.utilService.copyMessage(this.hexToCMYK(text).toLocaleString());
-        break;
-      case ColorEventType.CSS:
-        // tslint:disable-next-line:max-line-length
-        this.utilService.copyMessage('background-color: rgba(' + this.colorInRGB[0] + ', ' + this.colorInRGB[1] + ', ' + this.colorInRGB[2] + ', 1);');
-        break;
-      case ColorEventType.MAT_BACK_CSS:
-        this.utilService.copyMessage(this.getMaterializeCssText(true));
-        break;
-      case ColorEventType.MAT_TEXT_CSS:
-        this.utilService.copyMessage(this.getMaterializeCssText(false));
-        break;
-      default:
-        break;
-    }
-  }
-}
-
-enum ColorEventType {
-  HEX,
-  RGB,
-  CMYK,
-  CSS,
-  SWIFT_UI,
-  MAT_BACK_CSS,
-  MAT_TEXT_CSS
 }
