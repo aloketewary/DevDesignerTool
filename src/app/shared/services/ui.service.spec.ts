@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { UiService } from './ui.service';
+import { IconData } from '../../icons/models/icon-data';
 import packagedFonts from '../../../assets/config/fonts_data.json';
 
 describe('UiService', () => {
@@ -25,7 +26,7 @@ describe('UiService', () => {
     service.getIconsList().subscribe();
     httpMock.expectOne('./assets/config/icons_list.json').flush([]);
 
-    const categories = [{ name: 'action' }];
+    const categories: IconData[] = [{ name: 'action', key: 'action', icons: [] }];
     service.getIconsData('./assets/config/icon_data.json').subscribe(data => {
       expect(data).toEqual(categories);
     });
