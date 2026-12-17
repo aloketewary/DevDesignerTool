@@ -1,10 +1,10 @@
 import { LanguageDataModel } from './../../model/language.model';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { MatTabNavPanel } from '@angular/material/tabs';
+import { MatTabNavPanel, MatTabNav, MatTabLink } from '@angular/material/tabs';
 import { ChangeDetectionStrategy, Component, Input, NgZone, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
@@ -14,28 +14,31 @@ import { StateManager } from '../../class/state-manager';
 import { ThemeService } from '../../services/theme.service';
 import { MainTabs } from '../../model/main-tabs';
 import { UiService } from '../../services/ui.service';
+import { NgFor, NgIf } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIconButton } from '@angular/material/button';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { MatIcon } from '@angular/material/icon';
 
-const { version: appVersion } = require('../../../../../package.json');
+import packageJson from '../../../../../package.json';
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
-  animations: [
-    trigger(
-      'enterAnimation', [
-        transition(':enter', [
-          style({ transform: 'translateX(100%)', opacity: 0 }),
-          animate('500ms', style({ transform: 'translateX(0)', opacity: 1 }))
-        ]),
-        transition(':leave', [
-          style({ transform: 'translateX(0)', opacity: 1 }),
-          animate('500ms', style({ transform: 'translateX(100%)', opacity: 0 }))
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-header',
+    templateUrl: './header.component.html',
+    styleUrls: ['./header.component.scss'],
+    animations: [
+        trigger('enterAnimation', [
+            transition(':enter', [
+                style({ transform: 'translateX(100%)', opacity: 0 }),
+                animate('500ms', style({ transform: 'translateX(0)', opacity: 1 }))
+            ]),
+            transition(':leave', [
+                style({ transform: 'translateX(0)', opacity: 1 }),
+                animate('500ms', style({ transform: 'translateX(100%)', opacity: 0 }))
+            ])
         ])
-      ]
-    )
-  ]
+    ],
+    imports: [MatTabNav, NgFor, MatTabLink, MatTooltip, NgIf, MatIconButton, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, TranslatePipe]
 })
 export class HeaderComponent implements OnInit {
   @Input() tabPanel: MatTabNavPanel;
@@ -44,7 +47,7 @@ export class HeaderComponent implements OnInit {
   currentUrl: string;
   private readonly SHRINK_TOP_SCROLL_POSITION = 15;
   shrinkToolbar = false;
-  _appVersion = appVersion;
+  _appVersion = packageJson.version;
   languageList: Array<LanguageDataModel>;
   constructor(
     private route: Router,

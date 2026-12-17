@@ -7,14 +7,21 @@ import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bott
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ChangeDetectionStrategy, Component, Inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { saveAs } from 'file-saver';
+import { MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine, MatListItemMeta } from '@angular/material/list';
+import { NgIf } from '@angular/common';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatDivider } from '@angular/material/divider';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-icon-bottom-sheet',
-  templateUrl: './icon-bottom-sheet.component.html',
-  styleUrls: ['./icon-bottom-sheet.component.scss'],
-  encapsulation: ViewEncapsulation.None
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-icon-bottom-sheet',
+    templateUrl: './icon-bottom-sheet.component.html',
+    styleUrls: ['./icon-bottom-sheet.component.scss'],
+    encapsulation: ViewEncapsulation.None,
+    imports: [MatNavList, MatListSubheaderCssMatStyler, MatListItem, NgIf, MatIcon, MatListItemIcon, MatListItemTitle, MatListItemLine, MatIconButton, MatListItemMeta, MatTooltip, MatDivider, TranslatePipe]
 })
 export class IconBottomSheetComponent implements OnInit {
   copyMatForModernBrowser: string;

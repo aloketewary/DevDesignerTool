@@ -3,10 +3,7 @@ import { FontsData } from '../models/fonts-data';
 import { FontLoaderService } from './font-loader.service';
 
 /** Loads the font for a row once the row scrolls near the viewport. */
-@Directive({
-  standalone: false,
-  selector: '[appLazyFont]'
-})
+@Directive({ selector: '[appLazyFont]' })
 export class LazyFontDirective implements OnInit, OnDestroy {
   @Input('appLazyFont') font: FontsData;
   private observer: IntersectionObserver;

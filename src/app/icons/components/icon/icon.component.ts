@@ -12,48 +12,61 @@ import { Config } from '../../../models/config';
 import { UiService } from '../../../shared/services/ui.service';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
+import { NgIf, NgFor, NgClass, UpperCasePipe } from '@angular/common';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { FlexModule } from '@angular/flex-layout/flex';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatNavList, MatListItem, MatListItemTitle, MatListItemLine, MatListSubheaderCssMatStyler, MatListItemIcon, MatListItemMeta } from '@angular/material/list';
+import { ExtendedModule } from '@angular/flex-layout/extended';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatFormField, MatInput, MatSuffix } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { SearchPipe } from '../../../shared/pipe/search.pipe';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-icons',
-  templateUrl: './icon.component.html',
-  styleUrls: ['./icon.component.scss'],
-  animations: [
-    trigger('listAnimation', [
-      transition('* => *', [
-        query(':enter', style({ opacity: 0 }), { optional: true }),
-        query(':enter', [
-          style({ opacity: 0 }),
-          stagger(100, [
-            animate('0.1s', style({ opacity: 1 }))
-          ])
-        ], { optional: true })
-      ])
-    ]),
-    trigger(
-      'enterAnimation', [
-        transition('void => *', [
-          // 'From' styles
-          style({
-            opacity: 0.2,
-          }),
-          animate('1000ms ease-in')
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-icons',
+    templateUrl: './icon.component.html',
+    styleUrls: ['./icon.component.scss'],
+    animations: [
+        trigger('listAnimation', [
+            transition('* => *', [
+                query(':enter', style({ opacity: 0 }), { optional: true }),
+                query(':enter', [
+                    style({ opacity: 0 }),
+                    stagger(100, [
+                        animate('0.1s', style({ opacity: 1 }))
+                    ])
+                ], { optional: true })
+            ])
         ]),
-
-        // :LEAVE TRANSITION
-        // 2 - Uncomment this to apply the leave transition
-        // transition('* => void', [
-        //   animate('1000ms ease-in-out',
-        //     style({
-        //       opacity: 0.2,
-        //       // transform: 'translateX(100%)'
-        //     })
-        //   )
-        // ]),
-      ]
-    )
-  ]
+        trigger('enterAnimation', [
+            transition('void => *', [
+                // 'From' styles
+                style({
+                    opacity: 0.2,
+                }),
+                animate('1000ms ease-in')
+            ]),
+            // :LEAVE TRANSITION
+            // 2 - Uncomment this to apply the leave transition
+            // transition('* => void', [
+            //   animate('1000ms ease-in-out',
+            //     style({
+            //       opacity: 0.2,
+            //       // transform: 'translateX(100%)'
+            //     })
+            //   )
+            // ]),
+        ])
+    ],
+    imports: [NgIf, LoaderComponent, FlexModule, MatCard, MatCardContent, MatNavList, NgFor, MatListItem, NgClass, ExtendedModule, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
 })
 export class IconComponent implements OnInit, OnDestroy {
 

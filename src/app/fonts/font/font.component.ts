@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, OnInit, signal } from '@angular/core';
 import { UiService } from './../../shared/services/ui.service';
 import { FontsData } from './../models/fonts-data';
+import { MatFormField, MatPrefix, MatInput } from '@angular/material/input';
+import { MatIcon } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
+import { NgFor, NgIf } from '@angular/common';
+import { LoaderComponent } from '../../shared/components/loader/loader.component';
+import { LazyFontDirective } from './lazy-font.directive';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-font',
-  templateUrl: './font.component.html',
-  styleUrls: ['./font.component.scss']
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-font',
+    templateUrl: './font.component.html',
+    styleUrls: ['./font.component.scss'],
+    imports: [MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, NgFor, NgIf, LoaderComponent, LazyFontDirective]
 })
 export class FontComponent implements OnInit {
   readonly categories = ['sans-serif', 'serif', 'display', 'handwriting', 'monospace'];

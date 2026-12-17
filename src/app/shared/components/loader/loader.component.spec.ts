@@ -8,8 +8,8 @@ describe('LoaderComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ LoaderComponent ]
-    })
+    imports: [LoaderComponent]
+})
     .compileComponents();
   }));
 

@@ -1,10 +1,10 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { MatTabNavPanel } from '@angular/material/tabs';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ConfigLoaderService } from '../../../config-loader.service';
-import { SharedModule } from '../../modules/shared/shared.module';
 import { StateManager } from '../../class/state-manager';
 import { UiService } from '../../services/ui.service';
 import { HeaderComponent } from './header.component';
@@ -15,15 +15,16 @@ describe('HeaderComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, SharedModule],
-      declarations: [HeaderComponent],
-      providers: [
+    imports: [HeaderComponent],
+    providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
         provideTranslateService(),
         { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
         { provide: StateManager, useValue: { activeTab: null } },
         { provide: UiService, useValue: { getMainTabs: () => of([]), getLanguageData: () => of([]) } }
-      ]
-    }).compileComponents();
+    ]
+}).compileComponents();
   }));
 
   beforeEach(() => {

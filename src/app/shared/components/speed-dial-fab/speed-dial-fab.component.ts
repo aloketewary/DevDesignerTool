@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 import { speedDialFabAnimations } from './speed-dial-fab.animations';
+import { NgIf, NgFor } from '@angular/common';
+import { MatFabButton, MatMiniFabButton } from '@angular/material/button';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-speed-dial-fab',
-  templateUrl: './speed-dial-fab.component.html',
-  styleUrls: ['./speed-dial-fab.component.scss'],
-  animations: speedDialFabAnimations
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-speed-dial-fab',
+    templateUrl: './speed-dial-fab.component.html',
+    styleUrls: ['./speed-dial-fab.component.scss'],
+    animations: speedDialFabAnimations,
+    imports: [NgIf, MatFabButton, NgFor, MatMiniFabButton]
 })
 export class SpeedDialFabComponent implements OnInit {
 

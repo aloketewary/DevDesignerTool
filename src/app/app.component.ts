@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { MatTabNavPanel } from '@angular/material/tabs';
+import { RouterOutlet } from '@angular/router';
+import { HeaderComponent } from './shared/components/header/header.component';
 import { ThemeService } from './shared/services/theme.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [HeaderComponent, MatTabNavPanel, RouterOutlet],
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']

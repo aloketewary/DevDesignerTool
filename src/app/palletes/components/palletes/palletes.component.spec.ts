@@ -8,8 +8,8 @@ describe('PalletesComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ PalletesComponent ]
-    })
+    imports: [PalletesComponent]
+})
     .compileComponents();
   }));
 

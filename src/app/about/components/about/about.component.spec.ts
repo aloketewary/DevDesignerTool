@@ -1,7 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { SharedModule } from '../../../shared/modules/shared/shared.module';
 import { AboutComponent } from './about.component';
 
 describe('AboutComponent', () => {
@@ -10,13 +9,12 @@ describe('AboutComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedModule],
-      declarations: [AboutComponent],
-      providers: [
+    imports: [AboutComponent],
+    providers: [
         provideTranslateService(),
         { provide: ActivatedRoute, useValue: { snapshot: { data: { about: [] } } } }
-      ]
-    }).compileComponents();
+    ]
+}).compileComponents();
   }));
 
   beforeEach(() => {

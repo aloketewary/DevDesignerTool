@@ -8,8 +8,8 @@ describe('FontComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ FontComponent ]
-    })
+    imports: [FontComponent]
+})
     .compileComponents();
   }));
 

@@ -3,7 +3,6 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ConfigLoaderService } from '../../../config-loader.service';
-import { SharedModule } from '../../modules/shared/shared.module';
 import { UiService } from '../../services/ui.service';
 import { ColorPopupsComponent } from './color-popups.component';
 
@@ -13,15 +12,14 @@ describe('ColorPopupsComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedModule],
-      declarations: [ColorPopupsComponent],
-      providers: [
+    imports: [ColorPopupsComponent],
+    providers: [
         provideTranslateService(),
-        { provide: MatDialogRef, useValue: { updateSize: () => {}, close: () => {} } },
+        { provide: MatDialogRef, useValue: { updateSize: () => { }, close: () => { } } },
         { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
         { provide: UiService, useValue: { getPopupColorsData: () => of([]) } }
-      ]
-    }).compileComponents();
+    ]
+}).compileComponents();
   }));
 
   beforeEach(() => {

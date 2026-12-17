@@ -1,16 +1,22 @@
 import { MediaObserver } from '@angular/flex-layout';
-import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray, CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 
 import { DialogService } from '../../../shared/services/dialog.service';
 import { PopColorsModel, PopupColorVariation } from '../../model/popup-color.model';
+import { ExtendedModule } from '@angular/flex-layout/extended';
+import { NgClass, NgIf, NgFor } from '@angular/common';
+import { FlexModule } from '@angular/flex-layout/flex';
+import { MatIconButton, MatFabButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatIcon } from '@angular/material/icon';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-palletes',
-  templateUrl: './palletes.component.html',
-  styleUrls: ['./palletes.component.scss']
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-palletes',
+    templateUrl: './palletes.component.html',
+    styleUrls: ['./palletes.component.scss'],
+    imports: [ExtendedModule, NgClass, NgIf, FlexModule, NgFor, CdkDrag, MatIconButton, MatTooltip, MatIcon, CdkDropList, MatFabButton]
 })
 export class PalletesComponent implements OnInit {
 

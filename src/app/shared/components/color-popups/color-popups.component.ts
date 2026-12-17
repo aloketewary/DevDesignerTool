@@ -7,14 +7,15 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { Config } from '../../../models/config';
 import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
+import { NgFor, NgIf } from '@angular/common';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false,
-  selector: 'app-color-popups',
-  templateUrl: './color-popups.component.html',
-  styleUrls: ['./color-popups.component.scss'],
-  encapsulation: ViewEncapsulation.None
+    changeDetection: ChangeDetectionStrategy.Eager,
+    selector: 'app-color-popups',
+    templateUrl: './color-popups.component.html',
+    styleUrls: ['./color-popups.component.scss'],
+    encapsulation: ViewEncapsulation.None,
+    imports: [NgFor, NgIf]
 })
 export class ColorPopupsComponent implements OnInit {
 

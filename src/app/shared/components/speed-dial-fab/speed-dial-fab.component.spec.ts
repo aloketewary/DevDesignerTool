@@ -8,9 +8,8 @@ describe('SpeedDialFabComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [NoopAnimationsModule],
-      declarations: [SpeedDialFabComponent]
-    }).compileComponents();
+    imports: [NoopAnimationsModule, SpeedDialFabComponent]
+}).compileComponents();
   }));
 
   beforeEach(() => {

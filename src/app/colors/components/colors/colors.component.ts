@@ -6,6 +6,11 @@ import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
+import { NgFor, NgClass, NgIf, UpperCasePipe, TitleCasePipe } from '@angular/common';
+import { ExtendedModule } from '@angular/flex-layout/extended';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ColorCopyRow {
   label: string;
@@ -25,35 +30,32 @@ export interface ContrastInfo {
 }
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
-  selector: 'app-colors',
-  templateUrl: './colors.component.html',
-  styleUrls: ['./colors.component.scss'],
-  animations: [
-    trigger(
-      'enterAnimation', [
-        transition('void => *', [
-          // 'From' styles
-          style({
-            opacity: 0.2,
-          }),
-          animate('1000ms ease-in')
-        ]),
-
-        // :LEAVE TRANSITION
-        // 2 - Uncomment this to apply the leave transition
-        // transition('* => void', [
-        //   animate('1000ms ease-in-out',
-        //     style({
-        //       opacity: 0.2,
-        //       // transform: 'translateX(100%)'
-        //     })
-        //   )
-        // ]),
-      ]
-    )
-  ]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-colors',
+    templateUrl: './colors.component.html',
+    styleUrls: ['./colors.component.scss'],
+    animations: [
+        trigger('enterAnimation', [
+            transition('void => *', [
+                // 'From' styles
+                style({
+                    opacity: 0.2,
+                }),
+                animate('1000ms ease-in')
+            ]),
+            // :LEAVE TRANSITION
+            // 2 - Uncomment this to apply the leave transition
+            // transition('* => void', [
+            //   animate('1000ms ease-in-out',
+            //     style({
+            //       opacity: 0.2,
+            //       // transform: 'translateX(100%)'
+            //     })
+            //   )
+            // ]),
+        ])
+    ],
+    imports: [NgFor, NgClass, ExtendedModule, NgIf, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
 })
 export class ColorsComponent implements OnInit, OnDestroy {
   materialColors = signal<Array<ColorsModel>>([]);
