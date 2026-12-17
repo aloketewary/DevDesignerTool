@@ -23,12 +23,36 @@ html {
 
   --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
+  --app-background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 94%, var(--mat-sys-primary) 6%);
+  --app-surface: var(--mat-sys-surface);
+  --app-surface-raised: var(--mat-sys-surface-container);
   --app-surface-sunken: var(--mat-sys-surface-container-low);
+  --app-text: var(--mat-sys-on-surface);
+  --app-text-muted: var(--mat-sys-on-surface-variant);
+  --app-accent: var(--mat-sys-primary);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 52%, transparent);
+  --app-focus-ring: var(--app-accent);
+  --app-motion-fast: 120ms;
+  --app-motion-standard: 180ms;
+  --app-radius-control: 8px;
+  --app-radius-panel: 12px;
 }
 
 html.dark-theme {
   color-scheme: dark;
+
+  --app-background: color-mix(in srgb, var(--mat-sys-surface) 94%, #071014);
+  --app-surface: var(--mat-sys-surface);
+  --app-surface-raised: var(--mat-sys-surface-container);
+  --app-surface-sunken: var(--mat-sys-surface-container-low);
+  --app-text: var(--mat-sys-on-surface);
+  --app-text-muted: var(--mat-sys-on-surface-variant);
+  --app-accent: var(--mat-sys-primary);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 56%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 64%, transparent);
 }
 
 html,
@@ -38,8 +62,8 @@ body {
 }
 
 body {
-  background: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background: var(--app-background);
+  color: var(--app-text);
   font-family: var(--app-font);
   -webkit-font-smoothing: antialiased;
 }

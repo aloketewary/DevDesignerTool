@@ -36,11 +36,11 @@
 // Selectable list rows (icon collections).
 .col-gradient {
   flex: 1 1 auto;
-  border-radius: 8px;
-  transition: background-color 0.15s;
+  border-radius: var(--app-radius-control);
+  transition: background-color var(--app-motion-fast) ease;
 
   &.always:hover {
-    background-color: var(--mat-sys-surface-container-high);
+    background-color: var(--app-surface-raised);
   }
 
   &.selected {
@@ -53,8 +53,8 @@
 .inner-content {
   box-sizing: border-box;
   min-height: 100%;
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--app-background);
+  color: var(--app-text);
 }
 
 // Content for assistive technology only (page-level headings).
