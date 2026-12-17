@@ -15,7 +15,7 @@ describe('ColorPopupsComponent', () => {
     imports: [ColorPopupsComponent],
     providers: [
         provideTranslateService(),
-        { provide: MatDialogRef, useValue: { updateSize: () => { }, close: () => { } } },
+        { provide: MatDialogRef, useValue: { updateSize: () => undefined, close: () => undefined } },
         { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
         { provide: UiService, useValue: { getPopupColorsData: () => of([]) } }
     ]

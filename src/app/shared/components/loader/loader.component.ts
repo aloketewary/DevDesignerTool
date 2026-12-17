@@ -1,5 +1,5 @@
 import { LoaderType } from './../../model/loader-type.enum';
-import { ChangeDetectionStrategy, Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, ViewEncapsulation } from '@angular/core';
 
 
 @Component({
@@ -10,11 +10,7 @@ import { ChangeDetectionStrategy, Component, Input, OnInit, ViewEncapsulation } 
     encapsulation: ViewEncapsulation.None,
     imports: []
 })
-export class LoaderComponent implements OnInit {
+export class LoaderComponent {
 
   @Input() loaderType: LoaderType;
-  constructor() { }
-
-  ngOnInit() {
-  }
 }

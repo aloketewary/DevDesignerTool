@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 
 @Component({
@@ -8,11 +8,7 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
     styleUrls: ['./blog-posts.component.scss'],
     imports: [LoaderComponent]
 })
-export class BlogPostsComponent implements OnInit {
+export class BlogPostsComponent {
   isLoading = true;
-  constructor() { }
-
-  ngOnInit() {
-  }
 
 }

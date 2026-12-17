@@ -4,11 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 4500",
-    "build": "ng build --configuration production",
+    "build": "ng build",
+    "build:dev": "ng build --configuration development",
     "test": "ng test --watch=false",
-    "lint": "ng lint",
-    "e2e": "ng e2e",
-    "pwa": "ng build --configuration production && sw-precache --root=dist --config=precache-config.js"
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
+    "lint": "ng lint"
   },
   "private": true,
   "dependencies": {
@@ -17,38 +17,33 @@
     "@angular/common": "^22.3.3",
     "@angular/compiler": "^22.3.3",
     "@angular/core": "^22.3.3",
-    "@angular/elements": "^22.3.3",
     "@angular/forms": "^22.3.3",
     "@angular/material": "^22.3.3",
     "@angular/platform-browser": "^22.3.3",
-    "@angular/platform-browser-dynamic": "^22.3.3",
     "@angular/router": "^22.3.3",
+    "@angular/service-worker": "~22.3.3",
     "@ngx-translate/core": "^18.1.0",
-    "@types/file-saver": "^2.0.0",
-    "file-saver": "^2.0.0",
     "rxjs": "^7.8.2",
     "tslib": "^2.8.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "~22.3.2",
+    "@angular-eslint/builder": "22.8.0",
+    "@angular/build": "~22.3.2",
     "@angular/cli": "~22.3.2",
     "@angular/compiler-cli": "^22.3.3",
     "@angular/language-service": "^22.3.3",
+    "@eslint/js": "^10.0.1",
     "@types/jasmine": "^5.1.0",
-    "@types/jasminewd2": "~2.0.6",
     "@types/node": "^24.0.0",
-    "codelyzer": "~4.5.0",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.14.0",
     "jasmine-core": "^5.9.0",
-    "jasmine-spec-reporter": "~4.2.1",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "^3.2.0",
-    "karma-coverage-istanbul-reporter": "~2.0.4",
+    "karma-coverage": "^2.2.1",
     "karma-jasmine": "^5.1.0",
     "karma-jasmine-html-reporter": "^2.1.0",
-    "protractor": "~5.4.2",
-    "sw-precache-webpack-plugin": "^0.11.5",
-    "ts-node": "~7.0.1",
-    "tslint": "~5.12.1",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2"
   }
 }

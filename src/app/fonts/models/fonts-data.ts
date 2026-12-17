@@ -24,15 +24,3 @@ export class FontObject {
     '900': string;
     '900italic': string;
 }
-class FontsVariants {
-    type: Array<FontsWeight>;
-}
-
-class FontsWeight {
-    weight: Array<WeightData>;
-}
-
-class WeightData {
-    local: Array<string>;
-    url: Array<string>;
-}

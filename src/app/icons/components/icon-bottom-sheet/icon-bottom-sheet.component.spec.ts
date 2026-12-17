@@ -17,7 +17,7 @@ describe('IconBottomSheetComponent', () => {
         { provide: MAT_BOTTOM_SHEET_DATA, useValue: { icon: { ligature: 'home' }, listFor: { for: 'material' } } },
         { provide: ConfigLoaderService, useValue: { getConfigData: () => ({ ICONS_NAME_FA: 'fa' }) } },
         { provide: UiService, useValue: {} },
-        { provide: UtilService, useValue: { copyMessage: () => { } } }
+        { provide: UtilService, useValue: { copyMessage: () => undefined } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(IconBottomSheetComponent);

@@ -22,8 +22,7 @@ export class DialogService {
       widthData = '100vw';
       heightData = '100vh';
     }
-    let dialogRef: MatDialogRef<ColorPopupsComponent>;
-    dialogRef = this.dialog.open(ColorPopupsComponent, { disableClose: false,  minWidth: widthData, height: heightData });
+    const dialogRef: MatDialogRef<ColorPopupsComponent> = this.dialog.open(ColorPopupsComponent, { disableClose: false,  minWidth: widthData, height: heightData });
 
     dialogRef.componentInstance.isPrimaryColors = _isPrimaryColors;
     return dialogRef.afterClosed();

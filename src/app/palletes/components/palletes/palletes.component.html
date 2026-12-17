@@ -20,8 +20,9 @@
       }
       @if (ifAdd) {
         <div class="card">
-          <div class="card__header" [style.background-color]="primaryColor.variations[0]?.hex" (click)="openPrimaryColors()"></div>
-          <button class="fab" [style.background-color]="accentColor.variations[0]?.hex" (click)="openAccentColors()"></button>
+          <div class="card__header" role="button" tabindex="0" aria-label="Choose primary color" [style.background-color]="primaryColor.variations[0]?.hex"
+            (click)="openPrimaryColors()" (keydown.enter)="openPrimaryColors()"></div>
+          <button class="fab" aria-label="Choose accent color" [style.background-color]="accentColor.variations[0]?.hex" (click)="openAccentColors()"></button>
           <div class="card__content">CLOSE ME</div>
         </div>
       }
@@ -47,8 +48,9 @@
       }
       @if (ifAdd) {
         <div class="card">
-          <div class="card__header" [style.background-color]="primaryColor.variations[0]?.hex" (click)="openPrimaryColors()"></div>
-          <button class="fab" [style.background-color]="accentColor.variations[0]?.hex" (click)="openAccentColors()"></button>
+          <div class="card__header" role="button" tabindex="0" aria-label="Choose primary color" [style.background-color]="primaryColor.variations[0]?.hex"
+            (click)="openPrimaryColors()" (keydown.enter)="openPrimaryColors()"></div>
+          <button class="fab" aria-label="Choose accent color" [style.background-color]="accentColor.variations[0]?.hex" (click)="openAccentColors()"></button>
           <div class="card__content">CLOSE ME</div>
         </div>
       }
@@ -59,5 +61,4 @@
     [matTooltip]="ifAdd ? 'Save' : 'Add'" matTooltipPosition="above">
     <mat-icon>{{ifAdd ? 'save' : 'add'}}</mat-icon>
   </button>
-  <!-- <app-speed-dial-fab [disabled]="!isButtonDisabled()" (actionEvent)="fabButtonEventHandler($event)"></app-speed-dial-fab> -->
 </div>

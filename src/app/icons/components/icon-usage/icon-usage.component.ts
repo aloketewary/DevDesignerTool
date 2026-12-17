@@ -7,10 +7,10 @@ import {
 } from '@angular/material/list';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
-import { saveAs } from 'file-saver';
 import { ConfigLoaderService } from '../../../config-loader.service';
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
+import { downloadBlob } from '../../../shared/utils/download';
 import { IconsList, IconsProperty } from '../../models/icon-data';
 
 export interface UsageRow {
@@ -60,6 +60,6 @@ export class IconUsageComponent {
 
   downloadSvg() {
     const name = this.icon().ligature;
-    this.uiService.downloadIcon(name).subscribe(data => saveAs(data, `${name}.svg`));
+    this.uiService.downloadIcon(name).subscribe(data => downloadBlob(data, `${name}.svg`));
   }
 }

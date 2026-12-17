@@ -3,13 +3,13 @@
   <section class="color-list flex-full p-10-lr p-10-tb">
     @for (colors of popupColorsList; track colors) {
       @if (colors.variations?.length > 0) {
-        <div class="color-block mat-elevation-z8" (click)="selectedColor(colors)">
+        <div class="color-block mat-elevation-z8" role="button" tabindex="0" [attr.aria-label]="colors.color" (click)="selectedColor(colors)" (keydown.enter)="selectedColor(colors)">
           <div class="colors">
             @for (variation of colors.variations; track variation) {
               <span [style.background-color]="variation?.hex"></span>
             }
           </div>
-          <h3 class="f family-lato size-12 weight-300">{{colors.color}}</h3>
+          <h3 class="color-name">{{colors.color}}</h3>
           @if (isPrimaryColors) {
             <ul>
               @for (variation of colors.variations; track variation) {

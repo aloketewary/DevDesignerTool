@@ -8,7 +8,11 @@ import { MatIconButton, MatFabButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';
 
+// WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
+ 
 @Component({
+    // WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
+    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'app-palletes',
     templateUrl: './palletes.component.html',

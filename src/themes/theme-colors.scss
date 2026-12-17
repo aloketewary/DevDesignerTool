@@ -14,8 +14,23 @@
   background-color: var(--mat-sys-tertiary) !important;
 }
 
+// Text colors for content drawn on arbitrary swatch backgrounds.
 .col-white {
   color: #ffffff !important;
+}
+
+.col-black {
+  color: #000000 !important;
+}
+
+.p-10-lr {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.p-10-tb {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
 }
 
 // Selectable list rows (icon collections).

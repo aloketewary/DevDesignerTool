@@ -1,3 +1,4 @@
+@use 'sass:color';
 // PEN SETTINGS
 $background-color: #880E4F;
 $header-color: #3F51B5;
@@ -96,7 +97,7 @@ $fab-color: #F50057;
   transition: all 200ms;
   transition-delay: 0ms;
   pointer-events: none;
-  color: lighten( $fab-color, 30%);
+  color: color.adjust($fab-color, $lightness: 30%);
 }
 
 .fab {

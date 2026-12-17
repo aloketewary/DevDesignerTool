@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -27,6 +28,7 @@ describe('IconComponent', () => {
       providers: [
         provideTranslateService(),
         provideNoopAnimations(),
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false }) } },
         { provide: UiService, useValue: { getIconsList: () => of(lists), getIconsData: () => of(categories) } }
       ]
     }).compileComponents();

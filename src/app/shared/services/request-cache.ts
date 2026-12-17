@@ -18,8 +18,7 @@ export class RequestCache {
     }
 
     const isExpired = cached.lastRead < (Date.now() - maxAge);
-    const expired = isExpired ? 'expired' : '';
-    return cached.response;
+    return isExpired ? undefined : cached.response;
   }
 
   put(req: HttpRequest<any>, response: HttpResponse<any>): void {

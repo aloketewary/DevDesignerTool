@@ -9,7 +9,11 @@ import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
 
 
+// WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
+ 
 @Component({
+    // WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
+    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     changeDetection: ChangeDetectionStrategy.Eager,
     selector: 'app-color-popups',
     templateUrl: './color-popups.component.html',
