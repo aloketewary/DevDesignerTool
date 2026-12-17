@@ -6,8 +6,8 @@
       @if (!selectedIcon?.name && !isSmallDevice) {
         <div class="side-col"
           [@enterAnimation]>
-          <div fxLayout="row" fxLayoutAlign="start" class="flex-full">
-            <mat-card class="details-card" fxFlex="100">
+          <div class="flex-full">
+            <mat-card class="details-card">
               <mat-card-content>
                 <mat-nav-list>
                   @for (list of iconsList; track list) {
@@ -27,8 +27,8 @@
       @if (selectedIcon?.name && !isSmallDevice) {
         <div class="side-col"
           [@enterAnimation]>
-          <div fxLayout="row" fxLayoutAlign="start" class="flex-full">
-            <mat-card class="details-card" fxFlex="100">
+          <div class="flex-full">
+            <mat-card class="details-card">
               <mat-toolbar class="details-head">
                 <span class="details-title">{{selectedIcon?.name}}</span>
               </mat-toolbar>
@@ -98,7 +98,7 @@
       @if (iconsLoading) {
         <mat-progress-bar class="progress-bar margin-50-lr" color="accent" mode="query"></mat-progress-bar>
       } @else {
-        <div fxLayout="row" fxLayoutAlign="start center" class="flex-full">
+        <div class="flex-full search-row">
           <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
             <input matInput type="text" placeholder="Search" [(ngModel)]="searchVal">
             @if (searchVal) {
@@ -123,12 +123,12 @@
         @if (selectedIconList.for === config['ICONS_NAME_MATERIAL']) {
           <div class="flex-full">
             @for (cat of icons; track cat) {
-              <div fxLayout="column" fxLayoutAlign="center start" class="flex-full" style="margin: 0 15;">
+              <div class="flex-full cat-block">
                 @if (cat?.icons.length > 0) {
                   <span  class="cat-title">{{cat.name
                   | uppercase}}</span>
                 }
-                <div fxLayout="row" class="under-div">
+                <div class="under-div">
                   @for (ico of cat?.icons | search:'keywords':searchVal; track ico; let i = $index) {
                     <div [ngClass]="{'icon-pack__icon margin-5': true, 'selected': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
                       (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
@@ -142,27 +142,17 @@
         }
         @if (selectedIconList.for === config['ICONS_NAME_MDI']) {
           <div>
-            <!-- <div fxLayout="column" fxLayoutAlign="center start" *ngFor="let cat of icons;" class="flex-full" style="margin: 0 15;">
-            <span class="f family-lato weight-500 size-22 flex-full margin-30-tb" fxLayout="row" fxLayoutAlign="center" fxFlex>{{cat.name
-            | uppercase}}</span>
-            <div fxLayout="row" class="under-div">
-              <div [ngClass]="{'icon-pack__icon margin-5': true, 'selected': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                *ngFor="let ico of cat?.icons; let i=index" (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                <i class="material-icons">{{ico.ligature}}</i>
-              </div>
-            </div>
-          </div> -->
           Work in Progress
         </div>
       }
       @if (selectedIconList.for === config['ICONS_NAME_FA']) {
         <div>
           @for (cat of icons; track cat) {
-            <div fxLayout="column" fxLayoutAlign="center start" class="flex-full" style="margin: 0 15;">
+            <div class="flex-full cat-block">
               @if (cat?.icons.length > 0) {
                 <span  class="cat-title">{{cat.name | uppercase}}</span>
               }
-              <div fxLayout="row" class="under-div">
+              <div class="under-div">
                 @for (ico of cat?.icons  | search:'keywords':searchVal; track ico; let i = $index) {
                   <div [ngClass]="{'icon-pack__icon margin-5': true, 'selected': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
                     (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">

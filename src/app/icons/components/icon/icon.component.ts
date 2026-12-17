@@ -3,7 +3,7 @@ import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { MediaChange, MediaObserver } from '@angular/flex-layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title, DomSanitizer } from '@angular/platform-browser';
@@ -14,10 +14,8 @@ import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
 import { NgClass, UpperCasePipe } from '@angular/common';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { FlexModule } from '@angular/flex-layout/flex';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatNavList, MatListItem, MatListItemTitle, MatListItemLine, MatListSubheaderCssMatStyler, MatListItemIcon, MatListItemMeta } from '@angular/material/list';
-import { ExtendedModule } from '@angular/flex-layout/extended';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -66,12 +64,12 @@ import { TranslatePipe } from '@ngx-translate/core';
             // ]),
         ])
     ],
-    imports: [LoaderComponent, FlexModule, MatCard, MatCardContent, MatNavList, MatListItem, NgClass, ExtendedModule, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
+    imports: [LoaderComponent, MatCard, MatCardContent, MatNavList, MatListItem, NgClass, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
 })
 export class IconComponent implements OnInit, OnDestroy {
   private uiService = inject(UiService);
   private bottomSheet = inject(MatBottomSheet);
-  private media = inject(MediaObserver);
+  private breakpoints = inject(BreakpointObserver);
   private titleService = inject(Title);
   snackBar = inject(MatSnackBar);
   private sanitizer = inject(DomSanitizer);
@@ -103,8 +101,8 @@ export class IconComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.watcher = this.media.asObservable().subscribe((changes: MediaChange[]) => {
-      this.isSmallDevice = changes.some((change) => change.mqAlias === 'xs' || change.mqAlias === 'sm');
+    this.watcher = this.breakpoints.observe('(max-width: 959.98px)').subscribe(state => {
+      this.isSmallDevice = state.matches;
     });
     this.uiService.getIconsList().subscribe((_list) => {
       this.iconsList = _list;

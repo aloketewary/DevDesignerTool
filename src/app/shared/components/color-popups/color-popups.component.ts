@@ -1,7 +1,7 @@
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
-import { MediaObserver } from '@angular/flex-layout';
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDialogRef } from '@angular/material/dialog';
 
 import { Config } from '../../../models/config';
@@ -20,7 +20,7 @@ import { UiService } from '../../services/ui.service';
 export class ColorPopupsComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ColorPopupsComponent>>(MatDialogRef);
   private uiService = inject(UiService);
-  private observableMedia = inject(MediaObserver);
+  private breakpoints = inject(BreakpointObserver);
 
 
   isPrimaryColors: boolean;
@@ -51,10 +51,11 @@ export class ColorPopupsComponent implements OnInit {
   }
 
   updateSize() {
-    if (this.observableMedia.isActive('xs') || this.observableMedia.isActive('sm')) {
+    if (this.breakpoints.isMatched('(max-width: 959.98px)')) {
       this.dialogRef.updateSize('100vw', '100vh');
+    } else {
+      this.dialogRef.updateSize('60vw', '80vh');
     }
-    this.dialogRef.updateSize('60vw', '80vh');
   }
 
   selectedColor(selectedColor) {

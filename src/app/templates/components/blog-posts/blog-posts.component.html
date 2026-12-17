@@ -1,10 +1,10 @@
 <div class="inner-content">
-  <div [ngClass]="{'p-b-1em margin-10-lr':true}" fxFlex>
+  <div class="blog-wrap">
     @if (!!isLoading) {
       <app-loader></app-loader>
     } @else {
-      <div fxLayout="column" fxLayoutAlign="center start" fxLayoutGap="10px" class="flex-full m-l-10 m-r-10">
-        <div fxLayout.lt-md="column" fxLayoutAlign.lt-md="space-evenly center"  fxLayout="row" fxLayoutAlign="space-evenly center" fxLayoutGap="10px"  class="flex-full">
+      <div class="blog-col">
+        <div class="blog-row">
           <div class="blog-card mat-elevation-z2">
             <div class="meta">
               <div class="photo" style="background-image: url(https://storage.googleapis.com/chydlx/codepen/blog-cards/image-1.jpg)"></div>
@@ -59,7 +59,7 @@
             </div>
           </div>
         </div>
-        <div fxLayout.lt-md="column" fxLayoutAlign.lt-md="space-evenly center" fxLayout="row" fxLayoutAlign="space-evenly center" fxLayoutGap="10px"  class="flex-full">
+        <div class="blog-row">
           <div class="blog-card mat-elevation-z2">
             <div class="meta">
               <div class="photo" style="background-image: url(https://storage.googleapis.com/chydlx/codepen/blog-cards/image-1.jpg)"></div>

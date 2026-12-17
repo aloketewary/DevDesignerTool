@@ -7,7 +7,6 @@ import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
 import { NgClass, UpperCasePipe, TitleCasePipe } from '@angular/common';
-import { ExtendedModule } from '@angular/flex-layout/extended';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -55,7 +54,7 @@ export interface ContrastInfo {
             // ]),
         ])
     ],
-    imports: [NgClass, ExtendedModule, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
+    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
 })
 export class ColorsComponent implements OnInit, OnDestroy {
   private uiService = inject(UiService);

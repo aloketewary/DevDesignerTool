@@ -98,3 +98,15 @@
   font-size: 20px;
   font-weight: 600;
 }
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cat-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}

@@ -4,8 +4,6 @@
 @use 'theme-colors';
 
 html {
-  color-scheme: light;
-
   @include mat.theme((
     color: (
       theme-type: color-scheme,
@@ -21,6 +19,9 @@ html {
     ),
     density: 0,
   ));
+
+  // mat.theme() emits `color-scheme: light dark`; pin it so the saved choice wins over the OS setting.
+  color-scheme: light;
 
   --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
