@@ -3,7 +3,7 @@
   <section class="color-list flex-full p-10-lr p-10-tb">
     @for (colors of popupColorsList; track colors) {
       @if (colors.variations?.length > 0) {
-        <div class="color-block mat-elevation-z8" role="button" tabindex="0" [attr.aria-label]="colors.color" (click)="selectedColor(colors)" (keydown.enter)="selectedColor(colors)">
+        <div class="color-block mat-elevation-z8" role="button" tabindex="0" [attr.aria-label]="colors.color" (click)="selectedColor(colors)" (keydown.enter)="selectedColor(colors)" (keydown.space)="$event.preventDefault(); selectedColor(colors)">
           <div class="colors">
             @for (variation of colors.variations; track variation) {
               <span [style.background-color]="variation?.hex"></span>
