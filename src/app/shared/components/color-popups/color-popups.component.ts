@@ -1,14 +1,15 @@
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { ObservableMedia } from '@angular/flex-layout';
-import { MatDialogRef } from '@angular/material';
+import { MediaObserver } from '@angular/flex-layout';
+import { MatDialogRef } from '@angular/material/dialog';
 
 import { Config } from '../../../models/config';
 import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
 
 @Component({
+  standalone: false,
   selector: 'app-color-popups',
   templateUrl: './color-popups.component.html',
   styleUrls: ['./color-popups.component.scss'],
@@ -23,7 +24,7 @@ export class ColorPopupsComponent implements OnInit {
     public dialogRef: MatDialogRef<ColorPopupsComponent>,
     configLoader: ConfigLoaderService,
     private uiService: UiService,
-    private observableMedia: ObservableMedia
+    private observableMedia: MediaObserver
   ) {
     this.config = configLoader.getConfigData();
     this.popupColorsList = new Array<PopColorsModel>(0);

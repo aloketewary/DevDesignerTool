@@ -1,3 +1,4 @@
+import { firstValueFrom } from 'rxjs';
 import { Constants } from './shared/class/constants';
 import { Config } from './models/config';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -26,8 +27,7 @@ export class ConfigLoaderService {
 
   load(): Promise<any> {
     console.log(`getSettings:: before http.get call`);
-    const promise = this.http.get(Constants.APP_CONFIG_LOCATION, HttpOptions)
-      .toPromise()
+    const promise = firstValueFrom(this.http.get<Config>(Constants.APP_CONFIG_LOCATION, HttpOptions))
       .then((settings: Config) => {
         this.config = settings;
         return settings;

@@ -1,16 +1,22 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { SharedModule } from '../../../shared/modules/shared/shared.module';
 import { AboutComponent } from './about.component';
 
 describe('AboutComponent', () => {
   let component: AboutComponent;
   let fixture: ComponentFixture<AboutComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ AboutComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [AboutComponent],
+      providers: [
+        provideTranslateService(),
+        { provide: ActivatedRoute, useValue: { snapshot: { data: { about: [] } } } }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

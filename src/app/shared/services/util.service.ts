@@ -1,20 +1,20 @@
-import { TranslationService } from 'angular-l10n';
+import { TranslateService } from '@ngx-translate/core';
 
 import { Injectable } from '@angular/core';
-import { MatSnackBar } from '@angular/material';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilService {
   constructor(private snackBar: MatSnackBar,
-    private transService: TranslationService) {
+    private transService: TranslateService) {
 
   }
 
   copyMessage(val: string) {
     const selBox = document.createElement('textarea');
-    const copyText = this.transService.translate('APP.COPY.SUCCESSFULL_MSG');
+    const copyText = this.transService.instant('APP.COPY.SUCCESSFULL_MSG');
     selBox.style.position = 'fixed';
     selBox.style.left = '0';
     selBox.style.top = '0';

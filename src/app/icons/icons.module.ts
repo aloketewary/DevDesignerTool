@@ -15,6 +15,5 @@ import { CommonModule } from '@angular/common';
     IconComponent,
     IconBottomSheetComponent
   ],
-  entryComponents: [IconBottomSheetComponent],
 })
 export class IconsModule { }

@@ -3,19 +3,19 @@ import { ConfigLoaderService } from 'src/app/config-loader.service';
 import { IconsList } from './../../models/icon-data';
 import { IconsProperty } from '../../models/icon-data';
 import { UiService } from './../../../shared/services/ui.service';
-import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA, MatSnackBar } from '@angular/material';
+import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, ViewEncapsulation, Inject } from '@angular/core';
 import { saveAs } from 'file-saver';
-import { Language } from 'angular-l10n';
 
 @Component({
+  standalone: false,
   selector: 'app-icon-bottom-sheet',
   templateUrl: './icon-bottom-sheet.component.html',
   styleUrls: ['./icon-bottom-sheet.component.scss'],
   encapsulation: ViewEncapsulation.None
 })
 export class IconBottomSheetComponent implements OnInit {
-  @Language() lang: string;
   copyMatForModernBrowser: string;
   copyMatForOlderBrowser: string;
   config: Config;

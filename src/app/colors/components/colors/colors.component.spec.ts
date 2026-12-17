@@ -1,16 +1,25 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { SharedModule } from '../../../shared/modules/shared/shared.module';
+import { UiService } from '../../../shared/services/ui.service';
+import { UtilService } from '../../../shared/services/util.service';
 import { ColorsComponent } from './colors.component';
 
 describe('ColorsComponent', () => {
   let component: ColorsComponent;
   let fixture: ComponentFixture<ColorsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ ColorsComponent ]
-    })
-    .compileComponents();
+      imports: [SharedModule],
+      declarations: [ColorsComponent],
+      providers: [
+        provideTranslateService(),
+        { provide: UiService, useValue: { getColorsData: () => of([]) } },
+        { provide: UtilService, useValue: {} }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

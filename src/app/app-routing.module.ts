@@ -5,12 +5,12 @@ import { PageNotFoundComponent } from './shared/components/page-not-found/page-n
 
 const routes: Routes = [
   { path: '', redirectTo: '/icons', pathMatch: 'full' },
-  { path: 'icons', loadChildren: './icons/icons.module#IconsModule' },
-  { path: 'fonts', loadChildren: './fonts/fonts.module#FontsModule' },
-  { path: 'palletes', loadChildren: './palletes/palletes.module#PalletesModule' },
-  { path: 'about', loadChildren: './about/about.module#AboutModule' },
-  { path: 'colors', loadChildren: './colors/color.module#ColorModule' },
-  { path: 'templates', loadChildren: './templates/templates.module#TemplatesModule' },
+  { path: 'icons', loadChildren: () => import('./icons/icons.module').then(m => m.IconsModule) },
+  { path: 'fonts', loadChildren: () => import('./fonts/fonts.module').then(m => m.FontsModule) },
+  { path: 'palletes', loadChildren: () => import('./palletes/palletes.module').then(m => m.PalletesModule) },
+  { path: 'about', loadChildren: () => import('./about/about.module').then(m => m.AboutModule) },
+  { path: 'colors', loadChildren: () => import('./colors/color.module').then(m => m.ColorModule) },
+  { path: 'templates', loadChildren: () => import('./templates/templates.module').then(m => m.TemplatesModule) },
   { path: '**', component: PageNotFoundComponent, pathMatch: 'full' }
 ];
 

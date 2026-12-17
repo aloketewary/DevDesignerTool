@@ -4,6 +4,7 @@ import { UiService } from './../../shared/services/ui.service';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 
 @Component({
+  standalone: false,
   selector: 'app-font',
   templateUrl: './font.component.html',
   styleUrls: ['./font.component.scss'],

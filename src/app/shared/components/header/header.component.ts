@@ -1,10 +1,11 @@
 import { LanguageDataModel } from './../../model/language.model';
-import { Language, LocaleService } from 'angular-l10n';
+import { TranslateService } from '@ngx-translate/core';
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { Component, NgZone, OnInit } from '@angular/core';
+import { MatTabNavPanel } from '@angular/material/tabs';
+import { Component, Input, NgZone, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 import { Config } from '../../../models/config';
@@ -15,6 +16,7 @@ import { UiService } from '../../services/ui.service';
 
 const { version: appVersion } = require('../../../../../package.json');
 @Component({
+  standalone: false,
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
@@ -34,8 +36,7 @@ const { version: appVersion } = require('../../../../../package.json');
   ]
 })
 export class HeaderComponent implements OnInit {
-
-  @Language() lang: string;
+  @Input() tabPanel: MatTabNavPanel;
   asyncTabs: MainTabs[];
   private config: Config;
   currentUrl: string;
@@ -50,10 +51,14 @@ export class HeaderComponent implements OnInit {
     private uiService: UiService,
     private scrollDispatcher: ScrollDispatcher,
     private ngZone: NgZone,
-    public locale: LocaleService
+    public locale: TranslateService
   ) {
     this.config = configLoader.getConfigData();
     this.languageList = new Array<LanguageDataModel>(0);
+  }
+
+  get lang(): string {
+    return this.locale.getCurrentLang() || '';
   }
 
   ngOnInit() {
@@ -98,6 +103,7 @@ export class HeaderComponent implements OnInit {
   }
 
   selectLanguage(language: string): void {
-    this.locale.setCurrentLanguage(language);
+    this.locale.use(language).subscribe();
+    localStorage.setItem('defaultLocale', language);
   }
 }

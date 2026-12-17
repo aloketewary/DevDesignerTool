@@ -13,9 +13,9 @@
               <mat-nav-list>
                 <mat-list-item (click)="selectedList(list)" [ngClass]="{'col-gradient': true,  'always': list != selectedIconList, 'selected': list == selectedIconList }"
                   *ngFor="let list of iconsList">
-                  <h1 matLine class="f weight-500 size-20">{{list.name | translate:lang}}</h1>
-                  <p matLine class="f weight-300 size-14">{{list.desc | translate:lang}}</p>
-                  <p matLine class="f weight-300 size-12">{{'ICONS.ICONS_LIST.GROUP.BY' | translate:lang}} <strong>{{list.author | translate:lang}}</strong></p>
+                  <h1 matLine class="f weight-500 size-20">{{list.name | translate}}</h1>
+                  <p matLine class="f weight-300 size-14">{{list.desc | translate}}</p>
+                  <p matLine class="f weight-300 size-12">{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} <strong>{{list.author | translate}}</strong></p>
                   <button mat-icon-button>
                     <mat-icon>keyboard_arrow_right</mat-icon>
                   </button>
@@ -43,7 +43,7 @@
                   <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
                   <h4 mat-line>{{copyMatForModernBrowser}}</h4>
                   <p mat-line> For modern browsers </p>
-                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
+                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
                     <mat-icon>content_copy</mat-icon>
                   </button>
                 </mat-list-item>
@@ -52,7 +52,7 @@
                   <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
                   <h4 mat-line>{{copyMatForOlderBrowser}}</h4>
                   <p mat-line> For older browsers </p>
-                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
+                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
                     <mat-icon>content_copy</mat-icon>
                   </button>
                 </mat-list-item>
@@ -61,7 +61,7 @@
                   <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
                   <h4 mat-line><strong>{{selectedIcon.ligature}}</strong></h4>
                   <p mat-line> Only Icon name </p>
-                  <button mat-icon-button (click)="copyMessage(selectedIcon.ligature)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
+                  <button mat-icon-button (click)="copyMessage(selectedIcon.ligature)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
                     <mat-icon>content_copy</mat-icon>
                   </button>
                 </mat-list-item>
@@ -71,7 +71,7 @@
                   <mat-icon mat-list-icon>note</mat-icon>
                   <h4 mat-line>Download .svg file</h4>
                   <p mat-line>svg are best for responsiveness</p>
-                  <button mat-icon-button (click)="downloadFile(selectedIcon.ligature)" matTooltip="{{'APP.DOWNLOAD.SVG' | translate:lang}}" matTooltipPosition="above">
+                  <button mat-icon-button (click)="downloadFile(selectedIcon.ligature)" matTooltip="{{'APP.DOWNLOAD.SVG' | translate}}" matTooltipPosition="above">
                       <mat-icon>file_download</mat-icon>
                   </button>
                 </mat-list-item>
@@ -87,9 +87,9 @@
         </ng-template>
         <ng-template #elseTemplate>
           <div fxLayout="row" fxLayoutAlign="center center" class="flex-full">
-              <mat-form-field fxFlex="90" class="makeCenter" [floatLabel]="'never'">
+              <mat-form-field fxFlex="90" class="makeCenter">
                   <input matInput type="text" placeholder="Search" [(ngModel)]="searchVal">
-                  <button mat-button *ngIf="searchVal" matSuffix mat-icon-button aria-label="Clear" (click)="searchVal = ''">
+                  <button *ngIf="searchVal" matSuffix mat-icon-button aria-label="Clear" (click)="searchVal = ''">
                     <mat-icon>close</mat-icon>
                   </button>
                   <span matSuffix (click)="getVoiceInput()">

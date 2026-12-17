@@ -1,6 +1,5 @@
-import 'rxjs/add/observable/of';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 import {
@@ -17,7 +16,7 @@ export class CachingInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler) {
     const cachedResponse = this.cache.get(req);
-    return cachedResponse ? Observable.of(cachedResponse) : this.sendRequest(req, next, this.cache);
+    return cachedResponse ? of(cachedResponse) : this.sendRequest(req, next, this.cache);
   }
 
   sendRequest(req: HttpRequest<any>, next: HttpHandler, cache: RequestCache): Observable<HttpEvent<any>> {

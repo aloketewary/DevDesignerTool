@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { speedDialFabAnimations } from './speed-dial-fab.animations';
 
 @Component({
+  standalone: false,
   selector: 'app-speed-dial-fab',
   templateUrl: './speed-dial-fab.component.html',
   styleUrls: ['./speed-dial-fab.component.scss'],

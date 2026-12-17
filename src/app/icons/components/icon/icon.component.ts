@@ -1,12 +1,11 @@
-import { Language } from 'angular-l10n';
 import { Subscription } from 'rxjs';
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
 import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit } from '@angular/core';
-import { OnDestroy } from '@angular/core/src/metadata/lifecycle_hooks';
-import { MediaChange, ObservableMedia } from '@angular/flex-layout';
-import { MatBottomSheet, MatSnackBar } from '@angular/material';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { MediaChange, MediaObserver } from '@angular/flex-layout';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Title, DomSanitizer } from '@angular/platform-browser';
 
 import { Config } from '../../../models/config';
@@ -15,6 +14,7 @@ import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
 
 @Component({
+  standalone: false,
   selector: 'app-icons',
   templateUrl: './icon.component.html',
   styleUrls: ['./icon.component.scss'],
@@ -58,7 +58,6 @@ export class IconComponent implements OnInit, OnDestroy {
 
   selectedIcon: IconsProperty;
   selectedIconList: IconsList;
-  @Language() lang: string;
   public config: Config;
   icons: Array<IconData>;
   isLoading: boolean;
@@ -73,7 +72,7 @@ export class IconComponent implements OnInit, OnDestroy {
     configLoader: ConfigLoaderService,
     private uiService: UiService,
     private bottomSheet: MatBottomSheet,
-    private media: ObservableMedia,
+    private media: MediaObserver,
     private titleService: Title,
     public snackBar: MatSnackBar,
     private sanitizer: DomSanitizer
@@ -89,12 +88,8 @@ export class IconComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.watcher = this.media.subscribe((change: MediaChange) => {
-      if (change.mqAlias === 'xs' || change.mqAlias === 'sm') {
-        this.isSmallDevice = true;
-      } else {
-        this.isSmallDevice = false;
-      }
+    this.watcher = this.media.asObservable().subscribe((changes: MediaChange[]) => {
+      this.isSmallDevice = changes.some((change) => change.mqAlias === 'xs' || change.mqAlias === 'sm');
     });
     this.uiService.getIconsList().subscribe((_list) => {
       this.iconsList = _list;

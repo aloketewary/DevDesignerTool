@@ -27,20 +27,23 @@
               "src/styles.css",
               "src/themes/dev-designer-tool.theme.scss"
             ],
-            "scripts": [{
-              "input": "node_modules/document-register-element/build/document-register-element.js"
-            }]
+            "scripts": [
+              {
+                "input": "node_modules/document-register-element/build/document-register-element.js"
+              }
+            ]
           },
           "configurations": {
             "production": {
-              "fileReplacements": [{
-                "replace": "src/environments/environment.ts",
-                "with": "src/environments/environment.prod.ts"
-              }],
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "aot": true,
               "extractLicenses": true,
@@ -52,18 +55,18 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "DevDesignerTool:build"
+            "buildTarget": "DevDesignerTool:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "DevDesignerTool:build:production"
+              "buildTarget": "DevDesignerTool:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "DevDesignerTool:build"
+            "buildTarget": "DevDesignerTool:build"
           }
         },
         "test": {
@@ -125,10 +128,9 @@
       }
     }
   },
-  "defaultProject": "DevDesignerTool",
   "schematics": {
     "@schematics/angular:component": {
-      "styleext": "scss"
+      "style": "scss"
     }
   }
 }

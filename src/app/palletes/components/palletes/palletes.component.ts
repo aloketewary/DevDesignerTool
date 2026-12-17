@@ -1,4 +1,4 @@
-import { ObservableMedia } from '@angular/flex-layout';
+import { MediaObserver } from '@angular/flex-layout';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, OnInit } from '@angular/core';
 
@@ -6,6 +6,7 @@ import { DialogService } from '../../../shared/services/dialog.service';
 import { PopColorsModel, PopupColorVariation } from '../../model/popup-color.model';
 
 @Component({
+  standalone: false,
   selector: 'app-palletes',
   templateUrl: './palletes.component.html',
   styleUrls: ['./palletes.component.scss']
@@ -19,7 +20,7 @@ export class PalletesComponent implements OnInit {
   SWIPE_ACTION = { LEFT: 'swipeleft', RIGHT: 'swiperight' };
   constructor(
     private dialogService: DialogService,
-    public media: ObservableMedia
+    public media: MediaObserver
   ) {
     this.selectedColorList = JSON.parse(localStorage.getItem('palleteList')) || new Array<SelectedColor>(0);
     this.ifAdd = false;

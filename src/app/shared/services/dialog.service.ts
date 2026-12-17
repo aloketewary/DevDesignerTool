@@ -1,8 +1,8 @@
 import { Observable } from 'rxjs';
 
 import { Injectable } from '@angular/core';
-import { ObservableMedia } from '@angular/flex-layout';
-import { MatDialog, MatDialogRef } from '@angular/material';
+import { MediaObserver } from '@angular/flex-layout';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 import { PopColorsModel } from '../../palletes/model/popup-color.model';
 import { ColorPopupsComponent } from '../components/color-popups/color-popups.component';
@@ -13,7 +13,7 @@ import { ColorPopupsComponent } from '../components/color-popups/color-popups.co
 export class DialogService {
 
   constructor(private dialog: MatDialog,
-    private observableMedia: ObservableMedia) { }
+    private observableMedia: MediaObserver) { }
 
   public openColorsPopup(_isPrimaryColors: boolean): Observable<PopColorsModel> {
     let widthData = '50vw';

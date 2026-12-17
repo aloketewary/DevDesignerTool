@@ -1,8 +1,8 @@
 export class ColorsModel {
   color: string;
-  variation: Array<ColorVariation>;
+  variations: Array<ColorVariation>;
   constructor() {
-    this.variation = new Array<ColorVariation>(0);
+    this.variations = new Array<ColorVariation>(0);
   }
 }
 

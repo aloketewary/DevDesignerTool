@@ -1,5 +1,4 @@
-import { TranslationService } from 'angular-l10n';
-import { isNumber } from 'util';
+import { TranslateService } from '@ngx-translate/core';
 
 import { animate, style, transition, trigger } from '@angular/animations';
 import { UpperCasePipe } from '@angular/common';
@@ -10,6 +9,7 @@ import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 
 @Component({
+  standalone: false,
   selector: 'app-colors',
   templateUrl: './colors.component.html',
   styleUrls: ['./colors.component.scss'],
@@ -47,7 +47,7 @@ export class ColorsComponent implements OnInit {
   constructor(
     private renderer2: Renderer2,
     private uiService: UiService,
-    public translationService: TranslationService,
+    public translationService: TranslateService,
     public utilService: UtilService
   ) {
   }
@@ -100,7 +100,7 @@ export class ColorsComponent implements OnInit {
 
   getTranslationText(isPrimary: boolean) {
     const transtext = isPrimary ? 'COLORS.TEXT.PRIMARY' : 'COLORS.TEXT.ACCENT';
-    return this.translationService.translate(transtext);
+    return this.translationService.instant(transtext);
   }
 
   hexToCMYK(hex) {
