@@ -1,0 +1,205 @@
+<div class="stack">
+  <!-- Inbox: navigation, message list and reading pane -->
+  <figure class="preview">
+    <figcaption>Desktop inbox</figcaption>
+    <div class="window">
+      <header class="d-topbar">
+        <strong>Mail</strong>
+        <span class="spacer"></span>
+        <span class="btn tonal">Compose</span>
+      </header>
+      <div class="inbox">
+        <nav class="side" aria-hidden="true">
+          <span class="nav-item active"><tui-icon icon="@tui.inbox" />Inbox</span>
+          <span class="nav-item"><tui-icon icon="@tui.star" />Starred</span>
+          <span class="nav-item"><tui-icon icon="@tui.send" />Sent</span>
+          <span class="nav-item"><tui-icon icon="@tui.tag" />Reviews</span>
+        </nav>
+        <div class="mail-list">
+          <div class="mail sel"><span class="av">MK</span><span class="grow"><strong>Design review</strong><span class="m-muted">Palette export is ready</span></span><span class="when">9:12</span></div>
+          <div class="mail"><span class="av alt">JS</span><span class="grow"><strong>Contrast audit</strong><span class="m-muted">Three buttons fail AA</span></span><span class="when">8:40</span></div>
+          <div class="mail"><span class="av ok">LP</span><span class="grow"><strong>Team offsite</strong><span class="m-muted">Agenda attached</span></span><span class="when">Mon</span></div>
+        </div>
+        <div class="reading">
+          <h3>Design review</h3>
+          <p class="lede">The palette export is ready. Check the danger color on the dialog before we ship.</p>
+          <span class="tag">Reviews</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Admin table: filters, row actions and pagination -->
+  <figure class="preview">
+    <figcaption>Desktop admin table</figcaption>
+    <div class="window pad">
+      <div class="toolbar">
+        <span class="field">Search users</span>
+        <span class="chip-f on">Active</span>
+        <span class="chip-f">Invited</span>
+        <span class="spacer"></span>
+        <span class="btn filled">Add user</span>
+      </div>
+      <table class="table">
+        <thead><tr><th>Name</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>Ada Lovelace</td><td>Admin</td><td><span class="chip success">Active</span></td><td><tui-icon aria-hidden="true" icon="@tui.more-horizontal" /></td></tr>
+          <tr><td>Grace Hopper</td><td>Editor</td><td><span class="chip warning">Pending</span></td><td><tui-icon aria-hidden="true" icon="@tui.more-horizontal" /></td></tr>
+          <tr><td>Alan Turing</td><td>Viewer</td><td><span class="chip error">Suspended</span></td><td><tui-icon aria-hidden="true" icon="@tui.more-horizontal" /></td></tr>
+        </tbody>
+      </table>
+      <div class="pager">
+        <span>1 to 3 of 42</span>
+        <span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">›</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Kanban: status columns with cards colored by state -->
+  <figure class="preview">
+    <figcaption>Desktop kanban board</figcaption>
+    <div class="window pad">
+      <div class="board">
+        <section class="col">
+          <h4>To do <span class="count">2</span></h4>
+          <div class="k-card info"><strong>Define brand hue</strong><span class="m-muted">Pick a primary color</span><span class="tag">Design</span></div>
+          <div class="k-card"><strong>Export tokens</strong><span class="tag">Dev</span></div>
+        </section>
+        <section class="col">
+          <h4>In review <span class="count">1</span></h4>
+          <div class="k-card warning"><strong>Contrast audit</strong><span class="tag">A11y</span></div>
+        </section>
+        <section class="col">
+          <h4>Done <span class="count">2</span></h4>
+          <div class="k-card success"><strong>Palette generator</strong><span class="tag">Shipped</span></div>
+          <div class="k-card error"><strong>Dark mode bug</strong><span class="tag">Blocked</span></div>
+        </section>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Charts: bars, a donut share and progress meters -->
+  <figure class="preview">
+    <figcaption>Desktop charts</figcaption>
+    <div class="window pad charts">
+      <section class="chart-card">
+        <h4>Weekly exports</h4>
+        <div class="bars">
+          @for (bar of bars; track bar.day) {
+            <span class="bar-col">
+              <span class="bar" [style.height.%]="bar.height"></span>
+              <span class="axis">{{bar.day}}</span>
+            </span>
+          }
+        </div>
+      </section>
+      <section class="chart-card">
+        <h4>Palette use</h4>
+        <div class="donut">
+          <span class="hole"></span>
+        </div>
+        <ul class="legend">
+          <li><span class="dot" style="background: var(--c-primary)"></span>Primary 40%</li>
+          <li><span class="dot" style="background: var(--c-accent)"></span>Accent 25%</li>
+          <li><span class="dot" style="background: var(--c-success)"></span>Success 20%</li>
+          <li><span class="dot" style="background: var(--c-warning)"></span>Other 15%</li>
+        </ul>
+      </section>
+      <section class="chart-card">
+        <h4>Quality</h4>
+        @for (meter of meters; track meter.label) {
+          <div class="meter-row">
+            <span class="m-muted">{{meter.label}}</span>
+            <span class="meter"><span [style.width.%]="meter.value"></span></span>
+            <span class="pct">{{meter.value}}%</span>
+          </div>
+        }
+      </section>
+    </div>
+  </figure>
+
+  <!-- Settings: section menu, form rows and a sticky save bar -->
+  <figure class="preview">
+    <figcaption>Desktop settings</figcaption>
+    <div class="window">
+      <header class="d-topbar"><strong>Settings</strong></header>
+      <div class="settings">
+        <nav class="side" aria-hidden="true">
+          <span class="nav-item active"><tui-icon icon="@tui.user" />Profile</span>
+          <span class="nav-item"><tui-icon icon="@tui.users" />Team</span>
+          <span class="nav-item"><tui-icon icon="@tui.credit-card" />Billing</span>
+          <span class="nav-item"><tui-icon icon="@tui.shield" />Security</span>
+        </nav>
+        <div class="set-body">
+          <h3>Profile</h3>
+          <div class="f-row"><span class="f-label">Display name</span><span class="field">Ada Lovelace</span></div>
+          <div class="f-row"><span class="f-label">Email</span><span class="field">ada&#64;company.com</span></div>
+          <div class="f-row"><span class="f-label">Default theme</span><span class="field">Dark<tui-icon aria-hidden="true" icon="@tui.chevron-down" /></span></div>
+          <div class="savebar">
+            <span class="btn outlined">Discard</span>
+            <span class="btn filled">Save changes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Login split screen: brand panel next to the form -->
+  <figure class="preview">
+    <figcaption>Desktop login split</figcaption>
+    <div class="window split">
+      <section class="brand">
+        <span class="kicker">Dev Designer</span>
+        <h2>Every color, ready for every screen.</h2>
+        <p class="lede">Generate, preview and export your palette in one place.</p>
+      </section>
+      <section class="form-pane">
+        <h3>Sign in</h3>
+        <div class="f-col"><span class="f-label">Email</span><span class="field">name&#64;company.com</span></div>
+        <div class="f-col"><span class="f-label">Password</span><span class="field">••••••••</span></div>
+        <span class="btn filled wide">Sign in</span>
+        <span class="link">Create an account</span>
+      </section>
+    </div>
+  </figure>
+
+  <!-- Error page: large status code, message and two actions -->
+  <figure class="preview">
+    <figcaption>Desktop error page</figcaption>
+    <div class="window center-page">
+      <span class="err-code">404</span>
+      <h2>This page moved to a new palette.</h2>
+      <p class="lede">Check the link or go back to the palette preview.</p>
+      <div class="actions">
+        <span class="btn filled">Back to palette</span>
+        <span class="btn outlined">Report issue</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Setup wizard: step indicator, a choice and next and back actions -->
+  <figure class="preview">
+    <figcaption>Desktop setup wizard</figcaption>
+    <div class="window pad">
+      <ol class="steps">
+        <li class="done"><span>1</span>Brand</li>
+        <li class="now"><span>2</span>Palette</li>
+        <li><span>3</span>Export</li>
+      </ol>
+      <div class="wiz-body">
+        <h3>Choose a primary color</h3>
+        <p class="lede">We derive the other families from it.</p>
+        <div class="picks">
+          <span class="pick" style="background: var(--c-primary)"></span>
+          <span class="pick" style="background: var(--c-accent)"></span>
+          <span class="pick" style="background: var(--c-success)"></span>
+          <span class="pick" style="background: var(--c-info)"></span>
+        </div>
+      </div>
+      <div class="savebar">
+        <span class="btn outlined">Back</span>
+        <span class="btn filled">Next</span>
+      </div>
+    </div>
+  </figure>
+</div>

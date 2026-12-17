@@ -1,69 +1,74 @@
-<mat-toolbar color="primary" [ngClass]="{'shrink-toolbar': shrinkToolbar}" fxLayoutGap="10px">
-  <div fxLayout="column" fxLayoutAlign="center start">
-    <span class="f family-kaushan size-30 margin-15-t">{{'APP.NAME' | translate:lang}}</span>
-    <span class="f family-kaushan size-12 margin--6-t margin-5-l">{{'APP.SUBNAME.1' | translate:lang}} <span class="col-red">{{'APP.SUBNAME.HEART'
-        | translate:lang}}</span> {{'APP.SUBNAME.2' | translate:lang}}</span>
-  </div>
-  <!-- This fills the remaining space of the current row -->
-  <span class="fill-remaining-space"></span>
-  <button mat-button fxHide="true" fxShow.gt-sm [matTooltip]="'APP.HEADER.VERSION' | translate:lang" matTooltipPosition="below">
-    {{_appVersion}}
-  </button>
-  <button mat-icon-button [matMenuTriggerFor]="translationMenu" fxHide="true" fxShow.gt-xs [matTooltip]="'APP.HEADER.TRANSLATE' | translate:lang"
-    matTooltipPosition="below">
-    <mat-icon>translate</mat-icon>
-  </button>
-  <mat-menu #translationMenu="matMenu">
-    <button mat-menu-item *ngFor="let language of languageList; let i=index" (click)="selectLanguage(language.code)">
-      <mat-icon>{{language.code === lang ? 'done_all' : ''}}</mat-icon>
-      <span>{{language.name}}</span>
-    </button>
-  </mat-menu>
-  <button mat-icon-button (click)="changeTheme()" fxHide="true" fxShow.gt-xs [matTooltip]="'APP.HEADER.THEME' | translate:lang"
-    matTooltipPosition="below">
-    <mat-icon>format_color_fill</mat-icon>
-  </button>
-  <a target="_blank" mat-icon-button href="https://twitter.com/aloketewary" fxHide="true" fxShow.gt-sm [matTooltip]="'APP.HEADER.TWITTER' | translate:lang"
-    matTooltipPosition="below">
-    <mat-icon svgIcon="twitter"></mat-icon>
-  </a>
-  <a target="_blank" mat-icon-button href="https://github.com/aloketewary/DevDesignerTool" fxHide="true" fxShow.gt-sm
-    [matTooltip]="'APP.HEADER.GITHUB' | translate:lang" matTooltipPosition="below">
-    <mat-icon svgIcon="github-circle"></mat-icon>
-  </a>
-  <button mat-icon-button [matMenuTriggerFor]="responsiveMenu" fxHide="true" fxShow.lt-md>
-    <mat-icon>more_vert</mat-icon>
-  </button>
-  <mat-menu #responsiveMenu="matMenu">
-    <button mat-menu-item>
-      <mat-icon>info</mat-icon>
-      <span>{{'APP.HEADER.VERSION' | translate:lang}} <strong>{{_appVersion}}</strong></span>
-    </button>
-    <button mat-menu-item [matMenuTriggerFor]="translationMenu" fxHide="true" fxShow.xs>
-      <mat-icon>translate</mat-icon>
-      <span>{{'APP.HEADER.TRANSLATE' | translate:lang}}</span>
-    </button>
-    <button mat-menu-item (click)="changeTheme()" fxHide="true" fxShow.xs>
-      <mat-icon>format_color_fill</mat-icon>
-      <span>{{'APP.HEADER.THEME' | translate:lang}}</span>
-    </button>
-    <a target="_blank" mat-menu-item href="https://twitter.com/aloketewary">
-      <mat-icon svgIcon="twitter"></mat-icon>
-      <span>{{'APP.HEADER.TWITTER' | translate:lang}}</span>
-    </a>
-    <a target="_blank" mat-menu-item href="https://github.com/aloketewary/DevDesignerTool">
-      <mat-icon svgIcon="github-circle"></mat-icon>
-      <span>{{'APP.HEADER.GITHUB' | translate:lang}}</span>
-    </a>
-  </mat-menu>
-  <!-- <span>Right Aligned Text</span> -->
-</mat-toolbar>
-<ng-container *ngIf="asyncTabs?.length === 0">
-  Loading tabs...
-</ng-container>
+<tui-app-bar size="m">
+  @if (small()) {
+    <button
+      tuiIconButton
+      type="button"
+      appearance="flat"
+      iconStart="@tui.menu"
+      tuiSlot="start"
+      [attr.aria-label]="'APP.HEADER.MENU' | translate"
+      [title]="'APP.HEADER.MENU' | translate"
+      (click)="open.set(true)"
+    ></button>
+  }
 
-<nav mat-tab-nav-bar mat-stretch-tabs [color]="'primary'" [backgroundColor]="'accent'" [ngClass]="{'flex-full': true, 'f family-poppins': lang==='1wKD' }">
-  <a mat-tab-link *ngFor="let tab of asyncTabs" (click)="gotoRoute(tab)" [active]="state.activeTab == tab">
-    {{tab?.label | translate:lang}}
-  </a>
-</nav>
+  <span tuiSlot="start" tuiTitle class="brand">{{ 'APP.NAME' | translate }}</span>
+
+  <span tuiBadge appearance="neutral" size="s" tuiSlot="end">v{{ appVersion }}</span>
+
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    tuiSlot="end"
+    [iconStart]="theme.mode() === 'dark' ? '@tui.sun' : '@tui.moon'"
+    [attr.aria-label]="'APP.HEADER.THEME' | translate"
+    [title]="'APP.HEADER.THEME' | translate"
+    (click)="theme.toggle()"
+  ></button>
+</tui-app-bar>
+
+@if (small()) {
+  <tui-drawer *tuiPopup="open()" direction="end" [overlay]="true" (click.self)="open.set(false)">
+    <header>
+      <h2 tuiHeader>
+        <div tuiTitle>{{ 'APP.HEADER.NAVIGATION' | translate }}</div>
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          iconStart="@tui.x"
+          [attr.aria-label]="'APP.HEADER.CLOSE' | translate"
+          (click)="open.set(false)"
+        ></button>
+      </h2>
+    </header>
+
+    <nav tuiNavigationNav [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
+      @for (tab of tabs(); track tab.href) {
+        <a
+          tuiButton
+          #active="routerLinkActive"
+          routerLink="/{{ tab.href }}"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          size="l"
+          [appearance]="active.isActive ? 'primary' : 'flat'"
+          [iconStart]="iconFor(tab.href)"
+          (click)="open.set(false)"
+        >
+          {{ tab.label | translate }}
+        </a>
+      }
+    </nav>
+
+    <footer>
+      <a tuiButton appearance="flat" iconStart="@tui.github" href="https://github.com/aloketewary/DevDesignerTool" target="_blank" rel="noopener">
+        {{ 'APP.HEADER.GITHUB' | translate }}
+      </a>
+      <a tuiButton appearance="flat" href="https://twitter.com/aloketewary" target="_blank" rel="noopener">
+        {{ 'APP.HEADER.TWITTER' | translate }}
+      </a>
+    </footer>
+  </tui-drawer>
+}

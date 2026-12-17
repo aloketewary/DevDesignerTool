@@ -1,0 +1,450 @@
+:host {
+  display: block;
+}
+.preview-page {
+  --preview-gutter: clamp(16px, 3vw, 40px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--preview-gutter) 48px;
+}
+// Stays at the top of the scroll area with the name, the back link and the generate action. The
+// negative margins let the background cover the page gutters as the document scrolls under it.
+.preview-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--preview-gutter)) 16px;
+  padding: 16px var(--preview-gutter) 12px;
+  background: var(--app-background);
+  box-shadow: 0 1px 0 var(--app-border);
+}
+.title {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  min-width: 0;
+}
+.family {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--app-text);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 600;
+}
+.category {
+  margin: 2px 0 0;
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+.notice {
+  max-width: 794px;
+  margin: 0 auto 12px;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+.chip {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--app-border);
+  border-radius: 50%;
+}
+
+// The document is a grey desk with A4-proportioned pages stacked on it. Colors and the font come from
+// the inline style on this element, so every page reads the same generated scheme.
+.document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 32px 24px;
+  border-radius: var(--app-radius-panel);
+  background: var(--app-surface-sunken);
+}
+.page {
+  position: relative;
+  isolation: isolate;
+  // `clip` keeps the page from becoming a scroll container, so the shapes' view() timelines track <main>.
+  overflow: hidden;
+  overflow: clip;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 24px;
+  width: min(100%, 794px);
+  min-height: 1123px;
+  padding: 56px;
+  border: 1px solid var(--app-border);
+  border-radius: 2px;
+  background: var(--c-background);
+  color: var(--c-text-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 24px rgb(0 0 0 / 0.16);
+}
+.page-kicker,
+.section-title,
+.page-foot,
+dt,
+.scale-meta,
+.size-chips {
+  font-family: var(--app-font);
+}
+.page-kicker {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.specimen-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--c-primary-700);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.page-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.section-title {
+  margin: 0 0 12px;
+  color: var(--c-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.detail-section {
+  margin: 0;
+}
+dl {
+  margin: 0;
+}
+dt {
+  color: var(--c-text-secondary);
+  font-size: 12px;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fact-wide {
+  flex-basis: 100%;
+}
+.charset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.charset-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  dd {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+}
+.paragraph {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.scale-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scale-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--app-border);
+}
+.scale-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--c-text-secondary);
+  font-size: 12px;
+}
+.scale-role {
+  color: var(--c-text-primary);
+  font-weight: 600;
+}
+.scale-sample {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.page-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+.size-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  li {
+    padding: 2px 8px;
+    border: 1px solid var(--app-border);
+    border-radius: 999px;
+    color: var(--c-text-secondary);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+.page-foot {
+  margin: auto 0 0;
+  color: var(--c-text-secondary);
+  font-size: 12px;
+  text-align: right;
+}
+
+// Flyer: a fixed design width of 560px. Text sizes and positions are percentages of that width, so the
+// flyer scales as one piece when the page is narrower.
+.flyer {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 560px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  overflow: hidden;
+  overflow: clip;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--c-background);
+  color: var(--c-text-primary);
+}
+.shape {
+  position: absolute;
+  display: block;
+}
+// Motion below is only set when the reader has not asked for reduced motion. Drift uses the `translate` and
+// `rotate` properties, so the parallax `transform` on the same shape does not conflict with it.
+// Shapes in the foreground fills move at full speed. Background fills move at about 40% of that.
+@media (prefers-reduced-motion: no-preference) {
+  .shape {
+    animation: shape-drift 16s ease-in-out infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+  .shape:nth-child(3n + 2) {
+    --drift-delay: -5s;
+  }
+  .shape:nth-child(3n) {
+    --drift-delay: -10s;
+  }
+  // Drift stops while a page is off screen. The script sets `in-view` on each page.
+  // The first animation is the drift. The second is the scroll-linked parallax, which must keep following the scroller.
+  .page:not(.in-view) .shape {
+    animation-play-state: paused, running;
+  }
+  // Scroll-linked parallax: the browser moves each layer with the scroller, so the main thread does no work.
+  @supports (animation-timeline: view()) {
+    .shape {
+      animation: shape-drift 16s ease-in-out infinite, shape-parallax linear both;
+      animation-delay: var(--drift-delay, 0s), 0s;
+      animation-timeline: auto, view();
+    }
+    .page-backdrop {
+      animation: backdrop-parallax linear both;
+      animation-timeline: view();
+    }
+  }
+  // Older browsers: the script sets `--parallax` on each page from scroll events.
+  @supports not (animation-timeline: view()) {
+    .shape {
+      transform: translate3d(0, calc(var(--parallax, 0) * var(--speed, 1) * 48px), 0);
+    }
+    .page-backdrop {
+      transform: translate3d(0, calc(var(--parallax, 0) * -28px), 0);
+    }
+  }
+  .page {
+    transition: opacity 700ms ease-out, transform 700ms ease-out;
+  }
+  .reveal-ready .page:not(.is-revealed) {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  .page.is-revealed .text {
+    animation: text-rise 700ms ease-out both;
+    animation-delay: calc(var(--stagger, 0) * 70ms + 150ms);
+  }
+}
+@keyframes shape-drift {
+  50% {
+    translate: 0 -1.5cqw;
+    rotate: 3deg;
+  }
+}
+// Scroll-linked, so the value runs from the bottom edge of the viewport (+) to the top edge (-).
+@keyframes shape-parallax {
+  from {
+    transform: translate3d(0, calc(var(--speed, 1) * 48px), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--speed, 1) * -48px), 0);
+  }
+}
+@keyframes backdrop-parallax {
+  from {
+    transform: translate3d(0, -28px, 0);
+  }
+  to {
+    transform: translate3d(0, 28px, 0);
+  }
+}
+@keyframes text-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fill-primary,
+.fill-accent,
+.fill-ink {
+  --speed: 1;
+}
+.fill-secondary,
+.fill-surface {
+  --speed: 0.4;
+}
+.page-backdrop {
+  position: absolute;
+  inset: -20% 0;
+  z-index: -1;
+  background: radial-gradient(circle at 82% 8%, color-mix(in srgb, var(--c-primary) 16%, transparent), transparent 60%);
+  pointer-events: none;
+}
+.shape-circle {
+  border-radius: 50%;
+}
+// Radii larger than half the width are scaled down by the browser, so this gives a half-round top.
+.shape-arch {
+  border-radius: 50cqw 50cqw 0 0;
+}
+.shape-rect {
+  border-radius: 4cqw;
+}
+.shape-pill {
+  border-radius: 999px;
+}
+.fill-primary {
+  background: var(--c-primary);
+}
+.fill-secondary {
+  background: var(--c-secondary-200);
+}
+.fill-accent {
+  background: var(--c-accent);
+}
+.fill-surface {
+  background: var(--c-surface);
+}
+.fill-ink {
+  background: var(--c-text-primary);
+}
+.text {
+  position: absolute;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.align-start {
+  text-align: left;
+}
+.align-center {
+  text-align: center;
+}
+.align-end {
+  text-align: right;
+}
+.role-display {
+  color: var(--c-primary-700);
+  letter-spacing: -0.02em;
+}
+.role-body,
+.role-caption {
+  color: var(--c-text-secondary);
+}
+.role-caption {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.role-button {
+  padding: 1.6cqw 0;
+  border-radius: 999px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .preview-page {
+    --preview-gutter: 14px;
+    padding-bottom: 36px;
+  }
+  .preview-head {
+    padding-top: 12px;
+  }
+  .document {
+    gap: 24px;
+    padding: 12px;
+  }
+  .page {
+    min-height: 0;
+    padding: 24px 20px;
+  }
+  .scale-row,
+  .charset-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

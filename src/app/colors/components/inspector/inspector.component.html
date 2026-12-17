@@ -1,0 +1,45 @@
+<div class="inspector">
+  <h1 class="visually-hidden">Color inspector</h1>
+  <section class="input-panel" aria-label="Choose a color">
+    <div class="swatch" [style.background-color]="hex()" [class.light-text]="onLightText()">
+      <span class="swatch-hex">{{hex()}}</span>
+      @if (cssName(); as name) {
+        <span class="swatch-name">{{name.exact ? name.name : 'Closest CSS name: ' + name.name}}</span>
+      }
+    </div>
+    <div class="field-row">
+      <div class="color-field">
+        <tui-textfield [tuiTextfieldCleaner]="false" [invalid]="invalid()">
+          <label tuiLabel>Color</label>
+          <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="text()" (ngModelChange)="onText($event)"
+            [attr.aria-invalid]="invalid()" aria-describedby="color-help" placeholder="#9575CD, rgb(...), hsl(...), oklch(...), rebeccapurple">
+        </tui-textfield>
+        @if (invalid()) {
+          <tui-error error="Not a recognised color" />
+        } @else {
+          <span class="field-hint" id="color-help">Hex, rgb(), hsl(), oklch() or a CSS name</span>
+        }
+      </div>
+      <label class="picker" title="Open the color picker">
+        <span class="visually-hidden">Pick a color</span>
+        <input type="color" [value]="hex().toLowerCase()" (input)="onPicker($any($event.target).value)">
+      </label>
+      @if (canPickFromScreen) {
+        <button tuiIconButton type="button" appearance="flat" iconStart="@tui.pipette" aria-label="Pick a color from the screen" (click)="pickFromScreen()"></button>
+      }
+    </div>
+    <dl class="facts">
+      @if (nearestMaterial(); as material) {
+        <div>
+          <dt>Closest in Material</dt>
+          <dd><span class="dot" [style.background-color]="material.hex"></span>{{material.name}} {{material.weight}} ({{material.hex}})</dd>
+        </div>
+      }
+    </dl>
+    <a tuiButton appearance="primary" class="cta" routerLink="../contrast" [queryParams]="{ fg: hex().slice(1).toLowerCase() }">Check contrast with this color</a>
+  </section>
+  <section class="formats" aria-label="Formats">
+    <h2 class="section-title">Formats</h2>
+    <app-copy-rows [rows]="formats()" />
+  </section>
+</div>

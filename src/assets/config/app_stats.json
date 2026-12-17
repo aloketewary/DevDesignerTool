@@ -1,0 +1,69 @@
+{
+  "generatedFrom": [
+    "icon_data.json",
+    "font_awesome_icon_data.json",
+    "fonts_data.json",
+    "color_data.json",
+    "icons_list.json",
+    "package.json"
+  ],
+  "version": "1.1.2",
+  "icons": {
+    "total": 1667,
+    "libraries": 2,
+    "listed": 3,
+    "sample": [
+      "home",
+      "search",
+      "settings",
+      "favorite",
+      "notifications",
+      "shopping_cart"
+    ]
+  },
+  "fonts": {
+    "families": 884,
+    "sample": [
+      "Roboto",
+      "Lora",
+      "Playfair Display"
+    ]
+  },
+  "colors": {
+    "palettes": 19,
+    "swatches": [
+      {
+        "name": "Red",
+        "hex": "#F44336"
+      },
+      {
+        "name": "Pink",
+        "hex": "#E91E63"
+      },
+      {
+        "name": "Purple",
+        "hex": "#9C27B0"
+      },
+      {
+        "name": "Deep Purple",
+        "hex": "#673AB7"
+      },
+      {
+        "name": "Indigo",
+        "hex": "#3F51B5"
+      },
+      {
+        "name": "Blue",
+        "hex": "#2196F3"
+      },
+      {
+        "name": "Light Blue",
+        "hex": "#03A9F4"
+      },
+      {
+        "name": "Cyan",
+        "hex": "#00BCD4"
+      }
+    ]
+  }
+}

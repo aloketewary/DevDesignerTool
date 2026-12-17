@@ -1,4 +1,10 @@
-<div [ngClass]="{'flex-full app-root-style': true, 'devdesign-dark-theme': themeUsed('devdesign-dark-theme')}">
-    <app-header class="flex-full"></app-header>
-    <router-outlet></router-outlet>
-</div>
+<tui-root>
+  <div class="app-shell">
+    <a class="skip-link" href="#main-content" (click)="focusMain($event)">Skip to content</a>
+    <app-header></app-header>
+    <app-sidebar></app-sidebar>
+    <main id="main-content" class="app-content" tabindex="-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</tui-root>

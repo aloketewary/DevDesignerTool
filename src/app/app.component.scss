@@ -1,82 +1,73 @@
-.app-root-style {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
+:host {
+  display: block;
+  min-height: 100%;
 }
 
-.inner-content {
-    overflow: auto;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    top: 128px;
-    background-color: lightgray;
+/* Header across the top; sidebar and content share the rest. The sidebar column is dropped below 960px. */
+.app-shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: transparent;
+  color: var(--app-text);
 }
 
-.material-icons {
-    font-family: 'Material Icons';
-    font-weight: normal;
-    font-style: normal;
-    font-size: 24px;
-    /* Preferred icon size */
-    display: inline-block;
-    line-height: 1;
-    text-transform: none;
-    letter-spacing: normal;
-    word-wrap: normal;
-    white-space: nowrap;
-    direction: ltr;
-    /* Support for all WebKit browsers. */
-    -webkit-font-smoothing: antialiased;
-    /* Support for Safari and Chrome. */
-    text-rendering: optimizeLegibility;
-    /* Support for Firefox. */
-    -moz-osx-font-smoothing: grayscale;
-    /* Support for IE. */
-    font-feature-settings: 'liga';
+app-header {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  // Named so the route crossfade leaves the shell in place.
+  view-transition-name: app-header;
 }
 
-/* Rules for sizing the icon. */
-
-.material-icons.md-18 {
-    font-size: 18px;
+app-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  min-block-size: 0;
+  view-transition-name: app-sidebar;
 }
 
-.material-icons.md-24 {
-    font-size: 24px;
+.app-content {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  overflow: auto;
+  outline: none;
+  overscroll-behavior: contain;
+  background: transparent;
 }
 
-.material-icons.md-36 {
-    font-size: 36px;
+.app-content > :not(router-outlet) {
+  display: block;
+  flex: 1 0 auto;
 }
 
-.material-icons.md-48 {
-    font-size: 48px;
+@media (max-width: 959.98px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-content {
+    grid-column: 1;
+  }
 }
 
-/* Rules for using icons as black on a light background. */
-
-.material-icons.md-dark {
-    color: rgba(0, 0, 0, 0.54);
-}
-
-.material-icons.md-dark.md-inactive {
-    color: rgba(0, 0, 0, 0.26);
-}
-
-/* Rules for using icons as white on a dark background. */
-
-.material-icons.md-light {
-    color: rgba(255, 255, 255, 1);
-}
-
-.material-icons.md-light.md-inactive {
-    color: rgba(255, 255, 255, 0.3);
-}
-
-.flex-full {
-  width: 100%;
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  text-decoration: none;
+  transform: translateY(-200%);
+  &:focus {
+    transform: none;
+  }
 }

@@ -1,24 +1,23 @@
-import { Language } from 'angular-l10n';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { TuiRoot } from '@taiga-ui/core';
+import { HeaderComponent } from './shared/components/header/header.component';
+import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
+import { ThemeService } from './shared/services/theme.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HeaderComponent, RouterOutlet, SidebarComponent, TuiRoot],
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  @Language() lang: string;
-  title = 'app';
-
-  constructor() {
-
+  focusMain(event: Event) {
+    event.preventDefault();
+    (document.getElementById('main-content') as HTMLElement | null)?.focus();
   }
 
-  themeUsed(themeName: string) {
-    const themeUsed = localStorage.getItem('devTheme');
-    if (themeUsed === themeName) {
-      return true;
-    }
-    return false;
-  }
+  // Injected so the saved theme is applied on startup.
+  private readonly theme = inject(ThemeService);
 }

@@ -1,0 +1,144 @@
+/*
+ * Dev Designer Tool brand layer for Taiga UI (approved scope).
+ * Palette and type follow the Kubsome ops console: charcoal surfaces, warm amber accent,
+ * hairline borders, and mono labels. Loaded after taiga-ui-theme.css.
+ *
+ * Contrast targets (WCAG AA):
+ * - Dark: #1a1208 on #d4a15f is about 9:1; #f5f0eb text on #0d0f12 is about 17:1.
+ * - Light: white on #9a5f17 is about 5.2:1.
+ */
+
+/* ---------- Light ---------- */
+:root,
+[tuiTheme='light'] {
+  --tui-background-base: #f5f6f8;
+  --tui-background-base-alt: #eceef2;
+  --tui-background-elevation-1: #ffffff;
+  --tui-background-elevation-2: #ffffff;
+  --tui-background-elevation-3: #ffffff;
+  --tui-background-accent-1: #9a5f17;
+  --tui-background-accent-1-hover: #7f4d12;
+  --tui-background-accent-1-pressed: #653c0e;
+  --tui-text-primary-on-accent-1: #ffffff;
+  --tui-text-action: #9a5f17;
+  --tui-text-action-hover: #7f4d12;
+  --tui-background-accent-2: #b45309;
+  --tui-background-accent-2-hover: #92400e;
+  --tui-background-accent-2-pressed: #78350f;
+  --tui-text-primary-on-accent-2: #ffffff;
+  --tui-border-normal: rgba(15, 23, 42, 0.1);
+  --tui-border-focus: #9a5f17;
+  --brand-heading: #0f1216;
+  --brand-grid: transparent;
+  --brand-glow: transparent;
+}
+
+/* ---------- Dark (default look) ---------- */
+[tuiTheme='dark'] {
+  --tui-background-base: #0d0f12;
+  --tui-background-base-alt: #181c22;
+  --tui-background-elevation-1: #12151a;
+  --tui-background-elevation-2: #12151a;
+  --tui-background-elevation-3: #181c22;
+  --tui-background-accent-1: #d4a15f;
+  --tui-background-accent-1-hover: #e1b477;
+  --tui-background-accent-1-pressed: #c08a48;
+  --tui-text-primary-on-accent-1: #1a1208;
+  --tui-text-action: #d4a15f;
+  --tui-text-action-hover: #e1b477;
+  --tui-background-accent-2: #f59e0b;
+  --tui-background-accent-2-hover: #fbbf24;
+  --tui-background-accent-2-pressed: #d97706;
+  --tui-text-primary-on-accent-2: #1c1300;
+  --tui-text-primary: #f4f6f8;
+  --tui-text-secondary: #b7bec8;
+  --tui-text-tertiary: #89929e;
+  --tui-status-negative: #f43f5e;
+  --tui-status-positive: #4ade80;
+  --tui-status-warning: #f59e0b;
+  --tui-status-info: #60a5fa;
+  --tui-border-normal: rgba(255, 255, 255, 0.1);
+  --tui-border-hover: rgba(255, 255, 255, 0.18);
+  --tui-border-focus: #d4a15f;
+  --brand-heading: #f4f6f8;
+  --brand-grid: transparent;
+  --brand-glow: radial-gradient(60rem 26rem at 0% -12%, rgba(212, 161, 95, 0.1), transparent 60%);
+}
+
+/* ---------- Type: Inter for text, JetBrains Mono for labels and numbers ---------- */
+:root {
+  --tui-typography-family-text: 'Inter', system-ui, -apple-system, sans-serif;
+  --tui-typography-family-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --brand-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+}
+
+/* ---------- Background: solid charcoal with one warm light source, drawn on <body> ---------- */
+body[tuiTheme] {
+  background-color: var(--tui-background-base);
+  background-image: var(--brand-glow);
+  background-repeat: no-repeat;
+}
+
+/* ---------- Surfaces: solid cards with hairline borders and a soft shadow ---------- */
+:root [tuiCardLarge] {
+  border: 1px solid var(--tui-border-normal);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+:root [tuiCardLarge]:hover {
+  border-color: var(--tui-border-hover);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* Warm top rule on the app bar, as in the ops console */
+:root tui-app-bar {
+  background: var(--tui-background-base);
+  border-block-start: 2px solid var(--tui-background-accent-1);
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+/*
+ * Sidebar follows the page theme. Taiga forces the navigation to its dark theme, so the
+ * light page needs explicit light values. body has tuiTheme only in dark mode.
+ */
+:root aside[tuiNavigationAside] {
+  background: #12151a;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Taiga draws an inverse corner where the sidebar meets the content; it covers the page edge, so hide it. */
+:root aside[tuiNavigationAside]::before {
+  display: none;
+}
+
+body:not([tuiTheme]) aside[tuiNavigationAside] {
+  --tui-text-primary: #0f1216;
+  --tui-text-secondary: rgba(15, 18, 22, 0.72);
+  --tui-text-tertiary: rgba(15, 18, 22, 0.6);
+  --tui-text-action: #9a5f17;
+  --tui-background-neutral-1: rgba(15, 23, 42, 0.05);
+  --tui-background-neutral-1-hover: rgba(15, 23, 42, 0.09);
+  --tui-background-neutral-1-pressed: rgba(15, 23, 42, 0.13);
+  background: #ffffff;
+  color: #0f1216;
+  border-inline-end: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+/* ---------- Focus: one visible ring for every control ---------- */
+:root [tuiButton]:focus-visible,
+:root [tuiIconButton]:focus-visible,
+:root a:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced motion: no transitions ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root [tuiCardLarge],
+  :root [tuiCardLarge]:hover {
+    transition: none;
+  }
+}

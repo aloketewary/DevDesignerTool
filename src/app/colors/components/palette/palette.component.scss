@@ -1,0 +1,270 @@
+:host {
+  display: block;
+}
+
+.preview-screen {
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.preview-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.preview-hint {
+  margin: 0 0 12px;
+  color: var(--app-text-muted);
+  font-size: 14px;
+}
+
+.preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.preview-empty {
+  margin: 24px 0 16px;
+}
+
+.colors-section {
+  margin-bottom: 8px;
+}
+
+.group-title {
+  margin: 16px 0 8px;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// Horizontal scroller shared by the family and shade rows.
+.scroller {
+  display: flex;
+  padding: 4px 2px 10px;
+  overflow-x: auto;
+  gap: 10px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+
+  > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
+
+.family-card {
+  --step: 35ms;
+}
+.family-card,
+.shade-card {
+  position: relative;
+  display: flex;
+  width: 128px;
+  padding: 0 0 8px;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface-raised);
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--app-motion-fast) ease,
+    box-shadow var(--app-motion-fast) ease,
+    border-color var(--app-motion-fast) ease,
+    background-color var(--app-motion-fast) ease;
+
+  &:hover {
+    background: var(--app-surface-sunken);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 2px var(--app-accent);
+  }
+
+  .card-label,
+  .card-hex,
+  .card-rgb,
+  .card-sub {
+    padding: 0 10px;
+  }
+
+  .card-label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .card-sub,
+  .card-hex,
+  .card-rgb {
+    overflow: hidden;
+    color: var(--app-text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-hex,
+  .card-rgb {
+    font-family: var(--app-font-mono);
+  }
+}
+
+.family-band,
+.swatch-color {
+  display: block;
+  height: 56px;
+  margin-bottom: 6px;
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 12%);
+  // Swatches ease to a new color when the palette changes instead of snapping.
+  transition: background-color 280ms ease;
+}
+
+.shade-card {
+  width: 112px;
+  --step: 30ms;
+}
+
+.selected-bar {
+  display: flex;
+  margin-top: 8px;
+  padding: 12px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface-raised);
+}
+
+.selected-swatch {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 16%);
+  transition: background-color 280ms ease;
+}
+
+
+.selected-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  font-size: 14px;
+
+  .card-hex {
+    overflow: hidden;
+    font-family: var(--app-font-mono);
+    font-size: 12px;
+    color: var(--app-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Brief bounce when a shade becomes selected.
+@keyframes select-pop {
+  0% {
+    transform: scale(0.94);
+  }
+
+  60% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes copied-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.07);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Entrance and feedback motion. Off when the reader asks for reduced motion. The stagger is capped at
+// 12 steps so a long list does not keep its last card hidden for more than about a second.
+@media (prefers-reduced-motion: no-preference) {
+  .preview-empty,
+  .colors-section {
+    animation: app-rise var(--app-motion-enter) var(--app-ease-enter) backwards;
+  }
+  .group-title,
+  .selected-bar {
+    animation: app-rise var(--app-motion-standard) var(--app-ease-enter) backwards;
+  }
+  .family-card,
+  .shade-card {
+    animation: card-in var(--app-motion-enter) var(--app-ease-enter) backwards;
+    animation-delay: calc(min(var(--i, 0), 12) * var(--step));
+  }
+  // The entrance stays first in the list, so selecting a card does not replay it. The pop runs after it.
+  .family-card[aria-pressed='true'],
+  .shade-card[aria-pressed='true'] {
+    animation:
+      card-in var(--app-motion-enter) var(--app-ease-enter) backwards,
+      select-pop 260ms ease-out;
+    animation-delay: calc(min(var(--i, 0), 12) * var(--step)), 0s;
+  }
+  .selected-bar button.copied {
+    animation: copied-pop 320ms ease-out;
+  }
+  .toggle-icon {
+    animation: icon-in 260ms var(--app-ease-enter);
+  }
+}

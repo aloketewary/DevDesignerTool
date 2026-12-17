@@ -1,0 +1,106 @@
+<section class="hero">
+  <p class="eyebrow">{{ 'DASHBOARD.EYEBROW' | translate }}</p>
+  <header tuiHeader="h2" class="hero-copy">
+    <div tuiTitle>{{ 'DASHBOARD.TITLE' | translate }}</div>
+  </header>
+  <p class="intro">{{ 'DASHBOARD.INTRO' | translate }}</p>
+</section>
+
+@if (kpis().length) {
+  <section class="kpis" [attr.aria-label]="'DASHBOARD.KPI.SECTION' | translate">
+    @for (kpi of kpis(); track kpi.label) {
+      <article tuiCardMedium>
+        <p class="kpi-label">{{ kpi.label | translate }}</p>
+        <p class="kpi-value">{{ kpi.value }}</p>
+      </article>
+    }
+  </section>
+}
+
+@if (recent().length) {
+  <section class="recent" [attr.aria-label]="'DASHBOARD.RECENT' | translate">
+    <p class="recent-label">{{ 'DASHBOARD.RECENT' | translate }}</p>
+    <ul class="recent-list">
+      @for (card of recent(); track card.tab.href) {
+        <li>
+          <a tuiButton appearance="flat" size="s" [iconStart]="card.icon" [routerLink]="'/' + card.tab.href">
+            {{ card.tab.label | translate }}
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="cards" [attr.aria-label]="'DASHBOARD.SECTIONS' | translate">
+  @for (card of cards(); track card.tab.href) {
+    <article tuiCardLarge class="card" [style.--i]="card.index" (pointermove)="spotlight($event)">
+      <header tuiHeader class="card-head">
+        <p class="index">{{ '0' + (card.index + 1) }}</p>
+        <div tuiTitle>{{ card.tab.label | translate }}</div>
+        <span tuiBadge size="s" [appearance]="card.pill.tone">
+          {{ card.pill.key | translate }}
+        </span>
+      </header>
+
+      @switch (card.preview.kind) {
+        @case ('icons') {
+          <figure class="specimen specimen-icons">
+            <span class="glyphs">
+              @for (glyph of card.preview.glyphs; track glyph) {
+                <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
+              }
+            </span>
+            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+          </figure>
+        }
+        @case ('fonts') {
+          <figure class="specimen specimen-fonts">
+            <span class="aa" aria-hidden="true">Aa</span>
+            <ul class="families">
+              @for (family of card.preview.families; track family) {
+                <li>{{ family }}</li>
+              }
+            </ul>
+            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+          </figure>
+        }
+        @case ('colors') {
+          <figure class="specimen specimen-colors">
+            <span class="swatches">
+              @for (swatch of card.preview.swatches; track swatch.name) {
+                <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+              }
+            </span>
+            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+          </figure>
+        }
+        @case ('about') {
+          <figure class="specimen specimen-about">
+            <span class="version">v{{ card.preview.version }}</span>
+            <figcaption>{{ card.preview.caption | translate }}</figcaption>
+          </figure>
+        }
+      }
+
+      <p class="description">{{ card.description | translate }}</p>
+
+      <footer class="card-foot">
+        <a
+          tuiButton
+          class="open"
+          appearance="primary"
+          size="m"
+          [iconStart]="card.icon"
+          [routerLink]="'/' + card.tab.href"
+          [attr.aria-label]="'DASHBOARD.OPEN_NAMED' | translate: { name: card.tab.label | translate }"
+        >
+          {{ 'DASHBOARD.OPEN' | translate }}
+        </a>
+        <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
+      </footer>
+    </article>
+  }
+</section>
+
+<p class="hint">{{ 'DASHBOARD.HINT' | translate }}</p>

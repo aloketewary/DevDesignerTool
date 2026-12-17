@@ -1,0 +1,180 @@
+<div class="stack">
+  <!-- Design system sheet: colors, buttons, alerts, type and chips -->
+  <figure class="preview">
+    <figcaption>Design system</figcaption>
+    <div class="sheet">
+      <section>
+        <h4>Brand and status</h4>
+        <div class="chips-row">
+          <span class="swatch" style="background: var(--c-primary)"><span>Primary</span></span>
+          <span class="swatch" style="background: var(--c-secondary)"><span>Secondary</span></span>
+          <span class="swatch" style="background: var(--c-accent)"><span>Accent</span></span>
+          <span class="swatch" style="background: var(--c-success)"><span>Success</span></span>
+          <span class="swatch" style="background: var(--c-warning)"><span>Warning</span></span>
+          <span class="swatch" style="background: var(--c-error)"><span>Error</span></span>
+          <span class="swatch" style="background: var(--c-info)"><span>Info</span></span>
+        </div>
+      </section>
+      <section>
+        <h4>Buttons</h4>
+        <div class="chips-row">
+          <span class="btn filled">Filled</span>
+          <span class="btn hover">Hover</span>
+          <span class="btn tonal">Tonal</span>
+          <span class="btn outlined">Outlined</span>
+          <span class="btn danger">Delete</span>
+          <span class="btn fab-sm"><tui-icon aria-hidden="true" icon="@tui.pencil" /></span>
+        </div>
+      </section>
+      <section>
+        <h4>Alerts</h4>
+        <div class="alert success"><tui-icon aria-hidden="true" icon="@tui.check-circle" />Saved to project.</div>
+        <div class="alert warning"><tui-icon aria-hidden="true" icon="@tui.triangle-alert" />Check contrast on small text.</div>
+        <div class="alert error"><tui-icon aria-hidden="true" icon="@tui.circle-alert" />Export failed. Try again.</div>
+        <div class="alert info"><tui-icon aria-hidden="true" icon="@tui.info" />Tokens update on the next build.</div>
+      </section>
+      <section>
+        <h4>Type</h4>
+        <p class="t-headline">Headline</p>
+        <p class="t-body">Body text uses the primary text color on the surface.</p>
+        <p class="t-caption">Caption and helper text use the secondary color.</p>
+      </section>
+    </div>
+  </figure>
+
+  <!-- Desktop blog post: top bar, headline, quote, code and call to action -->
+  <figure class="preview">
+    <figcaption>Desktop blog post</figcaption>
+    <div class="window">
+      <header class="d-topbar">
+        <strong>Dev Journal</strong>
+        <span>Design</span><span>Engineering</span><span>Notes</span>
+      </header>
+      <article class="blog">
+        <span class="kicker">Design systems</span>
+        <h2>Choosing a palette that works in every screen</h2>
+        <p class="meta">By Ada Lovelace · 6 min read</p>
+        <p class="body">
+          A palette is only useful when the same tokens reach mobile, web and native code. Start from one brand hue,
+          check each step against the text it will carry, and export the same values everywhere.
+        </p>
+        <blockquote>Name colors by role, not by hue. A button should say "primary", not "blue".</blockquote>
+        <pre class="code"><code>{{codeSample}}</code></pre>
+        <div class="cta">
+          <span>Try the generator</span>
+          <span class="btn outlined-on-primary">Open tool</span>
+        </div>
+      </article>
+    </div>
+  </figure>
+
+  <!-- Desktop dashboard: app bar, sidebar, stat cards and a status table -->
+  <figure class="preview">
+    <figcaption>Desktop app bar and content</figcaption>
+    <div class="window">
+      <header class="d-appbar">
+        <tui-icon aria-hidden="true" icon="@tui.layout-dashboard" />
+        <strong>Workspace</strong>
+        <span class="spacer"></span>
+        <span class="btn tonal-on-primary">New project</span>
+      </header>
+      <div class="d-main">
+        <nav class="d-side" aria-hidden="true">
+          <span class="nav-item active"><tui-icon icon="@tui.layout-dashboard" />Overview</span>
+          <span class="nav-item"><tui-icon icon="@tui.folder" />Projects</span>
+          <span class="nav-item"><tui-icon icon="@tui.settings" />Settings</span>
+        </nav>
+        <div class="d-content">
+          <div class="stats">
+            <div class="stat success"><span>Builds</span><strong>128</strong></div>
+            <div class="stat warning"><span>Warnings</span><strong>7</strong></div>
+            <div class="stat error"><span>Failures</span><strong>2</strong></div>
+            <div class="stat info"><span>Reviews</span><strong>14</strong></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Project</th><th>Status</th><th>Updated</th></tr></thead>
+            <tbody>
+              <tr><td>Mobile app</td><td><span class="chip success">Passing</span></td><td>2 min ago</td></tr>
+              <tr><td>Web portal</td><td><span class="chip warning">Review</span></td><td>1 h ago</td></tr>
+              <tr><td>Design tokens</td><td><span class="chip error">Failing</span></td><td>Yesterday</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Desktop landing hero: headline, lede, two actions and a swatch preview -->
+  <figure class="preview">
+    <figcaption>Desktop landing hero</figcaption>
+    <div class="window">
+      <header class="d-topbar">
+        <strong>Dev Designer</strong>
+        <span>Features</span><span>Pricing</span>
+        <span class="spacer"></span>
+        <span class="btn filled">Start free</span>
+      </header>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="kicker">New in 2.0</span>
+          <h2>Ship a design system in an afternoon</h2>
+          <p class="lede">Generate brand and semantic colors, check contrast, and export tokens for every platform.</p>
+          <div class="hero-actions">
+            <span class="btn filled">Get started</span>
+            <span class="btn outlined">Watch demo</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="swatch-tile primary"></span>
+          <span class="swatch-tile accent"></span>
+          <span class="swatch-tile success"></span>
+        </div>
+      </section>
+    </div>
+  </figure>
+
+  <!-- Desktop pricing: three plan cards with one highlighted -->
+  <figure class="preview">
+    <figcaption>Desktop pricing</figcaption>
+    <div class="pricing">
+      <article class="price-card">
+        <h3>Starter</h3>
+        <strong class="price">$0</strong>
+        <p class="lede">For personal projects.</p>
+        <ul><li>5 palettes</li><li>Basic exports</li></ul>
+        <span class="btn outlined">Choose</span>
+      </article>
+      <article class="price-card featured">
+        <span class="tag">Most popular</span>
+        <h3>Team</h3>
+        <strong class="price">$12</strong>
+        <p class="lede">For design and engineering teams.</p>
+        <ul><li>Unlimited palettes</li><li>Shared links</li><li>Token sync</li></ul>
+        <span class="btn filled">Choose</span>
+      </article>
+      <article class="price-card">
+        <h3>Enterprise</h3>
+        <strong class="price">Custom</strong>
+        <p class="lede">For organizations with governance needs.</p>
+        <ul><li>SSO</li><li>Audit log</li></ul>
+        <span class="btn outlined">Contact sales</span>
+      </article>
+    </div>
+  </figure>
+
+  <!-- Desktop dialog: confirmation over a dimmed screen with a warning and two actions -->
+  <figure class="preview">
+    <figcaption>Desktop dialog</figcaption>
+    <div class="scrim">
+      <div class="dialog" role="presentation">
+        <h3>Delete palette?</h3>
+        <p class="lede">This removes the palette and its shared link. You can recreate it from the generator.</p>
+        <div class="alert error"><tui-icon aria-hidden="true" icon="@tui.circle-alert" />This action cannot be undone.</div>
+        <div class="dialog-actions">
+          <span class="btn outlined">Cancel</span>
+          <span class="btn danger">Delete</span>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>

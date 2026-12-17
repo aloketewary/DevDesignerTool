@@ -1,0 +1,8 @@
+<mat-icon class="state-icon" aria-hidden="true">{{kind() === 'error' ? 'error_outline' : 'search_off'}}</mat-icon>
+<h2 class="state-title">{{heading()}}</h2>
+@if (description()) {
+  <p class="state-text">{{description()}}</p>
+}
+@if (actionLabel()) {
+  <button matButton="tonal" type="button" (click)="action.emit()">{{actionLabel()}}</button>
+}

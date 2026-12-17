@@ -1,0 +1,8 @@
+@for (row of rows(); track row.label) {
+  <button type="button" class="copy-row" (click)="copy(row)"
+    [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.label">
+    <span class="row-label">{{row.label}}</span>
+    <span class="row-value">{{row.value}}</span>
+    <tui-icon class="row-icon" aria-hidden="true" [icon]="copiedLabel() === row.label ? '@tui.check' : '@tui.copy'" />
+  </button>
+}

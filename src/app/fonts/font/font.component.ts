@@ -1,39 +1,55 @@
-import { DomSanitizer } from '@angular/platform-browser';
-import { FontsData } from './../models/fonts-data';
-import { UiService } from './../../shared/services/ui.service';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TuiButton, TuiInput } from '@taiga-ui/core';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../shared/components/state-message/state-message.component';
+import { UiService } from '../../shared/services/ui.service';
+import { fontId } from '../font-id';
+import { FontsData } from '../models/fonts-data';
+import { LazyFontDirective } from './lazy-font.directive';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-font',
   templateUrl: './font.component.html',
   styleUrls: ['./font.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  imports: [
+    TuiButton, TuiInput, FormsModule, RouterLink, SkeletonComponent, StateMessageComponent, LazyFontDirective
+  ]
 })
-export class FontComponent implements OnInit {
-  fontsDatas: Array<FontsData>;
-  isLoading: boolean;
-  constructor(
-    private uiService: UiService,
-    private _sanitizer: DomSanitizer
-  ) {
-    this.isLoading = true;
-    this.fontsDatas = new Array<FontsData>();
-   }
+export class FontComponent {
+  private uiService = inject(UiService);
 
-  ngOnInit() {
-    this.uiService.getFontsData().subscribe((_fontsData) => {
-      this.fontsDatas = _fontsData;
-      this.isLoading = false;
-    });
-  }
+  readonly categories = ['sans-serif', 'serif', 'display', 'handwriting', 'monospace'];
+
+  fonts = rxResource({ stream: () => this.uiService.getFontsData(), defaultValue: [] as FontsData[] });
+  search = signal('');
+  category = signal<string | null>(null);
+  previewText = signal('');
+
+  filtered = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    const category = this.category();
+    return (this.fonts.hasValue() ? this.fonts.value() : []).filter(font =>
+      (!category || font.category === category) && (!term || font.family.toLowerCase().includes(term)));
+  });
 
   getFontName(fontData: FontsData) {
-    const fontFamily = `"${fontData.family}", ${fontData.category}`;
-    return fontFamily; // this._sanitizer.bypassSecurityTrustStyle(`url(${fontUrl})`);
+    return `"${fontData.family}", ${fontData.category}`;
   }
 
-  getUrl (fontData: FontsData) {
-    return this._sanitizer.bypassSecurityTrustStyle(`url(${fontData.files.regular})`);
+  previewPath(fontData: FontsData) {
+    return `/fonts/${fontId(fontData.family)}`;
   }
 
+  trackByFamily(_index: number, font: FontsData) {
+    return font.family;
+  }
+
+  clearFilters() {
+    this.search.set('');
+    this.category.set(null);
+  }
 }

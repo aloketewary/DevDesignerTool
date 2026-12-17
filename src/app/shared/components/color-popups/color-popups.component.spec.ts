@@ -1,17 +1,26 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialogRef } from '@angular/material/dialog';
+import { provideTranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { ConfigLoaderService } from '../../../config-loader.service';
+import { UiService } from '../../services/ui.service';
 import { ColorPopupsComponent } from './color-popups.component';
 
 describe('ColorPopupsComponent', () => {
   let component: ColorPopupsComponent;
   let fixture: ComponentFixture<ColorPopupsComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ ColorPopupsComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+    imports: [ColorPopupsComponent],
+    providers: [
+        provideTranslateService(),
+        { provide: MatDialogRef, useValue: { updateSize: () => undefined, close: () => undefined } },
+        { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
+        { provide: UiService, useValue: { getPopupColorsData: () => of([]) } }
+    ]
+}).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ColorPopupsComponent);

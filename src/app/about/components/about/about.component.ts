@@ -1,24 +1,21 @@
-import { Language } from 'angular-l10n';
-
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
+import { UiService } from '../../../shared/services/ui.service';
 import { AboutModel } from '../../model/about.model';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-about',
   templateUrl: './about.component.html',
-  styleUrls: ['./about.component.scss']
+  styleUrls: ['./about.component.scss'],
+  imports: [DatePipe, TranslatePipe, SkeletonComponent, StateMessageComponent]
 })
-export class AboutComponent implements OnInit {
-  @Language() lang: string;
-  changlogList: Array<AboutModel>;
-  constructor(
-    private activeRoute: ActivatedRoute
-  ) { }
+export class AboutComponent {
+  private uiService = inject(UiService);
 
-  ngOnInit() {
-    this.changlogList = this.activeRoute.snapshot.data.about;
-  }
-
+  changelog = rxResource({ stream: () => this.uiService.getChangeLog(), defaultValue: [] as AboutModel[] });
 }

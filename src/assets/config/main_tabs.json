@@ -1,0 +1,27 @@
+[
+    {
+        "content": "ICONS",
+        "href": "icons",
+        "label": "MAIN.TABS.ICON"
+    },
+    {
+        "content": "FONTS",
+        "href": "fonts",
+        "label": "MAIN.TABS.FONT"
+    },
+    {
+        "content": "COLORS",
+        "href": "colors",
+        "label": "MAIN.TABS.COLOR"
+    },
+    {
+        "content": "PALETTE",
+        "href": "palette",
+        "label": "MAIN.TABS.PALETTE"
+    },
+    {
+        "content": "ABOUT",
+        "href": "about",
+        "label": "MAIN.TABS.ABOUT"
+    }
+]

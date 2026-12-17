@@ -1,13 +1,53 @@
 <div class="inner-content">
-  <div [ngClass]="{'p-b-1em margin-10-lr':true}" fxFlex>
-    <ng-container *ngIf="isLoading; then thenTemplate; else elseTemplate"></ng-container>
-    <ng-template #thenTemplate>
-      <app-loader></app-loader>
-    </ng-template>
-    <ng-template #elseTemplate>
-        <div *ngFor="let font of fontsDatas" class="f size-30" [ngStyle]="{'font-family': getFontName(font), 'src': getUrl(font)}">
-            {{font.family}}
-          </div>
-    </ng-template>
+  <div class="fonts-page">
+    <h1 class="visually-hidden">Fonts</h1>
+    <div class="fonts-controls">
+      <tui-textfield class="control-search" iconStart="@tui.search">
+        <input tuiInput type="search" placeholder="Search fonts" aria-label="Search fonts" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      </tui-textfield>
+      <tui-textfield class="control-preview" iconStart="@tui.type">
+        <input tuiInput type="text" placeholder="Type to preview text" aria-label="Preview text" [ngModel]="previewText()" (ngModelChange)="previewText.set($event)">
+      </tui-textfield>
+    </div>
+    <div class="category-filter" role="group" aria-label="Font category">
+      <button tuiButton type="button" size="s" class="filter-chip" [appearance]="category() === null ? 'primary' : 'outline'"
+        [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
+      @for (cat of categories; track cat) {
+        <button tuiButton type="button" size="s" class="filter-chip" [appearance]="category() === cat ? 'primary' : 'outline'"
+          [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
+      }
+      @if (fonts.hasValue() && fonts.value().length > 0) {
+        <span class="count" aria-live="polite">{{filtered().length}} fonts</span>
+      }
+    </div>
+
+    @switch (fonts.status()) {
+      @case ('loading') {
+        <app-skeleton variant="rows" [count]="8" label="Loading fonts" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" heading="Could not load fonts"
+          description="The font list failed to load. Check your connection and try again."
+          actionLabel="Retry" (action)="fonts.reload()" />
+      }
+      @default {
+        @if (filtered().length > 0) {
+          <ul class="font-list">
+            @for (font of filtered(); track font.family) {
+              <li class="font-row" [appLazyFont]="font">
+                <div class="font-meta">
+                  <a class="font-name" [routerLink]="previewPath(font)">{{font.family}}</a>
+                  <span class="font-category">{{font.category}}</span>
+                </div>
+                <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-state-message heading="No fonts match your search" description="Try a different name or clear the category filter."
+            actionLabel="Clear filters" (action)="clearFilters()" />
+        }
+      }
+    }
   </div>
 </div>

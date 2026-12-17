@@ -1,0 +1,75 @@
+<div class="inner-content">
+  <div class="preview-screen">
+    <h1 class="visually-hidden">Palette preview</h1>
+    @if (previewScheme(); as current) {
+      <section class="colors-section" aria-labelledby="colors-title">
+        <h2 id="colors-title" class="preview-title">Colors</h2>
+        <div class="scroller" role="group" aria-label="Color families">
+          @for (group of groups(); track group.name) {
+            <button type="button" class="family-card" [style.--i]="$index" [attr.aria-pressed]="activeFamily() === group.name" (click)="selectFamily(group.name)">
+              <span class="family-band" [style.background-color]="group.band"></span>
+              <span class="card-label">{{group.name}}</span>
+              <span class="card-sub">{{group.cards.length}} colors</span>
+            </button>
+          }
+        </div>
+
+        @if (activeFamily(); as family) {
+          <h3 class="group-title">{{family}} shades</h3>
+          <div class="scroller" role="group" [attr.aria-label]="family + ' shades'">
+            @for (card of activeCards(); track card.family + card.label) {
+              <button type="button" class="shade-card" [style.--i]="$index" [attr.aria-pressed]="isSelected(card)" (click)="selectCard(card)">
+                <span class="swatch-color" [style.background-color]="card.hex"></span>
+                <span class="card-label">{{card.label}}</span>
+                <span class="card-hex">{{card.hex}}</span>
+                <span class="card-rgb">{{card.rgbText}}</span>
+              </button>
+            }
+          </div>
+        }
+
+        @if (selected(); as sel) {
+          <div class="selected-bar" role="region" aria-label="Selected color">
+            <span class="selected-swatch" [style.background-color]="sel.hex"></span>
+            <div class="selected-info">
+              <strong>{{sel.family}} {{sel.label}}</strong>
+              <span class="card-hex">{{sel.hex}} · {{sel.rgbText}}</span>
+            </div>
+            <button tuiButton appearance="primary" type="button" [class.copied]="copied()" (click)="copySelected()" role="status">
+              {{copied() ? 'Copied' : 'Copy hex'}}
+            </button>
+          </div>
+        }
+      </section>
+
+      <header class="preview-head">
+        <div>
+          <h2 class="preview-title">Sample screens</h2>
+          <p class="preview-hint">
+            {{current.families.length}} families and {{current.roles.length}} roles.
+            @if (selected(); as sel) {
+              Showing {{sel.family}} {{sel.label}} as the primary color.
+            } @else {
+              Pick a color above to apply it here.
+            }
+          </p>
+        </div>
+        <button tuiButton appearance="secondary" type="button" (click)="toggleDarkPreview()" [attr.aria-pressed]="darkPreview()">
+          @if (darkPreview()) {
+            <tui-icon class="toggle-icon" icon="@tui.sun" aria-hidden="true" />
+          } @else {
+            <tui-icon class="toggle-icon" icon="@tui.moon" aria-hidden="true" />
+          }
+          {{darkPreview() ? 'Light screens' : 'Dark screens'}}
+        </button>
+      </header>
+      <app-template-gallery [scheme]="current" [dark]="darkPreview()" />
+    } @else {
+      <section class="preview-empty" aria-labelledby="empty-title">
+        <h2 id="empty-title" class="preview-title">No palette to preview</h2>
+        <p class="preview-hint">Create a palette in the generator, then use "Use in palette" to see it on sample screens.</p>
+        <a tuiButton appearance="secondary" routerLink="/colors/generator">Open generator</a>
+      </section>
+    }
+  </div>
+</div>

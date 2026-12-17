@@ -1,103 +1,106 @@
-// Import all the tools needed to customize the theme and extract parts of it
-@import '~@angular/material/theming';
-// Define a mixin that accepts a theme and outputs the color styles for the component.
-@mixin theme-colors($theme, $devDarkTheme) {
-    // Extract whichever individual palettes you need from the theme.
-    $primary: map-get($theme, primary);
-    $accent: map-get($theme, accent); // Use mat-color to extract individual colors from a palette as necessary.
-    $darkPrimary: map-get($devDarkTheme, primary);
-    $darkAccent: map-get($devDarkTheme, accent);
-    .col {
-        &-accent {
-            color: mat-color($accent, A200) !important;
-        }
-        &-primary {
-            color: mat-color($primary, 700) !important;
-        }
-    }
-    .bg {
-        &-accent {
-            background-color: mat-color($accent, A200) !important;
-        }
-        &-primary {
-            background-color: mat-color($primary, 700) !important;
-        }
-    }
-    .col {
-        &-white {
-            color: #ffffff !important;
-        }
-    }
-    .col-gradient {
-        flex: 1 1 auto;
-        text-transform: uppercase;
-        transition: 0.5s;
-        background-size: 200% auto;
-        /* text-shadow: 0px 0px 10px rgba(0,0,0,0.2);*/
-        box-shadow: 0 0 20px #eee;
-        &.always {
-            color: mat-color($accent, 500);
-            background-image: linear-gradient(to right, mat-color($primary, 600) 0%, mat-color($primary, 300) 51%, mat-color($primary, 600) 100%);
-            &:hover {
-                color: mat-color($primary, 700);
-            }
-        }
-        &.selected {
-            color: mat-color($primary, 700);
-            background-image: linear-gradient(to right, mat-color($accent, 500) 0%, mat-color($accent, 300) 51%, mat-color($accent, 500) 100%);
-            &:hover {
-                color: mat-color($accent, 500);
-            }
-        }
-    }
-    @media (max-width: 600px) {
-        .inner-content {
-            top: 104px;
-        }
-    }
-    @media (min-width: 601px) {
-        .inner-content {
-            top: 112px;
-        }
-    }
-    .devdesign-dark-theme {
-        .col {
-            &-accent {
-                color: mat-color($darkAccent, A200) !important;
-            }
-            &-primary {
-                color: mat-color($darkPrimary, 700) !important;
-            }
-        }
-        .bg {
-            &-accent {
-                background-color: mat-color($darkAccent, A200) !important;
-            }
-            &-primary {
-                background-color: mat-color($darkPrimary, 700) !important;
-            }
-        }
-        .col-gradient {
-            flex: 1 1 auto;
-            text-transform: uppercase;
-            transition: 0.5s;
-            background-size: 200% auto;
-            /* text-shadow: 0px 0px 10px rgba(0,0,0,0.2);*/
-            box-shadow: 0 0 20px #eee;
-            &.always {
-                color: mat-color($darkAccent, 500);
-                background-image: linear-gradient(to right, mat-color($darkPrimary, 600) 0%, mat-color($darkPrimary, 300) 51%, mat-color($darkPrimary, 600) 100%);
-                &:hover {
-                    color: mat-color($darkPrimary, 700);
-                }
-            }
-            &.selected {
-                color: mat-color($darkPrimary, 700);
-                background-image: linear-gradient(to right, mat-color($darkAccent, 500) 0%, mat-color($darkAccent, 300) 51%, mat-color($darkAccent, 500) 100%);
-                &:hover {
-                    color: mat-color($darkAccent, 500);
-                }
-            }
-        }
-    }
+.col-primary {
+  color: var(--mat-sys-primary) !important;
+}
+
+.col-accent {
+  color: var(--mat-sys-tertiary) !important;
+}
+
+.bg-primary {
+  background-color: var(--mat-sys-primary) !important;
+}
+
+.bg-accent {
+  background-color: var(--mat-sys-tertiary) !important;
+}
+
+// Text colors for content drawn on arbitrary swatch backgrounds.
+.col-white {
+  color: #ffffff !important;
+}
+
+.col-black {
+  color: #000000 !important;
+}
+
+.p-10-lr {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+.p-10-tb {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+// Selectable list rows (icon collections).
+.col-gradient {
+  flex: 1 1 auto;
+  border-radius: var(--app-radius-control);
+  transition: background-color var(--app-motion-fast) ease;
+
+  &.always:hover {
+    background-color: var(--app-surface-raised);
+  }
+
+  &.selected {
+    background-color: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+// Shared page container: fills the scrolling area under the header.
+.inner-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  background-color: var(--app-background);
+  color: var(--app-text);
+}
+
+// Content for assistive technology only (page-level headings).
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// One consistent keyboard focus ring for custom controls.
+:where(a, button, [role='button'], input, [tabindex]):focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+// Entrance used by lists, cards and panels. Components set the duration and easing from the tokens.
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+  }
 }

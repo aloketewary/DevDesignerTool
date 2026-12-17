@@ -1,153 +1,131 @@
 <div class="inner-content">
-  <div [ngClass]="{'p-b-1em margin-10-lr':true}" fxFlex>
-    <ng-container *ngIf="isLoading; then thenTemplate; else elseTemplate"></ng-container>
-    <ng-template #thenTemplate>
-      <app-loader></app-loader>
-    </ng-template>
-    <ng-template #elseTemplate>
-      <div fxLayout="row" class="flex-full margin-10-t margin-10-l" *ngIf="!selectedIcon?.name && !isSmallDevice" fxFlex="50" fxFlex.gt-sm="30"
-        [@enterAnimation]>
-        <div fxLayout="row" fxLayoutAlign="start" class="flex-full">
-          <mat-card class="details-card" fxFlex="100">
-            <mat-card-content>
-              <mat-nav-list>
-                <mat-list-item (click)="selectedList(list)" [ngClass]="{'col-gradient': true,  'always': list != selectedIconList, 'selected': list == selectedIconList }"
-                  *ngFor="let list of iconsList">
-                  <h1 matLine class="f weight-500 size-20">{{list.name | translate:lang}}</h1>
-                  <p matLine class="f weight-300 size-14">{{list.desc | translate:lang}}</p>
-                  <p matLine class="f weight-300 size-12">{{'ICONS.ICONS_LIST.GROUP.BY' | translate:lang}} <strong>{{list.author | translate:lang}}</strong></p>
-                  <button mat-icon-button>
-                    <mat-icon>keyboard_arrow_right</mat-icon>
+  <header class="page-head">
+    <div class="page-copy">
+      <p class="eyebrow">Icon library</p>
+      <h1 tuiTitle class="page-title">Icons</h1>
+      @if (iconsList.status() === 'resolved' && categories().length) {
+        <p class="page-meta" aria-live="polite">{{totalIcons()}} icons{{searchVal() ? ' match your search' : ''}}</p>
+      }
+    </div>
+  </header>
+
+  <div class="icons-layout">
+    @switch (iconsList.status()) {
+      @case ('loading') {
+        <app-skeleton class="icons-main" variant="grid" [count]="48" label="Loading icons" />
+      }
+      @case ('error') {
+        <app-state-message class="icons-main" kind="error" heading="Could not load icons"
+          description="The icon collections failed to load. Check your connection and try again."
+          actionLabel="Retry" (action)="iconsList.reload()" />
+      }
+      @default {
+        @if (!isSmallDevice()) {
+          <aside class="side-col" aria-label="Icon collections and details">
+            @if (selectedIcon().name) {
+              <article tuiCardMedium class="side-card details">
+                <header tuiHeader class="details-head">
+                  <div tuiTitle class="details-title">{{selectedIcon().name}}</div>
+                  <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" aria-label="Close details"
+                    (click)="selectIcon(selectedIcon())"></button>
+                </header>
+                <div class="details-preview" aria-hidden="true">
+                  @if (isFontAwesomeList()) {
+                    <i class="fa {{selectedIcon().ligature}}"></i>
+                  } @else {
+                    <i class="material-icons">{{selectedIcon().ligature}}</i>
+                  }
+                </div>
+                <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+              </article>
+            } @else {
+              <p class="rail-label">Collections</p>
+              <div class="collections" role="group" aria-label="Icon collections">
+                @for (list of collections(); track list.for) {
+                  <button tuiCell="l" type="button" class="collection-choice"
+                    [class.selected]="list === selectedIconList()"
+                    [attr.aria-current]="list === selectedIconList() ? 'true' : null" (click)="selectList(list)">
+                    <span tuiTitle class="collection-title">
+                      {{list.name | translate}}
+                      <span class="collection-meta">{{list.desc | translate}}</span>
+                      <span class="collection-meta">{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
+                    </span>
                   </button>
-                </mat-list-item>
-              </mat-nav-list>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </div>
-      <div fxLayout="row" class="flex-full margin-10-t margin-10-l" *ngIf="selectedIcon?.name && !isSmallDevice" fxFlex="50" fxFlex.gt-sm="30"
-        [@enterAnimation]>
-        <div fxLayout="row" fxLayoutAlign="start" class="flex-full">
-          <mat-card class="details-card" fxFlex="100">
-            <mat-toolbar color="primary">
-              <span class="f family-lato size-22 weight-400">{{selectedIcon?.name | uppercase}}</span>
-            </mat-toolbar>
-            <!-- <button mat-mini-fab color="accent" (click)="openBottomSheet()" class="fab-icon">
-              <mat-icon>content_copy</mat-icon>
-            </button> -->
-            <mat-card-content>
-              <mat-nav-list>
-                <h3 mat-subheader>Icons and Usage</h3>
-                <mat-list-item>
-                  <mat-icon *ngIf="selectedIconList.for !== config['ICONS_NAME_FA']" color="primary" mat-list-icon>{{selectedIcon.ligature}}</mat-icon>
-                  <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
-                  <h4 mat-line>{{copyMatForModernBrowser}}</h4>
-                  <p mat-line> For modern browsers </p>
-                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <mat-list-item>
-                  <mat-icon *ngIf="selectedIconList.for !== config['ICONS_NAME_FA']" color="primary" mat-list-icon>{{selectedIcon.ligature}}</mat-icon>
-                  <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
-                  <h4 mat-line>{{copyMatForOlderBrowser}}</h4>
-                  <p mat-line> For older browsers </p>
-                  <button mat-icon-button (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <mat-list-item>
-                  <mat-icon *ngIf="selectedIconList.for !== config['ICONS_NAME_FA']" color="primary" mat-list-icon>{{selectedIcon.ligature}}</mat-icon>
-                  <span  *ngIf="selectedIconList.for === config['ICONS_NAME_FA']" [innerHTML]="getFAIcon(selectedIcon)" mat-list-icon></span>
-                  <h4 mat-line><strong>{{selectedIcon.ligature}}</strong></h4>
-                  <p mat-line> Only Icon name </p>
-                  <button mat-icon-button (click)="copyMessage(selectedIcon.ligature)" matTooltip="{{'APP.COPY.TEXT' | translate:lang}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <mat-divider></mat-divider>
-                <h3 mat-subheader>Assets</h3>
-                <mat-list-item *ngIf="selectedIconList.for !== config['ICONS_NAME_FA']">
-                  <mat-icon mat-list-icon>note</mat-icon>
-                  <h4 mat-line>Download .svg file</h4>
-                  <p mat-line>svg are best for responsiveness</p>
-                  <button mat-icon-button (click)="downloadFile(selectedIcon.ligature)" matTooltip="{{'APP.DOWNLOAD.SVG' | translate:lang}}" matTooltipPosition="above">
-                      <mat-icon>file_download</mat-icon>
-                  </button>
-                </mat-list-item>
-              </mat-nav-list>
-            </mat-card-content>
-          </mat-card>
-        </div>
-      </div>
-      <div fxLayout="row" class="flex-full under-div margin-15-l" fxFlex>
-        <ng-container *ngIf="iconsLoading; then thenTemplate; else elseTemplate"></ng-container>
-        <ng-template #thenTemplate>
-          <mat-progress-bar class="progress-bar margin-50-lr" color="accent" mode="query"></mat-progress-bar>
-        </ng-template>
-        <ng-template #elseTemplate>
-          <div fxLayout="row" fxLayoutAlign="center center" class="flex-full">
-              <mat-form-field fxFlex="90" class="makeCenter" [floatLabel]="'never'">
-                  <input matInput type="text" placeholder="Search" [(ngModel)]="searchVal">
-                  <button mat-button *ngIf="searchVal" matSuffix mat-icon-button aria-label="Clear" (click)="searchVal = ''">
-                    <mat-icon>close</mat-icon>
-                  </button>
-                  <span matSuffix (click)="getVoiceInput()">
-                    <mat-icon>keyboard_voice</mat-icon>
-                  </span>
-                </mat-form-field>
-                <button matTooltip="Select Different Icons" matTooltipPosition="left" mat-icon-button *ngIf="isSmallDevice" [matMenuTriggerFor]="menu">
-                    <mat-icon>more_vert</mat-icon>
+                }
+              </div>
+            }
+          </aside>
+        }
+        <div class="icons-main">
+          <div class="search-row">
+            <tui-textfield class="search-field" iconStart="@tui.search">
+              <input tuiInput type="search" placeholder="Search icons" aria-label="Search icons"
+                [ngModel]="searchVal()" (ngModelChange)="searchVal.set($event)">
+            </tui-textfield>
+            @if (isSmallDevice()) {
+              <button tuiIconButton type="button" appearance="outline" iconStart="@tui.more-vertical"
+                aria-label="Choose icon collection" [tuiDropdown]="collectionMenu" [(tuiDropdownOpen)]="menuOpen"></button>
+            }
+          </div>
+          <ng-template #collectionMenu>
+            <tui-data-list role="menu" class="collection-menu">
+              @for (list of collections(); track list.for) {
+                <button tuiOption type="button" role="menuitem" (click)="selectList(list); menuOpen.set(false)">
+                  {{list.name}}
                 </button>
-                <mat-menu #menu="matMenu">
-                    <button mat-menu-item *ngFor="let list of iconsList" (click)="selectedList(list)">
-                      <span>{{list.name}}</span>
-                    </button>
-                </mat-menu>
-          </div>
-          <div *ngIf="selectedIconList.for === config['ICONS_NAME_MATERIAL']" class="flex-full">
-            <div fxLayout="column" fxLayoutAlign="center start" *ngFor="let cat of icons;" class="flex-full" style="margin: 0 15;">
-              <span *ngIf="cat?.icons.length > 0"  class="f family-lato weight-500 size-22 flex-full margin-15-t  margin-30-b" fxLayout="row" fxLayoutAlign="center" fxFlex>{{cat.name
-                | uppercase}}</span>
-              <mat-divider></mat-divider>
-              <div fxLayout="row" class="under-div">
-                <div [ngClass]="{'icon-pack__icon margin-5': true, 'bg-accent': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                  *ngFor="let ico of cat?.icons | search:'keywords':searchVal; let i=index" (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                  <i class="material-icons">{{ico.ligature}}</i>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div *ngIf="selectedIconList.for === config['ICONS_NAME_MDI']">
-            <!-- <div fxLayout="column" fxLayoutAlign="center start" *ngFor="let cat of icons;" class="flex-full" style="margin: 0 15;">
-                <span class="f family-lato weight-500 size-22 flex-full margin-30-tb" fxLayout="row" fxLayoutAlign="center" fxFlex>{{cat.name
-                  | uppercase}}</span>
-                <mat-divider></mat-divider>
-                <div fxLayout="row" class="under-div">
-                  <div [ngClass]="{'icon-pack__icon margin-5': true, 'bg-accent': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                    *ngFor="let ico of cat?.icons; let i=index" (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                    <i class="material-icons">{{ico.ligature}}</i>
-                  </div>
-                </div>
-              </div> -->
-            Work in Progress
-          </div>
-          <div *ngIf="selectedIconList.for === config['ICONS_NAME_FA']">
-            <div fxLayout="column" fxLayoutAlign="center start" *ngFor="let cat of icons;" class="flex-full" style="margin: 0 15;">
-              <span *ngIf="cat?.icons.length > 0"  class="f family-lato weight-500 size-22 flex-full margin-30-tb" fxLayout="row" fxLayoutAlign="center" fxFlex>{{cat.name
-                | uppercase}}</span>
-              <mat-divider></mat-divider>
-              <div fxLayout="row" class="under-div">
-                <div [ngClass]="{'icon-pack__icon margin-5': true, 'bg-accent': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                  *ngFor="let ico of cat?.icons  | search:'keywords':searchVal; let i=index" (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                  <span><i class="fa {{ico.ligature}}" aria-hidden="true"></i></span>
-                  <!-- <i class="material-icons">{{ico.ligature}}</i> -->
-                </div>
-              </div>
-            </div>
-          </div>
-        </ng-template>
-      </div>
-    </ng-template>
+              }
+            </tui-data-list>
+          </ng-template>
+          @if (isMdiList()) {
+            <app-state-message heading="This collection is not available yet" description="Choose another collection to browse icons." />
+          } @else {
+            @switch (iconData.status()) {
+              @case ('error') {
+                <app-state-message kind="error" heading="Could not load this collection"
+                  description="The icon data failed to load. Try again."
+                  actionLabel="Retry" (action)="iconData.reload()" />
+              }
+              @case ('loading') {
+                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
+              }
+              @case ('reloading') {
+                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
+              }
+              @default {
+                @for (cat of categories(); track cat.key ?? cat.name) {
+                  <section class="cat-block" [attr.aria-label]="cat.name">
+                    <header class="cat-head">
+                      <h2 class="cat-title">{{cat.name}}</h2>
+                      <span class="cat-count">{{cat.icons.length}}</span>
+                    </header>
+                    <div class="under-div">
+                      @for (ico of cat.icons; track ico.id ?? ico.ligature) {
+                        <button tuiButton type="button" size="l" class="icon-pack__icon"
+                          [appearance]="ico === selectedIcon() ? 'primary' : 'flat'"
+                          [tuiHint]="ico.ligature" [attr.aria-label]="ico.name || ico.ligature"
+                          [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
+                          @if (isFontAwesomeList()) {
+                            <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
+                          } @else {
+                            <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
+                          }
+                        </button>
+                      }
+                    </div>
+                  </section>
+                } @empty {
+                  <app-state-message heading="No icons match your search" description="Try a different keyword."
+                    actionLabel="Clear search" (action)="searchVal.set('')" />
+                }
+              }
+            }
+          }
+        </div>
+      }
+    }
   </div>
 </div>
+
+<ng-template [tuiSheetDialog]="sheetOpen()" (tuiSheetDialogChange)="sheetOpen.set($event)" [tuiSheetDialogOptions]="sheetOptions()">
+  <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+</ng-template>

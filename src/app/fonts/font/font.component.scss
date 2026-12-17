@@ -1,0 +1,140 @@
+:host {
+  display: block;
+}
+
+.fonts-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 48px;
+}
+
+.fonts-controls {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(320px, 1.4fr);
+  gap: 12px;
+}
+
+.control-search,
+.control-preview {
+  width: 100%;
+}
+
+.category-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.filter-chip {
+  text-transform: capitalize;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+
+.font-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.font-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.32fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  min-height: 92px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--app-border);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92px;
+
+  &:hover {
+    background: color-mix(in srgb, var(--app-surface-raised) 46%, transparent);
+  }
+}
+
+.font-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+
+.font-name {
+  overflow-wrap: anywhere;
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  // Stretches the link over the whole row so a click anywhere on the row opens the preview.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.font-category {
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+}
+
+.font-sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--app-text);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.25;
+}
+
+.empty {
+  margin: 16px 0;
+  padding: 28px 16px;
+  border: 1px dashed var(--app-border-strong);
+  border-radius: var(--app-radius-control);
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .fonts-page {
+    padding: 16px 14px 36px;
+  }
+
+  .fonts-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .font-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px 4px;
+  }
+
+  .font-sample {
+    font-size: clamp(24px, 7vw, 32px);
+  }
+
+  .count {
+    width: 100%;
+    margin-left: 0;
+  }
+}

@@ -1,39 +1,71 @@
-@import '~@angular/material/theming';
-// Plus imports for other components in your app.
-@import './variables/_fonts.scss';
-@import './variables/variable.scss';
-@import 'theme-colors';
-// Include the common styles for Angular Material. We include this here so that you only
-// have to load a single css file for Angular Material in your app.
-// Be sure that you only ever include this mixin once!
-@include mat-core();
+@use '@angular/material' as mat;
+@use 'theme-colors';
 
-// Define the palettes for your theme using the Material Design palettes available in palette.scss
-// (imported above). For each palette, you can optionally specify a default, lighter, and darker
-// hue. Available color palettes: https://material.io/design/color/
-$mct-app-primary: mat-palette($mat-blue-grey, 800);
-$mct-app-accent:  mat-palette($mat-amber, A200, A100, A400);
+html {
+  @include mat.theme((
+    color: (
+      theme-type: color-scheme,
+      primary: mat.$cyan-palette,
+      tertiary: mat.$orange-palette,
+    ),
+    typography: (
+      plain-family: (Geist, system-ui, -apple-system, 'Segoe UI', sans-serif),
+      brand-family: (Geist, system-ui, -apple-system, 'Segoe UI', sans-serif),
+      bold-weight: 600,
+      medium-weight: 500,
+      regular-weight: 400,
+    ),
+    density: 0,
+  ));
 
-// The warn palette is optional (defaults to red).
-$mct-app-warn:    mat-palette($mat-red);
+  // mat.theme() emits `color-scheme: light dark`; pin it so the saved choice wins over the OS setting.
+  color-scheme: light;
 
-// Create the theme object (a Sass map containing all of the palettes).
-$mct-app-theme: mat-light-theme($mct-app-primary, $mct-app-accent, $mct-app-warn);
-
-@include angular-material-theme($mct-app-theme);
-// Include theme styles for core and each component used in your app.
-// Alternatively, you can import and @include the theme mixins for each component
-// that you are using.
-// Define an alternate dark theme.
-$dark-primary: mat-palette($mat-pink);
-$dark-accent:  mat-palette($mat-grey, A200, A100, A400);
-$dark-warn:    mat-palette($mat-deep-orange);
-$dark-theme:   mat-dark-theme($dark-primary, $dark-accent, $dark-warn);
-
-// Include the alternative theme styles inside of a block with a CSS class. You can make this
-// CSS class whatever you want. In this example, any component inside of an element with
-// `.unicorn-dark-theme` will be affected by this alternate dark theme instead of the default theme.
-.devdesign-dark-theme {
-  @include angular-material-theme($dark-theme);
+  --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --app-background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 94%, var(--mat-sys-primary) 6%);
+  --app-surface: var(--mat-sys-surface);
+  --app-surface-raised: var(--mat-sys-surface-container);
+  --app-surface-sunken: var(--mat-sys-surface-container-low);
+  --app-text: var(--mat-sys-on-surface);
+  --app-text-muted: var(--mat-sys-on-surface-variant);
+  --app-accent: var(--mat-sys-primary);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 52%, transparent);
+  --app-focus-ring: var(--app-accent);
+  --app-motion-fast: 120ms;
+  --app-motion-standard: 180ms;
+  --app-motion-enter: 320ms;
+  --app-ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --app-radius-control: 8px;
+  --app-radius-panel: 12px;
 }
-@include theme-colors($mct-app-theme, $dark-theme);
+
+html.dark-theme {
+  color-scheme: dark;
+
+  --app-background: color-mix(in srgb, var(--mat-sys-surface) 94%, #071014);
+  --app-surface: var(--mat-sys-surface);
+  --app-surface-raised: var(--mat-sys-surface-container);
+  --app-surface-sunken: var(--mat-sys-surface-container-low);
+  --app-text: var(--mat-sys-on-surface);
+  --app-text-muted: var(--mat-sys-on-surface-variant);
+  --app-accent: var(--mat-sys-primary);
+  --app-accent-soft: color-mix(in srgb, var(--app-accent) 16%, transparent);
+  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 56%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 64%, transparent);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--app-background);
+  color: var(--app-text);
+  font-family: var(--app-font);
+  -webkit-font-smoothing: antialiased;
+}

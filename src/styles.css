@@ -1,4 +1,53 @@
-/* You can add global styles to this file, and also import other style files */
+* {
+  box-sizing: border-box;
+}
 
-@import "~@angular/material/prebuilt-themes/indigo-pink.css";
-/* @import url('assets/fonts/dooodleista/Dooodleista.ttf'); */
+::selection {
+  background: var(--app-accent-soft);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+.mat-mdc-button-base:focus-visible,
+.app-tabs a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid var(--app-focus-ring) !important;
+  outline-offset: 2px;
+}
+
+.app-tabs .mdc-tab {
+  flex: 0 0 auto !important;
+  min-width: 68px;
+  padding: 0 14px;
+}
+
+.app-tabs .mdc-tab__text-label {
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: color var(--app-motion-fast) ease;
+}
+
+.app-tabs .mdc-tab--active .mdc-tab__text-label {
+  color: var(--app-accent);
+}
+
+.app-tabs .mdc-tab-indicator__content--underline {
+  border-color: var(--app-accent);
+  border-top-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

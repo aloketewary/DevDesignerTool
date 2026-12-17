@@ -1,207 +1,84 @@
-import { Language } from 'angular-l10n';
-import { Subscription } from 'rxjs';
-import { ConfigLoaderService } from 'src/app/config-loader.service';
-
-import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { Component, OnInit } from '@angular/core';
-import { OnDestroy } from '@angular/core/src/metadata/lifecycle_hooks';
-import { MediaChange, ObservableMedia } from '@angular/flex-layout';
-import { MatBottomSheet, MatSnackBar } from '@angular/material';
-import { Title, DomSanitizer } from '@angular/platform-browser';
-
-import { Config } from '../../../models/config';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TuiSheetDialog } from '@taiga-ui/addon-mobile';
+import {
+  TuiButton, TuiCell, TuiDataList, TuiDropdown, TuiDropdownOpen, TuiHint, TuiInput, TuiOption, TuiTextfield, TuiTitle
+} from '@taiga-ui/core';
+import { TuiCardMedium, TuiHeader } from '@taiga-ui/layout';
+import { map } from 'rxjs';
+import { ConfigLoaderService } from '../../../config-loader.service';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 import { UiService } from '../../../shared/services/ui.service';
+import { filterByTerm } from '../../../shared/utils/search';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
-import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
+import { IconUsageComponent } from '../icon-usage/icon-usage.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-icons',
   templateUrl: './icon.component.html',
   styleUrls: ['./icon.component.scss'],
-  animations: [
-    trigger('listAnimation', [
-      transition('* => *', [
-        query(':enter', style({ opacity: 0 }), { optional: true }),
-        query(':enter', [
-          style({ opacity: 0 }),
-          stagger(100, [
-            animate('0.1s', style({ opacity: 1 }))
-          ])
-        ], { optional: true })
-      ])
-    ]),
-    trigger(
-      'enterAnimation', [
-        transition('void => *', [
-          // 'From' styles
-          style({
-            opacity: 0.2,
-          }),
-          animate('1000ms ease-in')
-        ]),
-
-        // :LEAVE TRANSITION
-        // 2 - Uncomment this to apply the leave transition
-        // transition('* => void', [
-        //   animate('1000ms ease-in-out',
-        //     style({
-        //       opacity: 0.2,
-        //       // transform: 'translateX(100%)'
-        //     })
-        //   )
-        // ]),
-      ]
-    )
+  imports: [
+    TuiCardMedium, TuiHeader, TuiTitle, TuiButton, TuiCell, TuiHint, TuiTextfield, TuiInput, FormsModule,
+    TuiDropdown, TuiDropdownOpen, TuiDataList, TuiOption, TuiSheetDialog,
+    TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent
   ]
 })
-export class IconComponent implements OnInit, OnDestroy {
+export class IconComponent {
+  private uiService = inject(UiService);
+  private config = inject(ConfigLoaderService).getConfigData();
 
-  selectedIcon: IconsProperty;
-  selectedIconList: IconsList;
-  @Language() lang: string;
-  public config: Config;
-  icons: Array<IconData>;
-  isLoading: boolean;
-  isSmallDevice: boolean;
-  iconsList: Array<IconsList>;
-  iconsLoading: boolean;
-  searchVal: string;
-  watcher: Subscription;
-  copyMatForModernBrowser: string;
-  copyMatForOlderBrowser: string;
-  constructor(
-    configLoader: ConfigLoaderService,
-    private uiService: UiService,
-    private bottomSheet: MatBottomSheet,
-    private media: ObservableMedia,
-    private titleService: Title,
-    public snackBar: MatSnackBar,
-    private sanitizer: DomSanitizer
-  ) {
-    this.isLoading = true;
-    this.iconsLoading = true;
-    this.config = configLoader.getConfigData();
-    this.titleService.setTitle(`${this.config['PROJECT_NAME']} | Icons Library`);
-    this.selectedIcon = new IconsProperty();
-    this.selectedIconList = new IconsList();
-    this.icons = new Array<IconData>();
-    this.iconsList = new Array<IconsList>();
+  readonly isSmallDevice = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 959.98px)').pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
+
+  iconsList = rxResource({ stream: () => this.uiService.getIconsList(), defaultValue: [] as IconsList[] });
+  /** Collections once loaded; empty while loading or after an error. */
+  readonly collections = computed(() => this.iconsList.hasValue() ? this.iconsList.value() : []);
+  selectedIconList = linkedSignal<IconsList>(() => this.collections()[0] ?? new IconsList());
+
+  iconData = rxResource({
+    params: () => this.collections().length ? this.selectedIconList() : undefined,
+    stream: ({ params }) => this.uiService.getIconsData(
+      params.for === this.config['ICONS_NAME_FA'] ? this.config['FA_ICONS_DATA_URL'] : this.config['ICONS_DATA_URL']
+    ),
+    defaultValue: [] as IconData[]
+  });
+
+  selectedIcon = signal<IconsProperty>(new IconsProperty());
+  searchVal = signal('');
+  /** Collection picker dropdown on small screens. */
+  readonly menuOpen = signal(false);
+  /** Bottom sheet with the usage details on small screens. */
+  readonly sheetOpen = signal(false);
+  readonly sheetOptions = computed(() => ({ label: this.selectedIcon().name || this.selectedIcon().ligature }));
+
+  readonly isFontAwesomeList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_FA']);
+  readonly isMdiList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MDI']);
+
+  /** Categories narrowed to the icons matching the search term; empty categories are dropped. */
+  readonly categories = computed(() => (this.iconData.hasValue() ? this.iconData.value() : [])
+    .map(category => ({ ...category, icons: filterByTerm(category.icons, ['keywords', 'name', 'ligature'], this.searchVal()) }))
+    .filter(category => category.icons.length > 0));
+
+  /** Icons visible after the search filter, shown in the page header. */
+  readonly totalIcons = computed(() => this.categories().reduce((sum, category) => sum + category.icons.length, 0));
+
+  selectList(list: IconsList) {
+    this.selectedIcon.set(new IconsProperty());
+    this.selectedIconList.set(list);
   }
 
-  ngOnInit() {
-    this.watcher = this.media.subscribe((change: MediaChange) => {
-      if (change.mqAlias === 'xs' || change.mqAlias === 'sm') {
-        this.isSmallDevice = true;
-      } else {
-        this.isSmallDevice = false;
-      }
-    });
-    this.uiService.getIconsList().subscribe((_list) => {
-      this.iconsList = _list;
-      this.isLoading = false;
-      this.selectedIconList = (_list === null || _list === undefined) ? new IconsList() : _list[0];
-      this.getIconsData();
-    });
-  }
-
-  getIconsData() {
-    let selectedUrl: string;
-    switch (this.selectedIconList.for) {
-      case this.config['ICONS_NAME_MATERIAL']:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
-      case this.config['ICONS_NAME_MDI']:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
-      case this.config['ICONS_NAME_FA']:
-        selectedUrl = this.config['FA_ICONS_DATA_URL'];
-        break;
-      default:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
+  selectIcon(icon: IconsProperty) {
+    const next = this.selectedIcon() !== icon ? icon : new IconsProperty();
+    this.selectedIcon.set(next);
+    if (next.name && this.isSmallDevice()) {
+      this.sheetOpen.set(true);
     }
-    this.uiService.getIconsData(selectedUrl).subscribe((_icons) => {
-      this.icons = _icons;
-      this.iconsLoading = false;
-    });
-  }
-
-  ngOnDestroy() {
-    this.selectedIcon = new IconsProperty();
-    this.icons = new Array<IconData>();
-    this.watcher.unsubscribe();
-  }
-
-  selectIcon(ico) {
-    this.selectedIcon = this.selectedIcon !== ico ? ico : new IconsProperty();
-    if (this.selectedIcon.name !== null || this.selectedIcon.name !== undefined && this.isSmallDevice) {
-      this.openBottomSheet();
-    }
-    if (this.selectedIconList.for === this.config['ICONS_NAME_MATERIAL']) {
-      this.copyMatForModernBrowser = `<i class="material-icons">${this.selectedIcon.ligature}</i>`;
-      this.copyMatForOlderBrowser = `<i class="material-icons">${this.selectedIcon.ligature}</i>`;
-    } else if (this.selectedIconList.for === this.config['ICONS_NAME_FA']) {
-      this.copyMatForModernBrowser = `<i class="fa ${this.selectedIcon.ligature}" aria-hidden="true"></i>`;
-      this.copyMatForOlderBrowser = `<i class="fa ${this.selectedIcon.ligature}" aria-hidden="true"></i>`;
-    }
-  }
-
-  selectedList(iconList) {
-    this.iconsLoading = true;
-    this.selectedIconList = iconList;
-    this.getIconsData();
-  }
-
-  getColorsByIconSelection(ico): string {
-    return this.selectedIcon.ligature === ico ? 'accent' : 'default';
-  }
-
-  getIconSelection(ligature): boolean {
-    return this.selectedIcon.ligature === ligature;
-  }
-
-  openBottomSheet(): void {
-    this.bottomSheet.open(IconBottomSheetComponent, { data: { icon: this.selectedIcon, listFor: this.selectedIconList } });
-  }
-
-  getFAIcon(faObj: IconsProperty) {
-    return `<i class="fa ${faObj.ligature}" aria-hidden="true"></i>`;
-  }
-
-  getVoiceInput() {
-
-  }
-
-  // openLink(event: MouseEvent): void {
-  //   this.bottomSheetRef.dismiss();
-  //   event.preventDefault();
-  // }
-
-  copyMessage(val: string) {
-    const selBox = document.createElement('textarea');
-    selBox.style.position = 'fixed';
-    selBox.style.left = '0';
-    selBox.style.top = '0';
-    selBox.style.opacity = '0';
-    selBox.value = val;
-    document.body.appendChild(selBox);
-    selBox.focus();
-    selBox.select();
-    document.execCommand('copy');
-    document.body.removeChild(selBox);
-    this.openSnackBar('Copy Successfully to the clipboard!');
-  }
-
-  openSnackBar(message: string, action?: string) {
-    this.selectedIcon = new IconsProperty();
-    this.snackBar.open(message, action, {
-      duration: 2000,
-    });
-  }
-
-  downloadFile(iconName: string) {
-    this.uiService.downloadIcon(iconName).subscribe((data) => {
-      saveAs(data, `${iconName}.svg`);
-    });
   }
 }

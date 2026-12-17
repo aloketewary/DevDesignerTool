@@ -1,0 +1,183 @@
+<div class="grid">
+  <!-- Bottom sheet: actions over a dimmed screen -->
+  <figure class="preview">
+    <figcaption>Mobile bottom sheet</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.menu" />
+        <span class="grow">Reports</span>
+        <tui-icon aria-hidden="true" icon="@tui.more-vertical" />
+      </header>
+      <div class="m-body">
+        <div class="m-card"><strong>Q3 palette review</strong><span class="m-muted">Shared 2 hours ago</span></div>
+        <div class="m-card"><strong>Brand refresh</strong><span class="m-muted">Draft</span></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <span class="grab" aria-hidden="true"></span>
+        <strong>Share palette</strong>
+        <div class="m-row"><tui-icon aria-hidden="true" icon="@tui.link" /><span class="grow">Copy link</span></div>
+        <div class="m-row"><tui-icon aria-hidden="true" icon="@tui.code" /><span class="grow">Export tokens</span></div>
+        <div class="m-row danger"><tui-icon aria-hidden="true" icon="@tui.trash-2" /><span class="grow">Delete</span></div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Search results: search field, filter chips and result rows -->
+  <figure class="preview">
+    <figcaption>Mobile search results</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="search grow">Search palettes</span>
+      </header>
+      <div class="chips">
+        <span class="chip-f on">All</span><span class="chip-f">Brand</span><span class="chip-f">Dark</span>
+      </div>
+      <div class="m-body">
+        <div class="m-row"><span class="swatch-s" style="background: var(--c-primary)"></span><span class="grow"><strong>Ocean brand</strong><span class="m-muted">12 colors · 2 days ago</span></span></div>
+        <div class="m-row"><span class="swatch-s" style="background: var(--c-accent)"></span><span class="grow"><strong>Sunset accents</strong><span class="m-muted">10 colors · 5 days ago</span></span></div>
+        <div class="m-row"><span class="swatch-s" style="background: var(--c-success)"></span><span class="grow"><strong>Forest status</strong><span class="m-muted">10 colors · 1 week ago</span></span></div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Profile: header with avatar, stats row and tabs -->
+  <figure class="preview">
+    <figcaption>Mobile profile</figcaption>
+    <div class="phone">
+      <div class="p-head">
+        <span class="avatar">AL</span>
+        <strong>Ada Lovelace</strong>
+        <span class="m-muted">Lead designer</span>
+      </div>
+      <div class="stats">
+        <div><strong>128</strong><span>Palettes</span></div>
+        <div><strong>6</strong><span>Teams</span></div>
+        <div><strong>42</strong><span>Exports</span></div>
+      </div>
+      <div class="tabs">
+        <span class="tab on">Palettes</span><span class="tab">Saved</span><span class="tab">About</span>
+      </div>
+      <div class="m-body">
+        <div class="m-row"><span class="swatch-strip"><i style="background: var(--c-primary)"></i><i style="background: var(--c-accent)"></i><i style="background: var(--c-success)"></i></span><span class="grow">Ocean brand</span></div>
+        <div class="m-row"><span class="swatch-strip"><i style="background: var(--c-secondary)"></i><i style="background: var(--c-warning)"></i><i style="background: var(--c-error)"></i></span><span class="grow">Sunset accents</span></div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Notifications: unread markers grouped by day -->
+  <figure class="preview">
+    <figcaption>Mobile notifications</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="grow">Notifications</span>
+      </header>
+      <div class="m-body">
+        <span class="m-section">Today</span>
+        <div class="note unread"><span class="dot"></span><span class="grow"><strong>Maya commented</strong><span class="m-muted">"Accent looks great"</span></span></div>
+        <div class="note unread"><span class="dot"></span><span class="grow"><strong>Export finished</strong><span class="m-muted">colors.xml is ready</span></span></div>
+        <span class="m-section">Earlier</span>
+        <div class="note"><span class="dot off"></span><span class="grow"><strong>Invite accepted</strong><span class="m-muted">Team Design</span></span></div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Checkout: line items, totals and a primary pay action -->
+  <figure class="preview">
+    <figcaption>Mobile checkout</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="grow">Checkout</span>
+      </header>
+      <div class="m-body">
+        <div class="line"><span class="thumb-sm"><tui-icon aria-hidden="true" icon="@tui.lightbulb" /></span><span class="grow"><strong>Desk lamp</strong><span class="m-muted">Qty 1</span></span><span class="m-price">$58</span></div>
+        <div class="line"><span class="thumb-sm"><tui-icon aria-hidden="true" icon="@tui.book-open" /></span><span class="grow"><strong>Notebook</strong><span class="m-muted">Qty 2</span></span><span class="m-price">$24</span></div>
+        <div class="totals"><span>Subtotal</span><span>$82</span></div>
+        <div class="totals"><span>Shipping</span><span>$4</span></div>
+        <div class="totals total"><strong>Total</strong><strong>$86</strong></div>
+        <span class="m-btn full">Pay $86</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Music player: artwork, progress and transport controls on a dark surface -->
+  <figure class="preview">
+    <figcaption>Mobile music player</figcaption>
+    <div class="phone player">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.chevron-down" />
+        <span class="grow">Now playing</span>
+        <tui-icon aria-hidden="true" icon="@tui.more-horizontal" />
+      </header>
+      <div class="art"><tui-icon aria-hidden="true" icon="@tui.music" /></div>
+      <div class="track"><strong>Golden hour</strong><span class="m-muted">Palette Sessions</span></div>
+      <div class="progress"><span class="bar"></span></div>
+      <div class="times"><span>1:42</span><span>3:58</span></div>
+      <div class="controls">
+        <tui-icon aria-hidden="true" icon="@tui.skip-back" />
+        <span class="play"><tui-icon aria-hidden="true" icon="@tui.pause" /></span>
+        <tui-icon aria-hidden="true" icon="@tui.skip-forward" />
+      </div>
+    </div>
+  </figure>
+
+  <!-- Booking: day strip, time slots and confirm action -->
+  <figure class="preview">
+    <figcaption>Mobile booking</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="grow">Book a room</span>
+      </header>
+      <div class="m-body">
+        <div class="days">
+          <span class="day">Mon<strong>12</strong></span>
+          <span class="day on">Tue<strong>13</strong></span>
+          <span class="day">Wed<strong>14</strong></span>
+          <span class="day">Thu<strong>15</strong></span>
+        </div>
+        <span class="m-section">Available times</span>
+        <div class="slots">
+          <span class="slot">9:00</span><span class="slot on">10:30</span><span class="slot">12:00</span>
+          <span class="slot off">13:30</span><span class="slot">15:00</span><span class="slot off">16:30</span>
+        </div>
+        <span class="m-btn full">Confirm booking</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Empty state: illustration, message and a create action -->
+  <figure class="preview">
+    <figcaption>Mobile empty state</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.menu" />
+        <span class="grow">Projects</span>
+      </header>
+      <div class="empty">
+        <span class="empty-art"><tui-icon aria-hidden="true" icon="@tui.folder-open" /></span>
+        <strong>No palettes yet</strong>
+        <span class="m-muted">Generate one and it will appear here.</span>
+        <span class="m-btn">Create palette</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Skeleton loading: placeholder blocks while content loads -->
+  <figure class="preview">
+    <figcaption>Mobile skeleton loading</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.menu" />
+        <span class="grow">Feed</span>
+      </header>
+      <div class="m-body">
+        <div class="skel-card"><span class="sk img"></span><span class="sk line w80"></span><span class="sk line w50"></span></div>
+        <div class="skel-card"><span class="sk img"></span><span class="sk line w80"></span><span class="sk line w50"></span></div>
+      </div>
+    </div>
+  </figure>
+</div>

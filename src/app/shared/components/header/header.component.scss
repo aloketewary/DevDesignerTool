@@ -1,11 +1,19 @@
-.fill-remaining-space {
-    flex: 1 1 auto;
+/* Top bar title, at the start of the bar. */
+.brand {
+  margin-inline-start: 1rem;
+  font-weight: 700;
+  color: var(--tui-text-primary);
 }
 
-.shrink-toolbar {
-    height: 32px;
+/* Drawer navigation: a vertical list of full-width links. */
+nav[tuiNavigationNav] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
 }
 
-.flex-full {
-  width: 100% !important;
+nav[tuiNavigationNav] > a[tuiButton] {
+  inline-size: 100%;
+  justify-content: flex-start;
 }
