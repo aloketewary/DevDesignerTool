@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { TranslateLoader } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
-import { Constants } from '../class/constants';
 
 @Injectable()
 export class TranslationLoader extends TranslateLoader {
@@ -11,6 +10,7 @@ export class TranslationLoader extends TranslateLoader {
   }
 
   getTranslation(language: string): Observable<Record<string, any>> {
-    return this.http.get<Record<string, any>>(`${Constants.LOCALE_EN.URL}${language}.json`);
+    const locale = language === 'en' ? language : 'en';
+    return this.http.get<Record<string, any>>(`./assets/i18n/locale-${locale}.json`);
   }
 }
