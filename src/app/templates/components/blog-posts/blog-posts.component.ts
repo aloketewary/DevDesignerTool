@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-blog-posts',
     templateUrl: './blog-posts.component.html',
     styleUrls: ['./blog-posts.component.scss'],

@@ -2,14 +2,16 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({ name: 'search' })
 export class SearchPipe implements PipeTransform {
-
-  public transform(value, keys: string, term: string) {
-
-    if (!term) {
-      return value;
+  public transform<T>(value: Array<T>, keys: string, term: string): Array<T> {
+    const needle = (term || '').trim().toLowerCase();
+    if (!needle) {
+      return value || [];
     }
-    return (value || []).filter((item) => keys.split(',').some(key => item.hasOwnProperty(key) && new RegExp(term, 'gi').test(item[key])));
-
+    const fields = keys.split(',');
+    return (value || []).filter(item => fields.some(key => {
+      const field = item?.[key];
+      const haystack = Array.isArray(field) ? field.join(' ') : String(field ?? '');
+      return haystack.toLowerCase().includes(needle);
+    }));
   }
-
 }

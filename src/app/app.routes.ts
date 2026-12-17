@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { aboutResolver } from './about/resolver/about.resolver';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/icons', pathMatch: 'full' },
@@ -16,6 +17,7 @@ export const routes: Routes = [
   },
   {
     path: 'about',
+    resolve: { about: aboutResolver },
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
   {

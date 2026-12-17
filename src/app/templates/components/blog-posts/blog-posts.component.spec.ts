@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BlogPostsComponent } from './blog-posts.component';
 
@@ -6,12 +6,12 @@ describe('BlogPostsComponent', () => {
   let component: BlogPostsComponent;
   let fixture: ComponentFixture<BlogPostsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
     imports: [BlogPostsComponent]
 })
     .compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BlogPostsComponent);

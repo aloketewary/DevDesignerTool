@@ -1,22 +1,22 @@
 <header class="app-bar">
-  <a class="brand" href="/" (click)="$event.preventDefault(); gotoRoute(asyncTabs?.[0])" [attr.aria-label]="'APP.NAME' | translate">
+  <a class="brand" routerLink="/" [attr.aria-label]="'APP.NAME' | translate">
     <span class="brand-mark" aria-hidden="true">
       <i></i><i></i><i></i>
     </span>
     <span class="brand-name">{{'APP.NAME' | translate}}</span>
   </a>
 
-  <nav mat-tab-nav-bar class="app-tabs" [tabPanel]="tabPanel" [attr.aria-label]="'Sections'">
-    @for (tab of asyncTabs; track tab) {
-      <a mat-tab-link (click)="gotoRoute(tab)" [active]="state.activeTab == tab">
-        {{tab?.label | translate}}
+  <nav mat-tab-nav-bar class="app-tabs" [tabPanel]="tabPanel()" aria-label="Sections">
+    @for (tab of tabs(); track tab.href) {
+      <a mat-tab-link [routerLink]="'/' + tab.href" [active]="activeTab() === tab">
+        {{tab.label | translate}}
       </a>
     }
   </nav>
 
   <div class="app-actions">
-    <span class="version hide-sm" [matTooltip]="'APP.HEADER.VERSION' | translate">v{{_appVersion}}</span>
-    @if (languageList.length > 1) {
+    <span class="version hide-sm" [matTooltip]="'APP.HEADER.VERSION' | translate">v{{appVersion}}</span>
+    @if (languageList().length > 1) {
       <button mat-icon-button class="hide-sm" [matMenuTriggerFor]="translationMenu"
         [matTooltip]="'APP.HEADER.TRANSLATE' | translate" [attr.aria-label]="'APP.HEADER.TRANSLATE' | translate">
         <mat-icon>translate</mat-icon>
@@ -41,9 +41,9 @@
 </header>
 
 <mat-menu #translationMenu="matMenu">
-  @for (language of languageList; track language) {
+  @for (language of languageList(); track language) {
     <button mat-menu-item (click)="selectLanguage(language.code)">
-      <mat-icon>{{language.code === lang ? 'check' : ''}}</mat-icon>
+      <mat-icon>{{language.code === currentLang() ? 'check' : ''}}</mat-icon>
       <span>{{language.name}}</span>
     </button>
   }
@@ -52,9 +52,9 @@
 <mat-menu #responsiveMenu="matMenu">
   <button mat-menu-item disabled>
     <mat-icon>info</mat-icon>
-    <span>{{'APP.HEADER.VERSION' | translate}} <strong>v{{_appVersion}}</strong></span>
+    <span>{{'APP.HEADER.VERSION' | translate}} <strong>v{{appVersion}}</strong></span>
   </button>
-  @if (languageList.length > 1) {
+  @if (languageList().length > 1) {
     <button mat-menu-item [matMenuTriggerFor]="translationMenu">
       <mat-icon>translate</mat-icon>
       <span>{{'APP.HEADER.TRANSLATE' | translate}}</span>

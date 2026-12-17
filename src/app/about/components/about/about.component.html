@@ -9,7 +9,7 @@
     <section aria-labelledby="changelog-title">
       <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
       <ol class="changelog">
-        @for (change of changlogList; track change) {
+        @for (change of about(); track change) {
           <li>
             <time class="date">{{change.logDate | date:'mediumDate'}}</time>
             <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>

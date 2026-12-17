@@ -12,8 +12,6 @@ import { ThemeService } from './shared/services/theme.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = 'app';
-
   // Injected so the saved theme is applied on startup.
   private readonly theme = inject(ThemeService);
 }

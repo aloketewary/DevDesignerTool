@@ -1,18 +1,30 @@
 <div class="inner-content">
   <div class="icons-layout">
-    @if (isLoading) {
+    @if (isLoading()) {
       <app-loader></app-loader>
     } @else {
-      @if (!selectedIcon?.name && !isSmallDevice) {
-        <div class="side-col"
-          [@enterAnimation]>
-          <div class="flex-full">
+      @if (!isSmallDevice()) {
+        <aside class="side-col" aria-label="Icon collections and details">
+          @if (selectedIcon().name) {
+            <mat-card class="details-card">
+              <mat-toolbar class="details-head">
+                <span class="details-title">{{selectedIcon().name}}</span>
+                <span class="spacer"></span>
+                <button mat-icon-button type="button" aria-label="Close details" (click)="selectIcon(selectedIcon())">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </mat-toolbar>
+              <mat-card-content>
+                <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+              </mat-card-content>
+            </mat-card>
+          } @else {
             <mat-card class="details-card">
               <mat-card-content>
                 <mat-nav-list>
-                  @for (list of iconsList; track list) {
-                    <mat-list-item (click)="selectedList(list)" [ngClass]="{'col-gradient': true,  'always': list != selectedIconList, 'selected': list == selectedIconList }"
-                      >
+                  @for (list of iconsList(); track list.for) {
+                    <mat-list-item (click)="selectList(list)" class="col-gradient"
+                      [class.selected]="list === selectedIconList()" [class.always]="list !== selectedIconList()">
                       <span matListItemTitle>{{list.name | translate}}</span>
                       <span matListItemLine>{{list.desc | translate}}</span>
                       <span matListItemLine>{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
@@ -21,152 +33,64 @@
                 </mat-nav-list>
               </mat-card-content>
             </mat-card>
-          </div>
-        </div>
+          }
+        </aside>
       }
-      @if (selectedIcon?.name && !isSmallDevice) {
-        <div class="side-col"
-          [@enterAnimation]>
-          <div class="flex-full">
-            <mat-card class="details-card">
-              <mat-toolbar class="details-head">
-                <span class="details-title">{{selectedIcon?.name}}</span>
-              </mat-toolbar>
-              <!-- <button mat-mini-fab color="accent" (click)="openBottomSheet()" class="fab-icon">
-              <mat-icon>content_copy</mat-icon>
-            </button> -->
-            <mat-card-content>
-              <mat-nav-list>
-                <h3 matSubheader>Icons and Usage</h3>
-                <mat-list-item>
-                  @if (selectedIconList.for !== config['ICONS_NAME_FA']) {
-                    <mat-icon color="primary" matListItemIcon>{{selectedIcon.ligature}}</mat-icon>
-                  }
-                  @if (selectedIconList.for === config['ICONS_NAME_FA']) {
-                    <span  [innerHTML]="getFAIcon(selectedIcon)" matListItemIcon></span>
-                  }
-                  <span matListItemTitle>{{copyMatForModernBrowser}}</span>
-                  <span matListItemLine> For modern browsers </span>
-                  <button mat-icon-button matListItemMeta (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <mat-list-item>
-                  @if (selectedIconList.for !== config['ICONS_NAME_FA']) {
-                    <mat-icon color="primary" matListItemIcon>{{selectedIcon.ligature}}</mat-icon>
-                  }
-                  @if (selectedIconList.for === config['ICONS_NAME_FA']) {
-                    <span  [innerHTML]="getFAIcon(selectedIcon)" matListItemIcon></span>
-                  }
-                  <span matListItemTitle>{{copyMatForOlderBrowser}}</span>
-                  <span matListItemLine> For older browsers </span>
-                  <button mat-icon-button matListItemMeta (click)="copyMessage(copyMatForModernBrowser)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <mat-list-item>
-                  @if (selectedIconList.for !== config['ICONS_NAME_FA']) {
-                    <mat-icon color="primary" matListItemIcon>{{selectedIcon.ligature}}</mat-icon>
-                  }
-                  @if (selectedIconList.for === config['ICONS_NAME_FA']) {
-                    <span  [innerHTML]="getFAIcon(selectedIcon)" matListItemIcon></span>
-                  }
-                  <span matListItemTitle><strong>{{selectedIcon.ligature}}</strong></span>
-                  <span matListItemLine> Only Icon name </span>
-                  <button mat-icon-button matListItemMeta (click)="copyMessage(selectedIcon.ligature)" matTooltip="{{'APP.COPY.TEXT' | translate}}" matTooltipPosition="above">
-                    <mat-icon>content_copy</mat-icon>
-                  </button>
-                </mat-list-item>
-                <h3 matSubheader>Assets</h3>
-                @if (selectedIconList.for !== config['ICONS_NAME_FA']) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>note</mat-icon>
-                    <span matListItemTitle>Download .svg file</span>
-                    <span matListItemLine>svg are best for responsiveness</span>
-                    <button mat-icon-button matListItemMeta (click)="downloadFile(selectedIcon.ligature)" matTooltip="{{'APP.DOWNLOAD.SVG' | translate}}" matTooltipPosition="above">
-                      <mat-icon>file_download</mat-icon>
-                    </button>
-                  </mat-list-item>
-                }
-              </mat-nav-list>
-            </mat-card-content>
-          </mat-card>
-        </div>
+      <div class="icons-main">
+        @if (iconsLoading()) {
+          <mat-progress-bar class="progress-bar" mode="query" aria-label="Loading icons"></mat-progress-bar>
+        } @else {
+          <div class="flex-full search-row">
+            <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
+              <input matInput type="search" placeholder="Search icons" aria-label="Search icons"
+                [ngModel]="searchVal()" (ngModelChange)="searchVal.set($event)">
+              @if (searchVal()) {
+                <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="searchVal.set('')">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </mat-form-field>
+            @if (isSmallDevice()) {
+              <button mat-icon-button type="button" aria-label="Choose icon collection" [matMenuTriggerFor]="menu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            }
+            <mat-menu #menu="matMenu">
+              @for (list of iconsList(); track list.for) {
+                <button mat-menu-item (click)="selectList(list)">
+                  <span>{{list.name}}</span>
+                </button>
+              }
+            </mat-menu>
+          </div>
+
+          @if (isMdiList()) {
+            <p class="empty">This collection is not available yet. Choose another one.</p>
+          } @else {
+            @for (cat of icons(); track cat.key ?? cat.name) {
+              @let visible = cat.icons | search:'keywords':searchVal();
+              @if (visible.length > 0) {
+                <section class="cat-block" [attr.aria-label]="cat.name">
+                  <h2 class="cat-title">{{cat.name}}</h2>
+                  <div class="under-div">
+                    @for (ico of visible; track ico.id ?? ico.ligature) {
+                      <button type="button" class="icon-pack__icon" [class.selected]="ico === selectedIcon()"
+                        [matTooltip]="ico.ligature" matTooltipPosition="above" [attr.aria-label]="ico.name || ico.ligature"
+                        [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
+                        @if (isFontAwesomeList()) {
+                          <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
+                        } @else {
+                          <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
+                        }
+                      </button>
+                    }
+                  </div>
+                </section>
+              }
+            }
+          }
+        }
       </div>
     }
-    <div class="icons-main">
-      @if (iconsLoading) {
-        <mat-progress-bar class="progress-bar margin-50-lr" color="accent" mode="query"></mat-progress-bar>
-      } @else {
-        <div class="flex-full search-row">
-          <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
-            <input matInput type="text" placeholder="Search" [(ngModel)]="searchVal">
-            @if (searchVal) {
-              <button matSuffix mat-icon-button aria-label="Clear" (click)="searchVal = ''">
-                <mat-icon>close</mat-icon>
-              </button>
-            }
-          </mat-form-field>
-          @if (isSmallDevice) {
-            <button matTooltip="Select Different Icons" matTooltipPosition="left" mat-icon-button [matMenuTriggerFor]="menu">
-              <mat-icon>more_vert</mat-icon>
-            </button>
-          }
-          <mat-menu #menu="matMenu">
-            @for (list of iconsList; track list) {
-              <button mat-menu-item (click)="selectedList(list)">
-                <span>{{list.name}}</span>
-              </button>
-            }
-          </mat-menu>
-        </div>
-        @if (selectedIconList.for === config['ICONS_NAME_MATERIAL']) {
-          <div class="flex-full">
-            @for (cat of icons; track cat) {
-              <div class="flex-full cat-block">
-                @if (cat?.icons.length > 0) {
-                  <span  class="cat-title">{{cat.name
-                  | uppercase}}</span>
-                }
-                <div class="under-div">
-                  @for (ico of cat?.icons | search:'keywords':searchVal; track ico; let i = $index) {
-                    <div [ngClass]="{'icon-pack__icon margin-5': true, 'selected': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                      (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                      <i class="material-icons">{{ico.ligature}}</i>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-        @if (selectedIconList.for === config['ICONS_NAME_MDI']) {
-          <div>
-          Work in Progress
-        </div>
-      }
-      @if (selectedIconList.for === config['ICONS_NAME_FA']) {
-        <div>
-          @for (cat of icons; track cat) {
-            <div class="flex-full cat-block">
-              @if (cat?.icons.length > 0) {
-                <span  class="cat-title">{{cat.name | uppercase}}</span>
-              }
-              <div class="under-div">
-                @for (ico of cat?.icons  | search:'keywords':searchVal; track ico; let i = $index) {
-                  <div [ngClass]="{'icon-pack__icon margin-5': true, 'selected': ico == selectedIcon }" [matTooltip]="ico.ligature" matTooltipPosition="above"
-                    (click)="selectIcon(ico)" [@listAnimation]="cat?.icons?.length">
-                    <span><i class="fa {{ico.ligature}}" aria-hidden="true"></i></span>
-                    <!-- <i class="material-icons">{{ico.ligature}}</i> -->
-                  </div>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      }
-    }
   </div>
-}
-</div>
 </div>

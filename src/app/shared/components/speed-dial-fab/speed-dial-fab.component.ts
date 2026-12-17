@@ -5,7 +5,7 @@ import { speedDialFabAnimations } from './speed-dial-fab.animations';
 import { MatFabButton, MatMiniFabButton } from '@angular/material/button';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-speed-dial-fab',
     templateUrl: './speed-dial-fab.component.html',
     styleUrls: ['./speed-dial-fab.component.scss'],

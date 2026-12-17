@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { UiService } from '../../../shared/services/ui.service';
@@ -9,8 +9,8 @@ describe('ColorsComponent', () => {
   let component: ColorsComponent;
   let fixture: ComponentFixture<ColorsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
     imports: [ColorsComponent],
     providers: [
         provideTranslateService(),
@@ -18,7 +18,7 @@ describe('ColorsComponent', () => {
         { provide: UtilService, useValue: {} }
     ]
 }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ColorsComponent);

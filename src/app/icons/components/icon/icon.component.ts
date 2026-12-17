@@ -1,211 +1,92 @@
-import { Subscription } from 'rxjs';
-import { ConfigLoaderService } from 'src/app/config-loader.service';
-
-import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { Title, DomSanitizer } from '@angular/platform-browser';
-
-import { Config } from '../../../models/config';
+import { MatIconButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatInput, MatSuffix } from '@angular/material/input';
+import { MatListItem, MatListItemLine, MatListItemTitle, MatNavList } from '@angular/material/list';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatToolbar } from '@angular/material/toolbar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Title } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
+import { ConfigLoaderService } from '../../../config-loader.service';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { SearchPipe } from '../../../shared/pipe/search.pipe';
 import { UiService } from '../../../shared/services/ui.service';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
-import { NgClass, UpperCasePipe } from '@angular/common';
-import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatNavList, MatListItem, MatListItemTitle, MatListItemLine, MatListSubheaderCssMatStyler, MatListItemIcon, MatListItemMeta } from '@angular/material/list';
-import { MatToolbar } from '@angular/material/toolbar';
-import { MatIcon } from '@angular/material/icon';
-import { MatIconButton } from '@angular/material/button';
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatProgressBar } from '@angular/material/progress-bar';
-import { MatFormField, MatInput, MatSuffix } from '@angular/material/input';
-import { FormsModule } from '@angular/forms';
-import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
-import { SearchPipe } from '../../../shared/pipe/search.pipe';
-import { TranslatePipe } from '@ngx-translate/core';
+import { IconUsageComponent } from '../icon-usage/icon-usage.component';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
-    selector: 'app-icons',
-    templateUrl: './icon.component.html',
-    styleUrls: ['./icon.component.scss'],
-    animations: [
-        trigger('listAnimation', [
-            transition('* => *', [
-                query(':enter', style({ opacity: 0 }), { optional: true }),
-                query(':enter', [
-                    style({ opacity: 0 }),
-                    stagger(100, [
-                        animate('0.1s', style({ opacity: 1 }))
-                    ])
-                ], { optional: true })
-            ])
-        ]),
-        trigger('enterAnimation', [
-            transition('void => *', [
-                // 'From' styles
-                style({
-                    opacity: 0.2,
-                }),
-                animate('1000ms ease-in')
-            ]),
-            // :LEAVE TRANSITION
-            // 2 - Uncomment this to apply the leave transition
-            // transition('* => void', [
-            //   animate('1000ms ease-in-out',
-            //     style({
-            //       opacity: 0.2,
-            //       // transform: 'translateX(100%)'
-            //     })
-            //   )
-            // ]),
-        ])
-    ],
-    imports: [LoaderComponent, MatCard, MatCardContent, MatNavList, MatListItem, NgClass, MatListItemTitle, MatListItemLine, MatToolbar, MatListSubheaderCssMatStyler, MatIcon, MatListItemIcon, MatIconButton, MatListItemMeta, MatTooltip, MatProgressBar, MatFormField, MatInput, FormsModule, MatSuffix, MatMenuTrigger, MatMenu, MatMenuItem, UpperCasePipe, SearchPipe, TranslatePipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-icons',
+  templateUrl: './icon.component.html',
+  styleUrls: ['./icon.component.scss'],
+  imports: [
+    LoaderComponent, MatCard, MatCardContent, MatNavList, MatListItem, MatListItemTitle, MatListItemLine, MatToolbar,
+    MatIcon, MatIconButton, MatTooltip, MatProgressBar, MatFormField, MatInput, MatSuffix, FormsModule,
+    MatMenuTrigger, MatMenu, MatMenuItem, SearchPipe, TranslatePipe, IconUsageComponent
+  ]
 })
-export class IconComponent implements OnInit, OnDestroy {
+export class IconComponent implements OnInit {
   private uiService = inject(UiService);
   private bottomSheet = inject(MatBottomSheet);
-  private breakpoints = inject(BreakpointObserver);
   private titleService = inject(Title);
-  snackBar = inject(MatSnackBar);
-  private sanitizer = inject(DomSanitizer);
+  private config = inject(ConfigLoaderService).getConfigData();
 
+  readonly isSmallDevice = toSignal(
+    inject(BreakpointObserver).observe('(max-width: 959.98px)').pipe(map(state => state.matches)),
+    { initialValue: false }
+  );
 
-  selectedIcon: IconsProperty;
-  selectedIconList: IconsList;
-  public config: Config;
-  icons: Array<IconData>;
-  isLoading: boolean;
-  isSmallDevice: boolean;
-  iconsList: Array<IconsList>;
-  iconsLoading: boolean;
-  searchVal: string;
-  watcher: Subscription;
-  copyMatForModernBrowser: string;
-  copyMatForOlderBrowser: string;
-  constructor() {
-    const configLoader = inject(ConfigLoaderService);
+  isLoading = signal(true);
+  iconsLoading = signal(true);
+  iconsList = signal<Array<IconsList>>([]);
+  selectedIconList = signal<IconsList>(new IconsList());
+  icons = signal<Array<IconData>>([]);
+  selectedIcon = signal<IconsProperty>(new IconsProperty());
+  searchVal = signal('');
 
-    this.isLoading = true;
-    this.iconsLoading = true;
-    this.config = configLoader.getConfigData();
-    this.titleService.setTitle(`${this.config['PROJECT_NAME']} | Icons Library`);
-    this.selectedIcon = new IconsProperty();
-    this.selectedIconList = new IconsList();
-    this.icons = new Array<IconData>();
-    this.iconsList = new Array<IconsList>();
-  }
+  readonly isMaterialList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MATERIAL']);
+  readonly isFontAwesomeList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_FA']);
+  readonly isMdiList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MDI']);
 
   ngOnInit() {
-    this.watcher = this.breakpoints.observe('(max-width: 959.98px)').subscribe(state => {
-      this.isSmallDevice = state.matches;
-    });
-    this.uiService.getIconsList().subscribe((_list) => {
-      this.iconsList = _list;
-      this.isLoading = false;
-      this.selectedIconList = (_list === null || _list === undefined) ? new IconsList() : _list[0];
-      this.getIconsData();
+    this.titleService.setTitle(`${this.config['PROJECT_NAME']} | Icons Library`);
+    this.uiService.getIconsList().subscribe(list => {
+      this.iconsList.set(list ?? []);
+      this.selectedIconList.set(list?.[0] ?? new IconsList());
+      this.isLoading.set(false);
+      this.loadIcons();
     });
   }
 
-  getIconsData() {
-    let selectedUrl: string;
-    switch (this.selectedIconList.for) {
-      case this.config['ICONS_NAME_MATERIAL']:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
-      case this.config['ICONS_NAME_MDI']:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
-      case this.config['ICONS_NAME_FA']:
-        selectedUrl = this.config['FA_ICONS_DATA_URL'];
-        break;
-      default:
-        selectedUrl = this.config['ICONS_DATA_URL'];
-        break;
-    }
-    this.uiService.getIconsData(selectedUrl).subscribe((_icons) => {
-      this.icons = _icons;
-      this.iconsLoading = false;
-    });
+  selectList(list: IconsList) {
+    this.iconsLoading.set(true);
+    this.selectedIconList.set(list);
+    this.selectedIcon.set(new IconsProperty());
+    this.loadIcons();
   }
 
-  ngOnDestroy() {
-    this.selectedIcon = new IconsProperty();
-    this.icons = new Array<IconData>();
-    this.watcher.unsubscribe();
-  }
-
-  selectIcon(ico) {
-    this.selectedIcon = this.selectedIcon !== ico ? ico : new IconsProperty();
-    if (this.selectedIcon.name && this.isSmallDevice) {
-      this.openBottomSheet();
-    }
-    if (this.selectedIconList.for === this.config['ICONS_NAME_MATERIAL']) {
-      this.copyMatForModernBrowser = `<i class="material-icons">${this.selectedIcon.ligature}</i>`;
-      this.copyMatForOlderBrowser = `<i class="material-icons">${this.selectedIcon.ligature}</i>`;
-    } else if (this.selectedIconList.for === this.config['ICONS_NAME_FA']) {
-      this.copyMatForModernBrowser = `<i class="fa ${this.selectedIcon.ligature}" aria-hidden="true"></i>`;
-      this.copyMatForOlderBrowser = `<i class="fa ${this.selectedIcon.ligature}" aria-hidden="true"></i>`;
+  selectIcon(icon: IconsProperty) {
+    const next = this.selectedIcon() !== icon ? icon : new IconsProperty();
+    this.selectedIcon.set(next);
+    if (next.name && this.isSmallDevice()) {
+      this.bottomSheet.open(IconBottomSheetComponent, { data: { icon: next, listFor: this.selectedIconList() } });
     }
   }
 
-  selectedList(iconList) {
-    this.iconsLoading = true;
-    this.selectedIconList = iconList;
-    this.getIconsData();
-  }
-
-  getColorsByIconSelection(ico): string {
-    return this.selectedIcon.ligature === ico ? 'accent' : 'default';
-  }
-
-  getIconSelection(ligature): boolean {
-    return this.selectedIcon.ligature === ligature;
-  }
-
-  openBottomSheet(): void {
-    this.bottomSheet.open(IconBottomSheetComponent, { data: { icon: this.selectedIcon, listFor: this.selectedIconList } });
-  }
-
-  getFAIcon(faObj: IconsProperty) {
-    return `<i class="fa ${faObj.ligature}" aria-hidden="true"></i>`;
-  }
-
-  // openLink(event: MouseEvent): void {
-  //   this.bottomSheetRef.dismiss();
-  //   event.preventDefault();
-  // }
-
-  copyMessage(val: string) {
-    const selBox = document.createElement('textarea');
-    selBox.style.position = 'fixed';
-    selBox.style.left = '0';
-    selBox.style.top = '0';
-    selBox.style.opacity = '0';
-    selBox.value = val;
-    document.body.appendChild(selBox);
-    selBox.focus();
-    selBox.select();
-    document.execCommand('copy');
-    document.body.removeChild(selBox);
-    this.openSnackBar('Copy Successfully to the clipboard!');
-  }
-
-  openSnackBar(message: string, action?: string) {
-    this.selectedIcon = new IconsProperty();
-    this.snackBar.open(message, action, {
-      duration: 2000,
-    });
-  }
-
-  downloadFile(iconName: string) {
-    this.uiService.downloadIcon(iconName).subscribe((data) => {
-      saveAs(data, `${iconName}.svg`);
+  private loadIcons() {
+    const url = this.isFontAwesomeList() ? this.config['FA_ICONS_DATA_URL'] : this.config['ICONS_DATA_URL'];
+    this.uiService.getIconsData(url).subscribe(icons => {
+      this.icons.set(icons ?? []);
+      this.iconsLoading.set(false);
     });
   }
 }

@@ -1,104 +1,59 @@
-import { LanguageDataModel } from './../../model/language.model';
-import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { ConfigLoaderService } from 'src/app/config-loader.service';
-
-import { animate, style, transition, trigger } from '@angular/animations';
-import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { MatTabNavPanel, MatTabNav, MatTabLink } from '@angular/material/tabs';
-import { ChangeDetectionStrategy, Component, Input, NgZone, OnInit, inject } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-
-import { Config } from '../../../models/config';
-import { Constants } from '../../class/constants';
-import { StateManager } from '../../class/state-manager';
-import { ThemeService } from '../../services/theme.service';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { MatIconButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
+import { MatTooltip } from '@angular/material/tooltip';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { filter, map, startWith } from 'rxjs';
+import packageJson from '../../../../../package.json';
+import { LanguageDataModel } from '../../model/language.model';
 import { MainTabs } from '../../model/main-tabs';
+import { ThemeService } from '../../services/theme.service';
 import { UiService } from '../../services/ui.service';
 
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatIconButton } from '@angular/material/button';
-import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
-import { MatIcon } from '@angular/material/icon';
-
-import packageJson from '../../../../../package.json';
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
-    selector: 'app-header',
-    templateUrl: './header.component.html',
-    styleUrls: ['./header.component.scss'],
-    animations: [
-        trigger('enterAnimation', [
-            transition(':enter', [
-                style({ transform: 'translateX(100%)', opacity: 0 }),
-                animate('500ms', style({ transform: 'translateX(0)', opacity: 1 }))
-            ]),
-            transition(':leave', [
-                style({ transform: 'translateX(0)', opacity: 1 }),
-                animate('500ms', style({ transform: 'translateX(100%)', opacity: 0 }))
-            ])
-        ])
-    ],
-    imports: [MatTabNav, MatTabLink, MatTooltip, MatIconButton, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, TranslatePipe]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-header',
+  templateUrl: './header.component.html',
+  styleUrls: ['./header.component.scss'],
+  imports: [
+    MatTabNav, MatTabLink, MatTooltip, MatIconButton, MatMenuTrigger, MatIcon, MatMenu, MatMenuItem, TranslatePipe, RouterLink
+  ]
 })
-export class HeaderComponent implements OnInit {
-  private route = inject(Router);
-  state = inject(StateManager);
+export class HeaderComponent {
+  private router = inject(Router);
   private uiService = inject(UiService);
-  private scrollDispatcher = inject(ScrollDispatcher);
-  private ngZone = inject(NgZone);
-  locale = inject(TranslateService);
+  private locale = inject(TranslateService);
   theme = inject(ThemeService);
 
-  @Input() tabPanel: MatTabNavPanel;
-  asyncTabs: MainTabs[];
-  private config: Config;
-  currentUrl: string;
-  private readonly SHRINK_TOP_SCROLL_POSITION = 15;
-  shrinkToolbar = false;
-  _appVersion = packageJson.version;
-  languageList: Array<LanguageDataModel>;
+  tabPanel = input.required<MatTabNavPanel>();
+
+  readonly appVersion = packageJson.version;
+  tabs = signal<Array<MainTabs>>([]);
+  languageList = signal<Array<LanguageDataModel>>([]);
+  currentLang = signal(this.locale.getCurrentLang() || '');
+
+  private currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects),
+      startWith(this.router.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  activeTab = computed(() => {
+    const path = this.currentUrl().split(/[?#]/)[0];
+    return this.tabs().find(tab => path === `/${tab.href}` || path.startsWith(`/${tab.href}/`)) ?? null;
+  });
+
   constructor() {
-    const configLoader = inject(ConfigLoaderService);
-
-    this.config = configLoader.getConfigData();
-    this.languageList = new Array<LanguageDataModel>(0);
-  }
-
-  get lang(): string {
-    return this.locale.getCurrentLang() || '';
-  }
-
-  ngOnInit() {
-    this.uiService.getMainTabs().subscribe((tabs: MainTabs[]) => {
-      this.asyncTabs = tabs;
-      const savedTab = localStorage.getItem(Constants.ACTIVE_TAB_KEY);
-      const savedHref = savedTab ? JSON.parse(savedTab)?.href : null;
-      const activeTab = tabs.find(refLink => refLink.href === savedHref);
-      if (activeTab) {
-        this.state.activeTab = activeTab;
-      }
-    });
-    this.uiService.getLanguageData().subscribe(langData => this.languageList = langData);
-    this.route.events.subscribe((_: NavigationEnd) => {
-      this.currentUrl = this.currentUrl || _.url;
-    });
-    // this.scrollDispatcher.scrolled()
-    //   .pipe(map((event: CdkScrollable) => this.getScrollPosition(event)))
-    //   .subscribe(scrollTop => this.ngZone.run(() => this.shrinkToolbar = scrollTop > this.SHRINK_TOP_SCROLL_POSITION ? true : false));
-  }
-
-  gotoRoute(routelink: MainTabs) {
-    this.state.activeTab = routelink;
-    localStorage.setItem(Constants.ACTIVE_TAB_KEY, JSON.stringify(routelink));
-    this.route.navigate([routelink.href]);
-  }
-
-  getScrollPosition(event) {
-    if (event) {
-      return event.getElementRef().nativeElement.scrollTop;
-    } else {
-      return window.scrollY;
-    }
+    this.uiService.getMainTabs().pipe(takeUntilDestroyed()).subscribe(tabs => this.tabs.set(tabs));
+    this.uiService.getLanguageData().pipe(takeUntilDestroyed()).subscribe(languages => this.languageList.set(languages));
   }
 
   changeTheme() {
@@ -106,7 +61,7 @@ export class HeaderComponent implements OnInit {
   }
 
   selectLanguage(language: string): void {
-    this.locale.use(language).subscribe();
+    this.locale.use(language).subscribe(() => this.currentLang.set(language));
     localStorage.setItem('defaultLocale', language);
   }
 }

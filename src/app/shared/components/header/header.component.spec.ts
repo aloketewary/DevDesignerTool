@@ -1,40 +1,51 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatTabNavPanel } from '@angular/material/tabs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { ConfigLoaderService } from '../../../config-loader.service';
-import { StateManager } from '../../class/state-manager';
 import { UiService } from '../../services/ui.service';
 import { HeaderComponent } from './header.component';
 
+@Component({ template: '', standalone: true })
+class BlankComponent { }
+
+const tabs = [
+  { content: 'ICONS', href: 'icons', label: 'MAIN.TABS.ICON' },
+  { content: 'COLORS', href: 'colors', label: 'MAIN.TABS.COLOR' }
+];
+
 describe('HeaderComponent', () => {
-  let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-    imports: [HeaderComponent],
-    providers: [
-        provideRouter([]),
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent, MatIconTestingModule],
+      providers: [
+        provideRouter([{ path: 'icons', component: BlankComponent }, { path: 'colors', component: BlankComponent }]),
         provideNoopAnimations(),
         provideTranslateService(),
-        { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
-        { provide: StateManager, useValue: { activeTab: null } },
-        { provide: UiService, useValue: { getMainTabs: () => of([]), getLanguageData: () => of([]) } }
-    ]
-}).compileComponents();
-  }));
-
-  beforeEach(() => {
+        { provide: UiService, useValue: { getMainTabs: () => of(tabs), getLanguageData: () => of([]) } }
+      ]
+    }).compileComponents();
     fixture = TestBed.createComponent(HeaderComponent);
-    component = fixture.componentInstance;
-    component.tabPanel = { id: 'test-panel' } as MatTabNavPanel;
+    fixture.componentRef.setInput('tabPanel', { id: 'test-panel' } as MatTabNavPanel);
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('renders a link per tab', () => {
+    expect(fixture.nativeElement.querySelectorAll('a[mat-tab-link]').length).toBe(2);
+  });
+
+  it('marks the tab that matches the current URL as active', async () => {
+    await TestBed.inject(Router).navigateByUrl('/colors');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.activeTab()?.href).toBe('colors');
+  });
+
+  it('hides the language button when there is only one language', () => {
+    expect(fixture.nativeElement.querySelector('button[aria-label="APP.HEADER.TRANSLATE"]')).toBeNull();
   });
 });

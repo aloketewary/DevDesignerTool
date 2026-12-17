@@ -1,34 +1,32 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ConfigLoaderService } from '../../../config-loader.service';
 import { UiService } from '../../../shared/services/ui.service';
+import { UtilService } from '../../../shared/services/util.service';
 import { IconBottomSheetComponent } from './icon-bottom-sheet.component';
 
 describe('IconBottomSheetComponent', () => {
-  let component: IconBottomSheetComponent;
   let fixture: ComponentFixture<IconBottomSheetComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-    imports: [IconBottomSheetComponent],
-    providers: [
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [IconBottomSheetComponent],
+      providers: [
         provideTranslateService(),
-        { provide: MatBottomSheetRef, useValue: { dismiss: () => { } } },
-        { provide: MAT_BOTTOM_SHEET_DATA, useValue: { icon: {}, listFor: { for: '' } } },
-        { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
-        { provide: UiService, useValue: {} }
-    ]
-}).compileComponents();
-  }));
-
-  beforeEach(() => {
+        { provide: MAT_BOTTOM_SHEET_DATA, useValue: { icon: { ligature: 'home' }, listFor: { for: 'material' } } },
+        { provide: ConfigLoaderService, useValue: { getConfigData: () => ({ ICONS_NAME_FA: 'fa' }) } },
+        { provide: UiService, useValue: {} },
+        { provide: UtilService, useValue: { copyMessage: () => { } } }
+      ]
+    }).compileComponents();
     fixture = TestBed.createComponent(IconBottomSheetComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('shows the copyable snippets for the selected icon', () => {
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('<i class="material-icons">home</i>');
+    expect(text).toContain('Only icon name');
   });
 });

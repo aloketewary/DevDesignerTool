@@ -1,0 +1,30 @@
+<mat-nav-list>
+  <h3 matSubheader>Icons and usage</h3>
+  @for (row of rows(); track $index) {
+    <mat-list-item>
+      @if (isFontAwesome()) {
+        <span [innerHTML]="faMarkup()" matListItemIcon></span>
+      } @else {
+        <mat-icon color="primary" matListItemIcon>{{icon().ligature}}</mat-icon>
+      }
+      <span matListItemTitle [class.usage-strong]="row.strong">{{row.title}}</span>
+      <span matListItemLine>{{row.hint}}</span>
+      <button mat-icon-button matListItemMeta type="button" (click)="copy(row.copyValue)"
+        [matTooltip]="'APP.COPY.TEXT' | translate" [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.hint">
+        <mat-icon>content_copy</mat-icon>
+      </button>
+    </mat-list-item>
+  }
+  @if (!isFontAwesome()) {
+    <h3 matSubheader>Assets</h3>
+    <mat-list-item>
+      <mat-icon matListItemIcon>note</mat-icon>
+      <span matListItemTitle>Download .svg file</span>
+      <span matListItemLine>svg are best for responsiveness</span>
+      <button mat-icon-button matListItemMeta type="button" (click)="downloadSvg()"
+        [matTooltip]="'APP.DOWNLOAD.SVG' | translate" [attr.aria-label]="'APP.DOWNLOAD.SVG' | translate">
+        <mat-icon>file_download</mat-icon>
+      </button>
+    </mat-list-item>
+  }
+</mat-nav-list>

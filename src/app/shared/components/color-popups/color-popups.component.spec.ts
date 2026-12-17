@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -10,8 +10,8 @@ describe('ColorPopupsComponent', () => {
   let component: ColorPopupsComponent;
   let fixture: ComponentFixture<ColorPopupsComponent>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
     imports: [ColorPopupsComponent],
     providers: [
         provideTranslateService(),
@@ -20,7 +20,7 @@ describe('ColorPopupsComponent', () => {
         { provide: UiService, useValue: { getPopupColorsData: () => of([]) } }
     ]
 }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ColorPopupsComponent);
