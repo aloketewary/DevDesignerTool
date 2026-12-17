@@ -1,6 +1,6 @@
-<div [ngClass]="{'flex-full app-root-style': true, 'devdesign-dark-theme': themeUsed('devdesign-dark-theme')}">
-    <app-header class="flex-full" [tabPanel]="tabPanel"></app-header>
-    <mat-tab-nav-panel #tabPanel>
+<div class="app-shell">
+    <app-header [tabPanel]="tabPanel"></app-header>
+    <mat-tab-nav-panel #tabPanel class="app-content">
         <router-outlet></router-outlet>
     </mat-tab-nav-panel>
 </div>

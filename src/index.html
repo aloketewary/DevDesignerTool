@@ -15,12 +15,22 @@
   <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
   <meta name="msapplication-TileColor" content="#da532c">
   <meta name="msapplication-TileImage" content="/mstile-144x144.png">
-  <meta name="theme-color" content="#008080">
+  <meta name="theme-color" content="#0b7285">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
-  <link href="https://fonts.googleapis.com/css?family=Lato:300,400|Roboto:300,400,500|Kaushan+Script|M+PLUS+Rounded+1c|Poppins"
-    rel="stylesheet">
-  <script src="https://www.googleapis.com/webfonts/v1/webfonts?key=AIzaSyBLBeqjz4y-yYybCig6p1PMKnt9g4PLLNU&callback=onFontsLoad"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('devThemeMode') ||
+          (localStorage.getItem('devTheme') === 'devdesign-dark-theme' ? 'dark' : null) ||
+          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark-theme', mode === 'dark');
+      } catch (e) { }
+    })();
+  </script>
 </head>
 
 <body>

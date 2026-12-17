@@ -7,10 +7,24 @@
             "2": "in India"
         },
         "COPY": {
-            "TEXT": "Copy to clipboard"
+            "TEXT": "Copy to clipboard",
+            "SUCCESSFULL_MSG": "copied to clipboard"
         },
         "DOWNLOAD": {
             "SVG": "Download .svg file"
+        },
+        "HEADER": {
+            "VERSION": "App version",
+            "TRANSLATE": "Change language",
+            "THEME": "Change theme",
+            "TWITTER": "Twitter",
+            "GITHUB": "GitHub"
+        }
+    },
+    "COLORS": {
+        "TEXT": {
+            "PRIMARY": "Primary",
+            "ACCENT": "Accent"
         }
     },
     "MAIN": {

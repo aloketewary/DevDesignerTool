@@ -1,104 +1,43 @@
-// Import all the tools needed to customize the theme and extract parts of it
-@use '@angular/material' as mat;
-@use 'sass:map';
-// Define a mixin that accepts a theme and outputs the color styles for the component.
-@mixin theme-colors($theme, $devDarkTheme) {
-    // Extract whichever individual palettes you need from the theme.
-    $primary: map.get($theme, color, primary);
-    $accent: map.get($theme, color, accent); // Use mat-color to extract individual colors from a palette as necessary.
-    $darkPrimary: map.get($devDarkTheme, color, primary);
-    $darkAccent: map.get($devDarkTheme, color, accent);
-    .col {
-        &-accent {
-            color: mat.m2-get-color-from-palette($accent, A200) !important;
-        }
-        &-primary {
-            color: mat.m2-get-color-from-palette($primary, 700) !important;
-        }
-    }
-    .bg {
-        &-accent {
-            background-color: mat.m2-get-color-from-palette($accent, A200) !important;
-        }
-        &-primary {
-            background-color: mat.m2-get-color-from-palette($primary, 700) !important;
-        }
-    }
-    .col {
-        &-white {
-            color: #ffffff !important;
-        }
-    }
-    .col-gradient {
-        flex: 1 1 auto;
-        text-transform: uppercase;
-        transition: 0.5s;
-        background-size: 200% auto;
-        /* text-shadow: 0px 0px 10px rgba(0,0,0,0.2);*/
-        box-shadow: 0 0 20px #eee;
-        &.always {
-            color: mat.m2-get-color-from-palette($accent, 500);
-            background-image: linear-gradient(to right, mat.m2-get-color-from-palette($primary, 600) 0%, mat.m2-get-color-from-palette($primary, 300) 51%, mat.m2-get-color-from-palette($primary, 600) 100%);
-            &:hover {
-                color: mat.m2-get-color-from-palette($primary, 700);
-            }
-        }
-        &.selected {
-            color: mat.m2-get-color-from-palette($primary, 700);
-            background-image: linear-gradient(to right, mat.m2-get-color-from-palette($accent, 500) 0%, mat.m2-get-color-from-palette($accent, 300) 51%, mat.m2-get-color-from-palette($accent, 500) 100%);
-            &:hover {
-                color: mat.m2-get-color-from-palette($accent, 500);
-            }
-        }
-    }
-    @media (max-width: 600px) {
-        .inner-content {
-            top: 104px;
-        }
-    }
-    @media (min-width: 601px) {
-        .inner-content {
-            top: 112px;
-        }
-    }
-    .devdesign-dark-theme {
-        .col {
-            &-accent {
-                color: mat.m2-get-color-from-palette($darkAccent, A200) !important;
-            }
-            &-primary {
-                color: mat.m2-get-color-from-palette($darkPrimary, 700) !important;
-            }
-        }
-        .bg {
-            &-accent {
-                background-color: mat.m2-get-color-from-palette($darkAccent, A200) !important;
-            }
-            &-primary {
-                background-color: mat.m2-get-color-from-palette($darkPrimary, 700) !important;
-            }
-        }
-        .col-gradient {
-            flex: 1 1 auto;
-            text-transform: uppercase;
-            transition: 0.5s;
-            background-size: 200% auto;
-            /* text-shadow: 0px 0px 10px rgba(0,0,0,0.2);*/
-            box-shadow: 0 0 20px #eee;
-            &.always {
-                color: mat.m2-get-color-from-palette($darkAccent, 500);
-                background-image: linear-gradient(to right, mat.m2-get-color-from-palette($darkPrimary, 600) 0%, mat.m2-get-color-from-palette($darkPrimary, 300) 51%, mat.m2-get-color-from-palette($darkPrimary, 600) 100%);
-                &:hover {
-                    color: mat.m2-get-color-from-palette($darkPrimary, 700);
-                }
-            }
-            &.selected {
-                color: mat.m2-get-color-from-palette($darkPrimary, 700);
-                background-image: linear-gradient(to right, mat.m2-get-color-from-palette($darkAccent, 500) 0%, mat.m2-get-color-from-palette($darkAccent, 300) 51%, mat.m2-get-color-from-palette($darkAccent, 500) 100%);
-                &:hover {
-                    color: mat.m2-get-color-from-palette($darkAccent, 500);
-                }
-            }
-        }
-    }
+.col-primary {
+  color: var(--mat-sys-primary) !important;
+}
+
+.col-accent {
+  color: var(--mat-sys-tertiary) !important;
+}
+
+.bg-primary {
+  background-color: var(--mat-sys-primary) !important;
+}
+
+.bg-accent {
+  background-color: var(--mat-sys-tertiary) !important;
+}
+
+.col-white {
+  color: #ffffff !important;
+}
+
+// Selectable list rows (icon collections).
+.col-gradient {
+  flex: 1 1 auto;
+  border-radius: 8px;
+  transition: background-color 0.15s;
+
+  &.always:hover {
+    background-color: var(--mat-sys-surface-container-high);
+  }
+
+  &.selected {
+    background-color: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+// Shared page container: fills the scrolling area under the header.
+.inner-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
 }

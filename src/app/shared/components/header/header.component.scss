@@ -1,11 +1,114 @@
-.fill-remaining-space {
-    flex: 1 1 auto;
+:host {
+  display: block;
 }
 
-.shrink-toolbar {
-    height: 32px;
+.app-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'brand actions'
+    'tabs tabs';
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 12px 0 16px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  border-bottom: 1px solid var(--app-border);
+
+  @media (min-width: 960px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand tabs actions';
+    padding: 0 16px 0 24px;
+    column-gap: 32px;
+  }
 }
 
-.flex-full {
-  width: 100% !important;
+.brand {
+  grid-area: brand;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.brand-mark {
+  display: inline-flex;
+  gap: 3px;
+
+  i {
+    width: 6px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--mat-sys-primary);
+
+    &:nth-child(2) {
+      height: 14px;
+      margin-top: 6px;
+      background: var(--mat-sys-tertiary);
+    }
+
+    &:nth-child(3) {
+      height: 9px;
+      margin-top: 11px;
+      background: var(--mat-sys-on-surface);
+      opacity: 0.8;
+    }
+  }
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.app-tabs {
+  grid-area: tabs;
+  min-width: 0;
+  margin: 0 -12px;
+  --mat-tab-nav-bar-divider-height: 0;
+  --mat-tab-divider-height: 0;
+
+  @media (min-width: 960px) {
+    margin: 0;
+  }
+}
+
+.app-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.version {
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+}
+
+.show-sm {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .hide-sm {
+    display: none !important;
+  }
+
+  .show-sm {
+    display: inline-flex;
+  }
 }

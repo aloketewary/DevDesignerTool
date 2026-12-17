@@ -1,6 +1,6 @@
 import { ConfigLoaderService } from 'src/app/config-loader.service';
 
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MediaObserver } from '@angular/flex-layout';
 import { MatDialogRef } from '@angular/material/dialog';
 
@@ -9,6 +9,7 @@ import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-color-popups',
   templateUrl: './color-popups.component.html',

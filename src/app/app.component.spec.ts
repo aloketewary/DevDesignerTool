@@ -24,10 +24,10 @@ describe('AppComponent', () => {
     const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('app');
   }));
-  it('should render title in a h1 tag', waitForAsync(() => {
+  it('should render the app shell', waitForAsync(() => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.debugElement.nativeElement;
-    expect(compiled.querySelector('.app-root-style')).toBeTruthy();
+    expect(compiled.querySelector('.app-shell')).toBeTruthy();
   }));
 });

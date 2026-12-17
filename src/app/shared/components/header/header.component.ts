@@ -5,17 +5,19 @@ import { ConfigLoaderService } from 'src/app/config-loader.service';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { MatTabNavPanel } from '@angular/material/tabs';
-import { Component, Input, NgZone, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, NgZone, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 
 import { Config } from '../../../models/config';
 import { Constants } from '../../class/constants';
 import { StateManager } from '../../class/state-manager';
+import { ThemeService } from '../../services/theme.service';
 import { MainTabs } from '../../model/main-tabs';
 import { UiService } from '../../services/ui.service';
 
 const { version: appVersion } = require('../../../../../package.json');
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
   selector: 'app-header',
   templateUrl: './header.component.html',
@@ -51,7 +53,8 @@ export class HeaderComponent implements OnInit {
     private uiService: UiService,
     private scrollDispatcher: ScrollDispatcher,
     private ngZone: NgZone,
-    public locale: TranslateService
+    public locale: TranslateService,
+    public theme: ThemeService
   ) {
     this.config = configLoader.getConfigData();
     this.languageList = new Array<LanguageDataModel>(0);
@@ -64,11 +67,12 @@ export class HeaderComponent implements OnInit {
   ngOnInit() {
     this.uiService.getMainTabs().subscribe((tabs: MainTabs[]) => {
       this.asyncTabs = tabs;
-      tabs.forEach(refLink => {
-        if (refLink.href === JSON.parse(localStorage.getItem(Constants.ACTIVE_TAB_KEY)).href) {
-          this.state.activeTab = refLink;
-        }
-      });
+      const savedTab = localStorage.getItem(Constants.ACTIVE_TAB_KEY);
+      const savedHref = savedTab ? JSON.parse(savedTab)?.href : null;
+      const activeTab = tabs.find(refLink => refLink.href === savedHref);
+      if (activeTab) {
+        this.state.activeTab = activeTab;
+      }
     });
     this.uiService.getLanguageData().subscribe(langData => this.languageList = langData);
     this.route.events.subscribe((_: NavigationEnd) => {
@@ -94,12 +98,7 @@ export class HeaderComponent implements OnInit {
   }
 
   changeTheme() {
-    const currentTheme = localStorage.getItem('devTheme');
-    if (currentTheme !== 'devdesign-dark-theme') {
-      localStorage.setItem('devTheme', 'devdesign-dark-theme');
-    } else {
-      localStorage.removeItem('devTheme');
-    }
+    this.theme.toggle();
   }
 
   selectLanguage(language: string): void {

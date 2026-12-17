@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ThemeService } from './shared/services/theme.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -9,15 +11,6 @@ import { Component } from '@angular/core';
 export class AppComponent {
   title = 'app';
 
-  constructor() {
-
-  }
-
-  themeUsed(themeName: string) {
-    const themeUsed = localStorage.getItem('devTheme');
-    if (themeUsed === themeName) {
-      return true;
-    }
-    return false;
-  }
+  // Injected so the saved theme is applied on startup.
+  private readonly theme = inject(ThemeService);
 }

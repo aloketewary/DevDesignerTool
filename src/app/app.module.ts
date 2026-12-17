@@ -1,7 +1,7 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
 import { MatIconRegistry } from '@angular/material/icon';
 import {
   BrowserModule, DomSanitizer
@@ -37,7 +37,7 @@ function getInitialLanguage(): string {
   ],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: CachingInterceptor, multi: true },
-    provideTranslateService({ loader: TranslationLoader, lang: getInitialLanguage() })
+    provideTranslateService({ loader: provideTranslateLoader(TranslationLoader), lang: getInitialLanguage() })
   ],
   bootstrap: [AppComponent]
 })
