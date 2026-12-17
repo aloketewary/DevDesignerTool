@@ -3,7 +3,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import {
   MatListItem, MatListItemIcon, MatListItemLine, MatListItemMeta, MatListItemTitle, MatListSubheaderCssMatStyler,
-  MatNavList
+  MatList
 } from '@angular/material/list';
 import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -26,7 +26,7 @@ export interface UsageRow {
   selector: 'app-icon-usage',
   templateUrl: './icon-usage.component.html',
   imports: [
-    MatNavList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine,
+    MatList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine,
     MatListItemMeta, MatIcon, MatIconButton, MatTooltip, TranslatePipe
   ]
 })
@@ -60,6 +60,9 @@ export class IconUsageComponent {
 
   downloadSvg() {
     const name = this.icon().ligature;
-    this.uiService.downloadIcon(name).subscribe(data => downloadBlob(data, `${name}.svg`));
+    this.uiService.downloadIcon(name).subscribe({
+      next: data => downloadBlob(data, `${name}.svg`),
+      error: () => this.util.openSnackBar(`Could not download ${name}.svg`)
+    });
   }
 }

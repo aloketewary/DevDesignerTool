@@ -1,26 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, OnInit, signal, inject } from '@angular/core';
-import { UiService } from './../../shared/services/ui.service';
-import { FontsData } from './../models/fonts-data';
-import { MatFormField, MatPrefix, MatInput } from '@angular/material/input';
-import { MatIcon } from '@angular/material/icon';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-
-import { LoaderComponent } from '../../shared/components/loader/loader.component';
+import { MatIcon } from '@angular/material/icon';
+import { MatFormField, MatInput, MatPrefix } from '@angular/material/input';
+import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../shared/components/state-message/state-message.component';
+import { UiService } from '../../shared/services/ui.service';
+import { FontsData } from '../models/fonts-data';
 import { LazyFontDirective } from './lazy-font.directive';
 
 @Component({
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    selector: 'app-font',
-    templateUrl: './font.component.html',
-    styleUrls: ['./font.component.scss'],
-    imports: [MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, LoaderComponent, LazyFontDirective]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-font',
+  templateUrl: './font.component.html',
+  styleUrls: ['./font.component.scss'],
+  imports: [
+    MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, SkeletonComponent, StateMessageComponent, LazyFontDirective
+  ]
 })
-export class FontComponent implements OnInit {
+export class FontComponent {
   private uiService = inject(UiService);
 
   readonly categories = ['sans-serif', 'serif', 'display', 'handwriting', 'monospace'];
-  fontsDatas = signal<Array<FontsData>>([]);
-  isLoading = signal(true);
+
+  fonts = rxResource({ stream: () => this.uiService.getFontsData(), defaultValue: [] as FontsData[] });
   search = signal('');
   category = signal<string | null>(null);
   previewText = signal('');
@@ -28,16 +31,9 @@ export class FontComponent implements OnInit {
   filtered = computed(() => {
     const term = this.search().trim().toLowerCase();
     const category = this.category();
-    return this.fontsDatas().filter(font =>
+    return (this.fonts.hasValue() ? this.fonts.value() : []).filter(font =>
       (!category || font.category === category) && (!term || font.family.toLowerCase().includes(term)));
   });
-
-  ngOnInit() {
-    this.uiService.getFontsData().subscribe((_fontsData) => {
-      this.fontsDatas.set(_fontsData);
-      this.isLoading.set(false);
-    });
-  }
 
   getFontName(fontData: FontsData) {
     return `"${fontData.family}", ${fontData.category}`;
@@ -45,5 +41,10 @@ export class FontComponent implements OnInit {
 
   trackByFamily(_index: number, font: FontsData) {
     return font.family;
+  }
+
+  clearFilters() {
+    this.search.set('');
+    this.category.set(null);
   }
 }

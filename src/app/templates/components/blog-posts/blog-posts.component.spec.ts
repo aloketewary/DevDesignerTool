@@ -1,25 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { BlogPostsComponent } from './blog-posts.component';
 
 describe('BlogPostsComponent', () => {
-  let component: BlogPostsComponent;
-  let fixture: ComponentFixture<BlogPostsComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-    imports: [BlogPostsComponent]
-})
-    .compileComponents();
-  });
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(BlogPostsComponent);
-    component = fixture.componentInstance;
+  it('explains that templates are not available yet', async () => {
+    await TestBed.configureTestingModule({ imports: [BlogPostsComponent, MatIconTestingModule] }).compileComponents();
+    const fixture = TestBed.createComponent(BlogPostsComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Templates are not available yet');
   });
 });

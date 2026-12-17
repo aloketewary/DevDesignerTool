@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.state-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+
+.state-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.state-text {
+  max-width: 44ch;
+  margin: 0 0 8px;
+  line-height: 1.5;
+}

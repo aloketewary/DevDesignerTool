@@ -8,15 +8,28 @@
 
     <section aria-labelledby="changelog-title">
       <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
-      <ol class="changelog">
-        @for (change of about(); track change) {
-          <li>
-            <time class="date">{{change.logDate | date:'mediumDate'}}</time>
-            <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
-            <p>{{change.description}}</p>
-          </li>
+      @switch (changelog.status()) {
+        @case ('loading') {
+          <app-skeleton variant="rows" [count]="2" label="Loading changelog" />
         }
-      </ol>
+        @case ('error') {
+          <app-state-message kind="error" heading="Could not load the changelog" actionLabel="Retry"
+            (action)="changelog.reload()" />
+        }
+        @default {
+          <ol class="changelog">
+            @for (change of changelog.value(); track change.logDate) {
+              <li>
+                <time class="date">{{change.logDate | date:'mediumDate'}}</time>
+                <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
+                <p>{{change.description}}</p>
+              </li>
+            } @empty {
+              <li class="empty">No changes recorded yet.</li>
+            }
+          </ol>
+        }
+      }
     </section>
   </article>
 </div>

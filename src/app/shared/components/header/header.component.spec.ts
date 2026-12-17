@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatTabNavPanel } from '@angular/material/tabs';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -25,7 +24,6 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent, MatIconTestingModule],
       providers: [
         provideRouter([{ path: 'icons', component: BlankComponent }, { path: 'colors', component: BlankComponent }]),
-        provideNoopAnimations(),
         provideTranslateService(),
         { provide: UiService, useValue: { getMainTabs: () => of(tabs), getLanguageData: () => of([]) } }
       ]

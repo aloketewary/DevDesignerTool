@@ -1,45 +1,51 @@
 <div class="inner-content">
   <div class="icons-layout">
-    @if (isLoading()) {
-      <app-loader></app-loader>
-    } @else {
-      @if (!isSmallDevice()) {
-        <aside class="side-col" aria-label="Icon collections and details">
-          @if (selectedIcon().name) {
-            <mat-card class="details-card">
-              <mat-toolbar class="details-head">
-                <span class="details-title">{{selectedIcon().name}}</span>
-                <span class="spacer"></span>
-                <button mat-icon-button type="button" aria-label="Close details" (click)="selectIcon(selectedIcon())">
-                  <mat-icon>close</mat-icon>
-                </button>
-              </mat-toolbar>
-              <mat-card-content>
-                <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
-              </mat-card-content>
-            </mat-card>
-          } @else {
-            <mat-card class="details-card">
-              <mat-card-content>
-                <mat-nav-list>
-                  @for (list of iconsList(); track list.for) {
-                    <mat-list-item (click)="selectList(list)" class="col-gradient"
-                      [class.selected]="list === selectedIconList()" [class.always]="list !== selectedIconList()">
-                      <span matListItemTitle>{{list.name | translate}}</span>
-                      <span matListItemLine>{{list.desc | translate}}</span>
-                      <span matListItemLine>{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
-                    </mat-list-item>
-                  }
-                </mat-nav-list>
-              </mat-card-content>
-            </mat-card>
-          }
-        </aside>
+    <h1 class="visually-hidden">Icons</h1>
+    @switch (iconsList.status()) {
+      @case ('loading') {
+        <app-skeleton class="icons-main" variant="grid" [count]="48" label="Loading icons" />
       }
-      <div class="icons-main">
-        @if (iconsLoading()) {
-          <mat-progress-bar class="progress-bar" mode="query" aria-label="Loading icons"></mat-progress-bar>
-        } @else {
+      @case ('error') {
+        <app-state-message class="icons-main" kind="error" heading="Could not load icons"
+          description="The icon collections failed to load. Check your connection and try again."
+          actionLabel="Retry" (action)="iconsList.reload()" />
+      }
+      @default {
+        @if (!isSmallDevice()) {
+          <aside class="side-col" aria-label="Icon collections and details">
+            @if (selectedIcon().name) {
+              <mat-card class="details-card">
+                <mat-toolbar class="details-head">
+                  <span class="details-title">{{selectedIcon().name}}</span>
+                  <span class="spacer"></span>
+                  <button mat-icon-button type="button" aria-label="Close details" (click)="selectIcon(selectedIcon())">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </mat-toolbar>
+                <mat-card-content>
+                  <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+                </mat-card-content>
+              </mat-card>
+            } @else {
+              <mat-card class="details-card">
+                <mat-card-content>
+                  <mat-action-list aria-label="Icon collections">
+                    @for (list of collections(); track list.for) {
+                      <button mat-list-item type="button" (click)="selectList(list)" class="col-gradient"
+                        [class.selected]="list === selectedIconList()" [class.always]="list !== selectedIconList()"
+                        [attr.aria-current]="list === selectedIconList() ? 'true' : null">
+                        <span matListItemTitle>{{list.name | translate}}</span>
+                        <span matListItemLine>{{list.desc | translate}}</span>
+                        <span matListItemLine>{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
+                      </button>
+                    }
+                  </mat-action-list>
+                </mat-card-content>
+              </mat-card>
+            }
+          </aside>
+        }
+        <div class="icons-main">
           <div class="flex-full search-row">
             <mat-form-field class="search-field" appearance="outline" subscriptSizing="dynamic">
               <input matInput type="search" placeholder="Search icons" aria-label="Search icons"
@@ -56,7 +62,7 @@
               </button>
             }
             <mat-menu #menu="matMenu">
-              @for (list of iconsList(); track list.for) {
+              @for (list of collections(); track list.for) {
                 <button mat-menu-item (click)="selectList(list)">
                   <span>{{list.name}}</span>
                 </button>
@@ -65,32 +71,47 @@
           </div>
 
           @if (isMdiList()) {
-            <p class="empty">This collection is not available yet. Choose another one.</p>
+            <app-state-message heading="This collection is not available yet" description="Choose another collection to browse icons." />
           } @else {
-            @for (cat of icons(); track cat.key ?? cat.name) {
-              @let visible = cat.icons | search:'keywords':searchVal();
-              @if (visible.length > 0) {
-                <section class="cat-block" [attr.aria-label]="cat.name">
-                  <h2 class="cat-title">{{cat.name}}</h2>
-                  <div class="under-div">
-                    @for (ico of visible; track ico.id ?? ico.ligature) {
-                      <button type="button" class="icon-pack__icon" [class.selected]="ico === selectedIcon()"
-                        [matTooltip]="ico.ligature" matTooltipPosition="above" [attr.aria-label]="ico.name || ico.ligature"
-                        [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
-                        @if (isFontAwesomeList()) {
-                          <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
-                        } @else {
-                          <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
-                        }
-                      </button>
-                    }
-                  </div>
-                </section>
+            @switch (iconData.status()) {
+              @case ('error') {
+                <app-state-message kind="error" heading="Could not load this collection"
+                  description="The icon data failed to load. Try again."
+                  actionLabel="Retry" (action)="iconData.reload()" />
+              }
+              @case ('loading') {
+                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
+              }
+              @case ('reloading') {
+                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
+              }
+              @default {
+                @for (cat of categories(); track cat.key ?? cat.name) {
+                  <section class="cat-block" [attr.aria-label]="cat.name">
+                    <h2 class="cat-title">{{cat.name}}</h2>
+                    <div class="under-div">
+                      @for (ico of cat.icons; track ico.id ?? ico.ligature) {
+                        <button type="button" class="icon-pack__icon" [class.selected]="ico === selectedIcon()"
+                          [matTooltip]="ico.ligature" matTooltipPosition="above" [attr.aria-label]="ico.name || ico.ligature"
+                          [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
+                          @if (isFontAwesomeList()) {
+                            <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
+                          } @else {
+                            <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
+                          }
+                        </button>
+                      }
+                    </div>
+                  </section>
+                } @empty {
+                  <app-state-message heading="No icons match your search" description="Try a different keyword."
+                    actionLabel="Clear search" (action)="searchVal.set('')" />
+                }
               }
             }
           }
-        }
-      </div>
+        </div>
+      }
     }
   </div>
 </div>

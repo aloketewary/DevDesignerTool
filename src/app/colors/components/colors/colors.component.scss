@@ -249,3 +249,16 @@ $wide: 960px;
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .detail {
+    animation: detail-in 0.2s ease-out;
+  }
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+}

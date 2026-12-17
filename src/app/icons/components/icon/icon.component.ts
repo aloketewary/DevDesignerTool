@@ -1,24 +1,23 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatFormField, MatInput, MatSuffix } from '@angular/material/input';
-import { MatListItem, MatListItemLine, MatListItemTitle, MatNavList } from '@angular/material/list';
+import { MatActionList, MatListItem, MatListItemLine, MatListItemTitle } from '@angular/material/list';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Title } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { ConfigLoaderService } from '../../../config-loader.service';
-import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { SearchPipe } from '../../../shared/pipe/search.pipe';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 import { UiService } from '../../../shared/services/ui.service';
+import { filterByTerm } from '../../../shared/utils/search';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
 import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
 import { IconUsageComponent } from '../icon-usage/icon-usage.component';
@@ -29,15 +28,14 @@ import { IconUsageComponent } from '../icon-usage/icon-usage.component';
   templateUrl: './icon.component.html',
   styleUrls: ['./icon.component.scss'],
   imports: [
-    LoaderComponent, MatCard, MatCardContent, MatNavList, MatListItem, MatListItemTitle, MatListItemLine, MatToolbar,
-    MatIcon, MatIconButton, MatTooltip, MatProgressBar, MatFormField, MatInput, MatSuffix, FormsModule,
-    MatMenuTrigger, MatMenu, MatMenuItem, SearchPipe, TranslatePipe, IconUsageComponent
+    MatCard, MatCardContent, MatActionList, MatListItem, MatListItemTitle, MatListItemLine, MatToolbar,
+    MatIcon, MatIconButton, MatTooltip, MatFormField, MatInput, MatSuffix, FormsModule,
+    MatMenuTrigger, MatMenu, MatMenuItem, TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent
   ]
 })
-export class IconComponent implements OnInit {
+export class IconComponent {
   private uiService = inject(UiService);
   private bottomSheet = inject(MatBottomSheet);
-  private titleService = inject(Title);
   private config = inject(ConfigLoaderService).getConfigData();
 
   readonly isSmallDevice = toSignal(
@@ -45,33 +43,33 @@ export class IconComponent implements OnInit {
     { initialValue: false }
   );
 
-  isLoading = signal(true);
-  iconsLoading = signal(true);
-  iconsList = signal<Array<IconsList>>([]);
-  selectedIconList = signal<IconsList>(new IconsList());
-  icons = signal<Array<IconData>>([]);
+  iconsList = rxResource({ stream: () => this.uiService.getIconsList(), defaultValue: [] as IconsList[] });
+  /** Collections once loaded; empty while loading or after an error. */
+  readonly collections = computed(() => this.iconsList.hasValue() ? this.iconsList.value() : []);
+  selectedIconList = linkedSignal<IconsList>(() => this.collections()[0] ?? new IconsList());
+
+  iconData = rxResource({
+    params: () => this.collections().length ? this.selectedIconList() : undefined,
+    stream: ({ params }) => this.uiService.getIconsData(
+      params.for === this.config['ICONS_NAME_FA'] ? this.config['FA_ICONS_DATA_URL'] : this.config['ICONS_DATA_URL']
+    ),
+    defaultValue: [] as IconData[]
+  });
+
   selectedIcon = signal<IconsProperty>(new IconsProperty());
   searchVal = signal('');
 
-  readonly isMaterialList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MATERIAL']);
   readonly isFontAwesomeList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_FA']);
   readonly isMdiList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MDI']);
 
-  ngOnInit() {
-    this.titleService.setTitle(`${this.config['PROJECT_NAME']} | Icons Library`);
-    this.uiService.getIconsList().subscribe(list => {
-      this.iconsList.set(list ?? []);
-      this.selectedIconList.set(list?.[0] ?? new IconsList());
-      this.isLoading.set(false);
-      this.loadIcons();
-    });
-  }
+  /** Categories narrowed to the icons matching the search term; empty categories are dropped. */
+  readonly categories = computed(() => (this.iconData.hasValue() ? this.iconData.value() : [])
+    .map(category => ({ ...category, icons: filterByTerm(category.icons, ['keywords', 'name', 'ligature'], this.searchVal()) }))
+    .filter(category => category.icons.length > 0));
 
   selectList(list: IconsList) {
-    this.iconsLoading.set(true);
-    this.selectedIconList.set(list);
     this.selectedIcon.set(new IconsProperty());
-    this.loadIcons();
+    this.selectedIconList.set(list);
   }
 
   selectIcon(icon: IconsProperty) {
@@ -80,13 +78,5 @@ export class IconComponent implements OnInit {
     if (next.name && this.isSmallDevice()) {
       this.bottomSheet.open(IconBottomSheetComponent, { data: { icon: next, listFor: this.selectedIconList() } });
     }
-  }
-
-  private loadIcons() {
-    const url = this.isFontAwesomeList() ? this.config['FA_ICONS_DATA_URL'] : this.config['ICONS_DATA_URL'];
-    this.uiService.getIconsData(url).subscribe(icons => {
-      this.icons.set(icons ?? []);
-      this.iconsLoading.set(false);
-    });
   }
 }

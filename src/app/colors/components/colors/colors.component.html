@@ -1,7 +1,18 @@
 <div class="inner-content">
   <div class="colors-layout" [class.has-selection]="selection()">
+    <h1 class="visually-hidden">Colors</h1>
     <section class="palette-list" aria-label="Material colors">
-      @for (matCol of materialColors(); track matCol) {
+      @switch (colors.status()) {
+        @case ('loading') {
+          <app-skeleton variant="swatches" [count]="30" label="Loading colors" />
+        }
+        @case ('error') {
+          <app-state-message kind="error" heading="Could not load colors"
+            description="The color palette failed to load. Check your connection and try again."
+            actionLabel="Retry" (action)="colors.reload()" />
+        }
+      }
+      @for (matCol of colors.hasValue() ? colors.value() : []; track matCol.color) {
         <div class="palette-group">
           <h2 class="group-title">
             <span class="group-dot" aria-hidden="true" [style.background-color]="matCol.variations[5]?.hex"></span>{{matCol.color}}
@@ -23,7 +34,7 @@
       }
     </section>
     @if (selection(); as sel) {
-      <aside class="detail" [@enterAnimation] aria-label="Selected color details">
+      <aside class="detail" aria-label="Selected color details">
         <header class="detail-head" [style.background-color]="sel.variation.hex" [ngClass]="sel.variation.isDark ? 'col-white' : 'col-black'">
           <div class="detail-title">
             <span class="detail-name">{{sel.name | titlecase}} {{sel.variation.weight}}</span>

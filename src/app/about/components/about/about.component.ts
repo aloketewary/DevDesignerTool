@@ -1,6 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
+import { UiService } from '../../../shared/services/ui.service';
 import { AboutModel } from '../../model/about.model';
 
 @Component({
@@ -8,9 +12,10 @@ import { AboutModel } from '../../model/about.model';
   selector: 'app-about',
   templateUrl: './about.component.html',
   styleUrls: ['./about.component.scss'],
-  imports: [DatePipe, TranslatePipe]
+  imports: [DatePipe, TranslatePipe, SkeletonComponent, StateMessageComponent]
 })
 export class AboutComponent {
-  /** Bound from the route's `about` resolver data. */
-  about = input<Array<AboutModel>>([]);
+  private uiService = inject(UiService);
+
+  changelog = rxResource({ stream: () => this.uiService.getChangeLog(), defaultValue: [] as AboutModel[] });
 }

@@ -1,7 +1,3 @@
-:host {
-  display: block;
-}
-
 .app-shell {
   position: fixed;
   inset: 0;
@@ -21,9 +17,33 @@ app-header {
   display: flex;
   flex-direction: column;
   overflow: auto;
+  outline: none;
+}
+
+.app-panel {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 
   > :not(router-outlet) {
     display: block;
     flex: 1 0 auto;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
   }
 }

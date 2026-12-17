@@ -8,7 +8,7 @@ import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { filter, map, startWith } from 'rxjs';
+import { catchError, filter, map, of, startWith } from 'rxjs';
 import packageJson from '../../../../../package.json';
 import { LanguageDataModel } from '../../model/language.model';
 import { MainTabs } from '../../model/main-tabs';
@@ -52,7 +52,7 @@ export class HeaderComponent {
   });
 
   constructor() {
-    this.uiService.getMainTabs().pipe(takeUntilDestroyed()).subscribe(tabs => this.tabs.set(tabs));
+    this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[])), takeUntilDestroyed()).subscribe(tabs => this.tabs.set(tabs));
     this.uiService.getLanguageData().pipe(takeUntilDestroyed()).subscribe(languages => this.languageList.set(languages));
   }
 

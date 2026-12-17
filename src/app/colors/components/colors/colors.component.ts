@@ -1,6 +1,9 @@
 
-import { animate, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, OnInit, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, signal, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
+import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
@@ -33,49 +36,21 @@ export interface ContrastInfo {
     selector: 'app-colors',
     templateUrl: './colors.component.html',
     styleUrls: ['./colors.component.scss'],
-    animations: [
-        trigger('enterAnimation', [
-            transition('void => *', [
-                // 'From' styles
-                style({
-                    opacity: 0.2,
-                }),
-                animate('1000ms ease-in')
-            ]),
-            // :LEAVE TRANSITION
-            // 2 - Uncomment this to apply the leave transition
-            // transition('* => void', [
-            //   animate('1000ms ease-in-out',
-            //     style({
-            //       opacity: 0.2,
-            //       // transform: 'translateX(100%)'
-            //     })
-            //   )
-            // ]),
-        ])
-    ],
-    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe]
+    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe, SkeletonComponent, StateMessageComponent]
 })
-export class ColorsComponent implements OnInit, OnDestroy {
+export class ColorsComponent implements OnDestroy {
   private uiService = inject(UiService);
   utilService = inject(UtilService);
 
-  materialColors = signal<Array<ColorsModel>>([]);
+  colors = rxResource({
+    stream: () => this.uiService.getColorsData().pipe(map(groups => annotateTextColors(groups))),
+    defaultValue: [] as ColorsModel[]
+  });
   selection = signal<ColorSelection | null>(null);
   copyRows = computed(() => this.buildCopyRows(this.selection()));
   contrast = computed(() => this.buildContrast(this.selection()));
   copiedLabel = signal<string | null>(null);
   private copiedTimer: ReturnType<typeof setTimeout>;
-
-  ngOnInit() {
-    this.uiService.getColorsData().subscribe((_colorData) => {
-      _colorData.forEach(color => color.variations.forEach(variation => {
-        const rgb = hexToRgb(variation.hex);
-        variation.isDark = rgb ? needsLightText(rgb) : false;
-      }));
-      this.materialColors.set(_colorData);
-    });
-  }
 
   cardClicked(name: string, variation: ColorVariation) {
     this.selection.set({ name, variation });
@@ -161,4 +136,13 @@ export class ColorsComponent implements OnInit, OnDestroy {
     const shade = shades[weight];
     return shade === undefined ? null : shade;
   }
+}
+
+/** Marks each shade as dark or light so the UI can pick a readable text color. */
+function annotateTextColors(groups: ColorsModel[]): ColorsModel[] {
+  groups.forEach(group => group.variations.forEach(variation => {
+    const rgb = hexToRgb(variation.hex);
+    variation.isDark = rgb ? needsLightText(rgb) : false;
+  }));
+  return groups;
 }

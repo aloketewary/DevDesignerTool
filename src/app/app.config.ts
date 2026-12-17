@@ -5,11 +5,12 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
-import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { provideTranslateLoader, provideTranslateService } from '@ngx-translate/core';
+import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { catchError, firstValueFrom, of } from 'rxjs';
 import { routes } from './app.routes';
 import { Constants } from './shared/class/constants';
+import { AppTitleStrategy } from './shared/services/app-title-strategy';
 import { cachingInterceptor } from './shared/services/cache-interceptor';
 import { TranslationLoader } from './shared/services/translation-loader';
 import { UpdateService } from './shared/services/update.service';
@@ -21,14 +22,18 @@ function getInitialLanguage(): string {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
-    provideAnimations(),
+    provideRouter(routes),
+    { provide: TitleStrategy, useExisting: AppTitleStrategy },
     provideHttpClient(withInterceptors([cachingInterceptor])),
     provideTranslateService({ loader: provideTranslateLoader(TranslationLoader), lang: getInitialLanguage() }),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000'
     }),
+    // Load the active language before the first render so raw keys like APP.NAME never flash.
+    provideAppInitializer(() =>
+      firstValueFrom(inject(TranslateService).use(getInitialLanguage()).pipe(catchError(() => of(null))))
+    ),
     provideAppInitializer(() => {
       inject(UpdateService).watch();
     }),

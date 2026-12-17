@@ -1,6 +1,9 @@
 <div class="app-shell">
+    <a class="skip-link" href="#main-content" (click)="focusMain($event)">Skip to content</a>
     <app-header [tabPanel]="tabPanel"></app-header>
-    <mat-tab-nav-panel #tabPanel class="app-content">
-        <router-outlet></router-outlet>
-    </mat-tab-nav-panel>
+    <main id="main-content" class="app-content" tabindex="-1">
+        <mat-tab-nav-panel #tabPanel class="app-panel">
+            <router-outlet></router-outlet>
+        </mat-tab-nav-panel>
+    </main>
 </div>

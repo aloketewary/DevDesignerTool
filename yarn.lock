@@ -101,13 +101,6 @@
   dependencies:
     "@angular-eslint/bundled-angular-compiler" "22.8.0"
 
-"@angular/animations@^22.3.3":
-  version "22.3.3"
-  resolved "https://registry.yarnpkg.com/@angular/animations/-/animations-22.3.3.tgz#ff22252e2c9da2e56b9b4bef5a5d4f7f2252f7b9"
-  integrity sha512-/RjVHOI6bRFMXXz3i5O3GintUwKolOBKSO/9NgMYULVM5v9PItLZNYaEJgzq5CZdHbxJPjdAaxR/hYZwCGcLCQ==
-  dependencies:
-    tslib "^2.3.0"
-
 "@angular/build@~22.3.2":
   version "22.3.2"
   resolved "https://registry.yarnpkg.com/@angular/build/-/build-22.3.2.tgz#35c6e7877abb2e306d545fd04f8cdb12aa8aab43"
@@ -1998,6 +1991,11 @@ aria-query@5.3.2:
   version "5.3.2"
   resolved "https://registry.yarnpkg.com/aria-query/-/aria-query-5.3.2.tgz#93f81a43480e33a338f19163a3d10a50c01dcd59"
   integrity sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==
+
+axe-core@^4.14.1:
+  version "4.14.1"
+  resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-4.14.1.tgz#14d8a6f3f085afd126b8b5ca1e42e50e17fb1d99"
+  integrity sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==
 
 axobject-query@4.1.0:
   version "4.1.0"

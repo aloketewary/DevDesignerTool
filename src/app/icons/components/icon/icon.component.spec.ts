@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideTranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { UiService } from '../../../shared/services/ui.service';
 import { IconComponent } from './icon.component';
 
@@ -22,40 +22,57 @@ describe('IconComponent', () => {
   let component: IconComponent;
   const host = () => fixture.nativeElement as HTMLElement;
 
-  beforeEach(async () => {
+  async function create(ui: Partial<Record<'getIconsList' | 'getIconsData', () => unknown>>) {
     await TestBed.configureTestingModule({
-      imports: [IconComponent],
+      imports: [IconComponent, MatIconTestingModule],
       providers: [
         provideTranslateService(),
-        provideNoopAnimations(),
         { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false }) } },
-        { provide: UiService, useValue: { getIconsList: () => of(lists), getIconsData: () => of(categories) } }
+        { provide: UiService, useValue: { getIconsList: () => of(lists), getIconsData: () => of(categories), ...ui } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(IconComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
 
-  it('renders one button per icon once data is loaded', () => {
+  it('renders one button per icon once data is loaded', async () => {
+    await create({});
     expect(host().querySelectorAll('button.icon-pack__icon').length).toBe(2);
   });
 
-  it('filters icons by keyword', () => {
+  it('filters icons by keyword and shows an empty state when nothing matches', async () => {
+    await create({});
     component.searchVal.set('house');
     fixture.detectChanges();
     const tiles = host().querySelectorAll('button.icon-pack__icon');
     expect(tiles.length).toBe(1);
     expect(tiles[0].getAttribute('aria-label')).toBe('home');
+    component.searchVal.set('zzz');
+    fixture.detectChanges();
+    expect(host().textContent).toContain('No icons match your search');
   });
 
-  it('shows a details panel for the selected icon and clears it when selected again', () => {
-    const icon = categories[0].icons[0] as any;
+  it('shows a details panel for the selected icon and clears it when selected again', async () => {
+    await create({});
+    const icon = categories[0].icons[0];
     component.selectIcon(icon);
     fixture.detectChanges();
     expect(host().querySelector('.details-title')?.textContent).toContain('home');
     component.selectIcon(icon);
     fixture.detectChanges();
     expect(host().querySelector('.details-title')).toBeNull();
+  });
+
+  it('shows an error state with retry when the collections fail to load', async () => {
+    await create({ getIconsList: () => throwError(() => new Error('boom')) });
+    expect(host().textContent).toContain('Could not load icons');
+  });
+
+  it('shows an error state when a collection fails to load', async () => {
+    await create({ getIconsData: () => throwError(() => new Error('boom')) });
+    expect(host().textContent).toContain('Could not load this collection');
   });
 });

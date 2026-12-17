@@ -1,5 +1,6 @@
 <div class="inner-content">
   <div class="fonts-page">
+    <h1 class="visually-hidden">Fonts</h1>
     <div class="fonts-controls">
       <mat-form-field appearance="outline" subscriptSizing="dynamic" class="control-search">
         <mat-icon matPrefix aria-hidden="true">search</mat-icon>
@@ -16,30 +17,38 @@
         <button type="button" class="filter-chip" [class.active]="category() === cat"
         [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
       }
-      @if (!isLoading()) {
+      @if (fonts.hasValue() && fonts.value().length > 0) {
         <span class="count" aria-live="polite">{{filtered().length}} fonts</span>
       }
     </div>
 
-    @if (isLoading()) {
-      <app-loader></app-loader>
-    }
-
-    @if (!isLoading()) {
-      <ul class="font-list">
-        @for (font of filtered(); track trackByFamily($index, font)) {
-          <li class="font-row" [appLazyFont]="font">
-            <div class="font-meta">
-              <span class="font-name">{{font.family}}</span>
-              <span class="font-category">{{font.category}}</span>
-            </div>
-            <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
-          </li>
+    @switch (fonts.status()) {
+      @case ('loading') {
+        <app-skeleton variant="rows" [count]="8" label="Loading fonts" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" heading="Could not load fonts"
+          description="The font list failed to load. Check your connection and try again."
+          actionLabel="Retry" (action)="fonts.reload()" />
+      }
+      @default {
+        @if (filtered().length > 0) {
+          <ul class="font-list">
+            @for (font of filtered(); track font.family) {
+              <li class="font-row" [appLazyFont]="font">
+                <div class="font-meta">
+                  <span class="font-name">{{font.family}}</span>
+                  <span class="font-category">{{font.category}}</span>
+                </div>
+                <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-state-message heading="No fonts match your search" description="Try a different name or clear the category filter."
+            actionLabel="Clear filters" (action)="clearFilters()" />
         }
-      </ul>
-    }
-    @if (!isLoading() && filtered().length === 0) {
-      <p class="empty">No fonts match your search.</p>
+      }
     }
   </div>
 </div>

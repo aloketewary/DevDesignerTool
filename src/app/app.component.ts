@@ -12,6 +12,11 @@ import { ThemeService } from './shared/services/theme.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
+  focusMain(event: Event) {
+    event.preventDefault();
+    (document.getElementById('main-content') as HTMLElement | null)?.focus();
+  }
+
   // Injected so the saved theme is applied on startup.
   private readonly theme = inject(ThemeService);
 }

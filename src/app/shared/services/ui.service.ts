@@ -28,8 +28,8 @@ export class UiService {
     this.darkModeState = new BehaviorSubject<boolean>(false);
   }
   public getIconsData(url: string): Observable<IconData[]> {
-    return this.http.get<IconData[]>(url).pipe(
-      map((icon: any) => icon.categories),
+    return this.http.get<{ categories: IconData[] }>(url).pipe(
+      map((icon: { categories: IconData[] }) => icon.categories),
       catchError(this.handleError)
     );
   }
@@ -40,8 +40,9 @@ export class UiService {
     return this.http.get<IconsList[]>(this.config['ICONS_LIST_URL']).pipe(catchError(this.handleError));
   }
   downloadIcon(iconName: string): Observable<Blob> {
-    const download_endpoint = `https://material.io/tools/icons/static/icons/baseline-${iconName}-24px.svg`;
-    return this.http.get(download_endpoint, { responseType: 'blob' });
+    // Pinned release of the official Material Icons SVG package.
+    const endpoint = `https://cdn.jsdelivr.net/npm/@material-design-icons/svg@0.14.13/filled/${encodeURIComponent(iconName)}.svg`;
+    return this.http.get(endpoint, { responseType: 'blob' });
   }
   public getFontsData(): Observable<FontsData[]> {
     return this.http.get<FontsData[]>(this.config['FONTS_DATA_URL']).pipe(catchError(this.handleError));
@@ -59,11 +60,7 @@ export class UiService {
     return of([]);
   }
   public handleError(error: HttpErrorResponse) {
-    if (error.error instanceof ErrorEvent) {
-      console.error('An error occurred:', error.error.message);
-    } else {
-      console.error(`Backend returned code ${error.status}, body was: ${error.error}`);
-    }
-    return throwError('Something bad happened; please try again later.');
+    console.error(`Request failed (${error.status}) for ${error.url}`);
+    return throwError(() => new Error('Something went wrong while loading data. Please try again.'));
   }
 }
