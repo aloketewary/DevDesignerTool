@@ -1,0 +1,161 @@
+<div class="inner-content">
+  <div class="preview-page">
+    @switch (fonts.status()) {
+      @case ('loading') {
+        <app-skeleton variant="rows" [count]="3" [label]="'FONTS_PREVIEW.LOADING' | translate" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" [heading]="'FONTS_PREVIEW.ERROR.HEADING' | translate"
+          [description]="'FONTS_PREVIEW.ERROR.DESCRIPTION' | translate"
+          [actionLabel]="'FONTS_PREVIEW.RETRY' | translate" (action)="fonts.reload()" />
+      }
+      @default {
+        @if (font(); as current) {
+          <header tuiHeader class="preview-head">
+            <a tuiButton appearance="flat" size="s" iconStart="@tui.chevron-left" routerLink="/fonts">
+              {{ 'FONTS_PREVIEW.BACK' | translate }}
+            </a>
+            <div tuiTitle class="title">
+              <h1 class="family">{{ current.family }}</h1>
+              <p class="category">{{ current.category }}</p>
+            </div>
+            <button tuiButton type="button" appearance="primary" iconStart="@tui.shuffle" (click)="generate()">
+              {{ 'FONTS_PREVIEW.GENERATE' | translate }}
+            </button>
+          </header>
+          @if (!hasFile()) {
+            <p class="notice">{{ 'FONTS_PREVIEW.NO_FILE' | translate }}</p>
+          }
+          <ul class="swatches" [attr.aria-label]="'FONTS_PREVIEW.COLORS' | translate">
+            @for (color of swatches(); track $index) {
+              <li class="swatch">
+                <span class="chip" [style.background]="color" aria-hidden="true"></span>
+                <span class="hex">{{ color }}</span>
+              </li>
+            }
+          </ul>
+          <section #documentEl class="document" [class.reveal-ready]="motionOn()" [attr.style]="documentStyle()"
+            [attr.aria-label]="'FONTS_PREVIEW.DOCUMENT' | translate">
+            <article class="page page-specimen" aria-labelledby="specimen-title">
+              <span class="page-backdrop" aria-hidden="true"></span>
+              <p class="page-kicker">{{ 'FONTS_PREVIEW.SPECIMEN' | translate }}</p>
+              <h2 id="specimen-title" class="specimen-title" [style.font-size.px]="typeScale.display.px"
+                [style.line-height]="typeScale.display.lineHeight">{{ current.family }}</h2>
+              <dl class="facts">
+                <div class="fact">
+                  <dt>{{ 'FONTS_PREVIEW.DETAILS.CATEGORY' | translate }}</dt>
+                  <dd>{{ current.category }}</dd>
+                </div>
+                @if (weights().length > 0) {
+                  <div class="fact">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.WEIGHTS' | translate }}</dt>
+                    <dd>{{ weights().join(', ') }}</dd>
+                  </div>
+                }
+                @if (scripts().length > 0) {
+                  <div class="fact">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.SCRIPTS' | translate }}</dt>
+                    <dd>{{ scripts().join(', ') }}</dd>
+                  </div>
+                }
+              </dl>
+              <section class="detail-section" aria-labelledby="charset-title">
+                <h3 id="charset-title" class="section-title">{{ 'FONTS_PREVIEW.DETAILS.CHARACTER_SET' | translate }}</h3>
+                <dl class="charset">
+                  <div class="charset-row">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.UPPERCASE' | translate }}</dt>
+                    <dd>{{ characters.upper }}</dd>
+                  </div>
+                  <div class="charset-row">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.LOWERCASE' | translate }}</dt>
+                    <dd>{{ characters.lower }}</dd>
+                  </div>
+                  <div class="charset-row">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.NUMERALS' | translate }}</dt>
+                    <dd>{{ characters.numerals }}</dd>
+                  </div>
+                  <div class="charset-row">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.PUNCTUATION' | translate }}</dt>
+                    <dd>{{ characters.punctuation }}</dd>
+                  </div>
+                </dl>
+              </section>
+              <section class="detail-section" aria-labelledby="paragraph-title">
+                <h3 id="paragraph-title" class="section-title">{{ 'FONTS_PREVIEW.DETAILS.PARAGRAPH' | translate }}</h3>
+                <p class="paragraph" [style.font-size.px]="typeScale.body.px" [style.line-height]="typeScale.body.lineHeight">
+                  {{ sampleKey.body | translate }}
+                </p>
+              </section>
+              <section class="detail-section" aria-labelledby="scale-title">
+                <h3 id="scale-title" class="section-title">{{ 'FONTS_PREVIEW.DETAILS.SIZE_SCALE' | translate }}</h3>
+                <ul class="scale-list">
+                  @for (role of roles; track role) {
+                    <li class="scale-row">
+                      <div class="scale-meta">
+                        <span class="scale-role">{{ 'FONTS_PREVIEW.ROLE.' + role.toUpperCase() | translate }}</span>
+                        <span class="scale-size">{{ sizeLabel(role) }}</span>
+                        <span class="scale-line">{{ 'FONTS_PREVIEW.DETAILS.LINE_HEIGHT' | translate }} {{ typeScale[role].lineHeight }}</span>
+                      </div>
+                      <p class="scale-sample" [style.font-size.px]="typeScale[role].px" [style.line-height]="typeScale[role].lineHeight">
+                        {{ sampleKey[role] | translate }}
+                      </p>
+                    </li>
+                  }
+                </ul>
+              </section>
+              <p class="page-foot">{{ 'FONTS_PREVIEW.PAGE_OF' | translate: { current: 1, total: pageCount } }}</p>
+            </article>
+            @for (layout of layouts; track layout.id; let index = $index) {
+              <article class="page page-design" [attr.data-layout]="layout.id" [attr.aria-labelledby]="'layout-' + layout.id">
+                <span class="page-backdrop" aria-hidden="true"></span>
+                <h2 class="page-title" [id]="'layout-' + layout.id">{{ layout.nameKey | translate }}</h2>
+                <div class="flyer">
+                  @for (block of layout.blocks; track $index) {
+                    @if (block.kind === 'shape') {
+                      <span class="shape shape-{{ block.shape }} fill-{{ block.fill }}" aria-hidden="true"
+                        [style.left.cqw]="block.x" [style.top.cqw]="block.y"
+                        [style.width.cqw]="block.w" [style.height.cqw]="block.h"></span>
+                    } @else {
+                      <p class="text role-{{ block.role }} align-{{ block.align }}" [style.--stagger]="$index"
+                        [style.left.cqw]="block.x" [style.top.cqw]="block.y" [style.width.cqw]="block.w"
+                        [style.font-size.cqw]="sizeCqw(block.role)" [style.line-height]="typeScale[block.role].lineHeight">{{ sampleKey[block.role] | translate }}</p>
+                    }
+                  }
+                </div>
+                <dl class="page-details">
+                  @if (weights().length > 0) {
+                    <div class="fact">
+                      <dt>{{ 'FONTS_PREVIEW.DETAILS.WEIGHTS' | translate }}</dt>
+                      <dd>{{ weights().join(', ') }}</dd>
+                    </div>
+                  }
+                  @if (scripts().length > 0) {
+                    <div class="fact">
+                      <dt>{{ 'FONTS_PREVIEW.DETAILS.SCRIPTS' | translate }}</dt>
+                      <dd>{{ scripts().join(', ') }}</dd>
+                    </div>
+                  }
+                  <div class="fact fact-wide">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.SIZE_SCALE' | translate }}</dt>
+                    <dd>
+                      <ul class="size-chips">
+                        @for (role of roles; track role) {
+                          <li>{{ 'FONTS_PREVIEW.ROLE.' + role.toUpperCase() | translate }} {{ sizeLabel(role) }}</li>
+                        }
+                      </ul>
+                    </dd>
+                  </div>
+                </dl>
+                <p class="page-foot">{{ 'FONTS_PREVIEW.PAGE_OF' | translate: { current: index + 2, total: pageCount } }}</p>
+              </article>
+            }
+          </section>
+        } @else {
+          <app-state-message [heading]="'FONTS_PREVIEW.NOT_FOUND.HEADING' | translate"
+            [description]="'FONTS_PREVIEW.NOT_FOUND.DESCRIPTION' | translate"
+            [actionLabel]="'FONTS_PREVIEW.NOT_FOUND.ACTION' | translate" (action)="goToFonts()" />
+        }
+      }
+    }
+  </div>
+</div>

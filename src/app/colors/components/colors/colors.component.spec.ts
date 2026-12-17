@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { provideTaiga } from '@taiga-ui/core';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { UiService } from '../../../shared/services/ui.service';
@@ -21,8 +21,9 @@ describe('ColorsComponent', () => {
   async function create(getColorsData: () => unknown) {
     copyMessage = jasmine.createSpy('copyMessage');
     await TestBed.configureTestingModule({
-      imports: [ColorsComponent, MatIconTestingModule],
+      imports: [ColorsComponent],
       providers: [
+        provideTaiga(),
         provideTranslateService(),
         { provide: UiService, useValue: { getColorsData } },
         { provide: UtilService, useValue: { copyMessage } }

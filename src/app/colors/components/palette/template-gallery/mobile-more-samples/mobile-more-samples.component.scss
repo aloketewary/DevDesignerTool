@@ -1,0 +1,532 @@
+:host {
+  display: block;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+}
+
+figure {
+  min-width: 0;
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: 8px;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+tui-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.phone {
+  position: relative;
+  display: flex;
+  width: 300px;
+  height: 560px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 6px solid #111;
+  border-radius: 28px;
+  background: var(--c-background);
+}
+
+.grow {
+  flex: 1;
+}
+
+.m-appbar {
+  display: flex;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.m-body {
+  display: flex;
+  padding: 14px;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m-section {
+  margin-top: 6px;
+  color: var(--c-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.m-muted {
+  display: block;
+  color: var(--c-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.m-btn {
+  display: inline-flex;
+  padding: 10px 16px;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 13px;
+  font-weight: 600;
+
+  &.full {
+    width: 100%;
+  }
+}
+
+.m-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  font-size: 14px;
+
+  &.danger {
+    color: var(--c-danger);
+
+    tui-icon {
+      color: var(--c-danger);
+    }
+  }
+}
+
+.m-card {
+  display: flex;
+  padding: 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  flex-direction: column;
+  gap: 2px;
+}
+
+// Bottom sheet over a dimmed screen.
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  padding: 10px 16px 16px;
+  border-radius: 20px 20px 0 0;
+  background: var(--c-surface);
+  color: var(--c-text-primary);
+  flex-direction: column;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.grab {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-bottom: 4px;
+  border-radius: 2px;
+  background: var(--c-border);
+}
+
+// Search results.
+.search {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--c-surface);
+  color: var(--c-text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.chips {
+  display: flex;
+  padding: 10px 14px 0;
+  gap: 8px;
+}
+
+.chip-f {
+  padding: 6px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  color: var(--c-text-primary);
+  font-size: 12px;
+
+  &.on {
+    border-color: transparent;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+  }
+}
+
+.swatch-s {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+}
+
+// Profile.
+.p-head {
+  display: flex;
+  padding: 22px 16px 16px;
+  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--c-primary-50);
+  color: var(--c-text-primary);
+}
+
+.avatar {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.stats {
+  display: flex;
+  padding: 12px 0;
+  justify-content: space-around;
+  border-bottom: 1px solid var(--c-border);
+  text-align: center;
+
+  strong {
+    display: block;
+    font-size: 18px;
+  }
+
+  span {
+    color: var(--c-text-secondary);
+    font-size: 12px;
+  }
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--c-border);
+}
+
+.tab {
+  padding: 10px 0;
+  flex: 1;
+  color: var(--c-text-secondary);
+  font-size: 13px;
+  text-align: center;
+
+  &.on {
+    box-shadow: inset 0 -2px 0 var(--c-primary);
+    color: var(--c-primary);
+    font-weight: 600;
+  }
+}
+
+.swatch-strip {
+  display: flex;
+  flex: none;
+
+  i {
+    width: 14px;
+    height: 28px;
+    border-radius: 4px;
+  }
+}
+
+// Notifications.
+.note {
+  display: flex;
+  padding: 10px 12px;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 10px;
+  background: var(--c-surface);
+  font-size: 14px;
+
+  &.unread {
+    background: var(--c-primary-50);
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-primary);
+
+  &.off {
+    background: var(--c-border);
+  }
+}
+
+// Checkout.
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.thumb-sm {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--c-secondary-100);
+  color: var(--c-secondary-800);
+}
+
+.m-price {
+  color: var(--c-text-primary);
+  font-weight: 700;
+}
+
+.totals {
+  display: flex;
+  justify-content: space-between;
+  color: var(--c-text-secondary);
+  font-size: 14px;
+
+  &.total {
+    padding-top: 8px;
+    border-top: 1px solid var(--c-border);
+    color: var(--c-text-primary);
+  }
+}
+
+// Music player.
+.player {
+  background: var(--c-neutral-900);
+  color: var(--c-neutral-50);
+
+  .m-muted {
+    color: var(--c-neutral-300);
+  }
+}
+
+.art {
+  display: flex;
+  height: 200px;
+  margin: 8px 16px 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--c-primary), var(--c-accent));
+  color: var(--c-on-primary);
+
+  tui-icon {
+    width: 72px;
+    height: 72px;
+    font-size: 72px;
+    line-height: 72px;
+  }
+}
+
+.track {
+  display: flex;
+  padding: 14px 16px 6px;
+  flex-direction: column;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.progress {
+  height: 4px;
+  margin: 0 16px;
+  border-radius: 2px;
+  background: var(--c-neutral-700);
+
+  .bar {
+    display: block;
+    width: 42%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--c-primary);
+  }
+}
+
+.times {
+  display: flex;
+  padding: 6px 16px;
+  justify-content: space-between;
+  color: var(--c-neutral-300);
+  font-size: 12px;
+}
+
+.controls {
+  display: flex;
+  margin-top: auto;
+  padding-bottom: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+
+  .play {
+    display: flex;
+    width: 64px;
+    height: 64px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+  }
+}
+
+// Booking.
+.days {
+  display: flex;
+  gap: 8px;
+}
+
+.day {
+  display: flex;
+  padding: 8px 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  font-size: 12px;
+
+  strong {
+    font-size: 16px;
+  }
+
+  &.on {
+    border-color: transparent;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+  }
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.slot {
+  padding: 10px 0;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface);
+  font-size: 13px;
+  text-align: center;
+
+  &.on {
+    border-color: var(--c-primary);
+    background: var(--c-primary-100);
+    color: var(--c-primary-900);
+    font-weight: 600;
+  }
+
+  &.off {
+    color: var(--c-text-disabled);
+    text-decoration: line-through;
+  }
+}
+
+// Empty state.
+.empty {
+  display: flex;
+  padding: 24px;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.empty-art {
+  display: flex;
+  width: 96px;
+  height: 96px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--c-primary-50);
+  color: var(--c-primary-800);
+
+  tui-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 48px;
+    line-height: 48px;
+  }
+}
+
+// Skeleton loading.
+.skel-card {
+  display: flex;
+  padding: 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-surface);
+  flex-direction: column;
+}
+
+.sk {
+  display: block;
+  border-radius: 6px;
+  background: var(--c-neutral-100);
+
+  &.img {
+    height: 120px;
+    border-radius: 10px;
+  }
+
+  &.line {
+    height: 12px;
+    margin-top: 8px;
+  }
+
+  &.w80 {
+    width: 80%;
+  }
+
+  &.w50 {
+    width: 50%;
+  }
+}
+

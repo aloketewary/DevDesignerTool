@@ -1,0 +1,78 @@
+// Brand tokens for the Colors tools and Palette screen. Values are taken from the blue
+// and lime reference sheet, used as a guide rather than copied as a theme. They are
+// Taiga UI tokens scoped to these components, so the rest of the app keeps its theme.
+// Light values sit on :host, dark values on :host-context(html.dark-theme).
+@mixin colors-brand-tokens {
+  :host {
+    --cb-surface: #ffffff;
+    --cb-surface-soft: #f6f9ff;
+    --cb-line: #d3def0;
+    --cb-ink: #0f2855;
+    --cb-ink-muted: #4a5d7d;
+    --cb-chip-bg: #e9f0fd;
+    --cb-chip-ink: #0f2855;
+
+    --cb-action: #1f4284;
+    --cb-action-ink: #ffffff;
+    --cb-focus: #1f4284;
+    --cb-highlight: #a1c93a;
+    --cb-highlight-ink: #0f2855;
+    --cb-pass-ink: #5f7f1f;
+    --cb-pass-bg: #f4fbe3;
+    --cb-shadow: 0 18px 40px -22px rgb(15 40 85 / 0.38);
+
+    // Taiga UI tokens used by fields, buttons and hints.
+    --tui-background-base: var(--cb-surface-soft);
+    --tui-background-elevation-1: var(--cb-surface);
+    --tui-background-neutral-1: var(--cb-chip-bg);
+    --tui-background-accent-1: var(--cb-action);
+    --tui-background-accent-1-hover: #193773;
+    --tui-background-accent-1-pressed: #132b5a;
+    --tui-text-primary: var(--cb-ink);
+    --tui-text-secondary: var(--cb-ink-muted);
+    --tui-text-action: var(--cb-action);
+    --tui-text-primary-on-accent-1: var(--cb-action-ink);
+    --tui-border-normal: var(--cb-line);
+    --tui-border-focus: var(--cb-focus);
+  }
+
+  :host-context(html.dark-theme) {
+    --cb-surface: #142238;
+    --cb-surface-soft: #0f1b2d;
+    --cb-line: #2f4670;
+    --cb-ink: #e6eefb;
+    --cb-ink-muted: #a9b9d3;
+    --cb-chip-bg: #1d3050;
+    --cb-chip-ink: #d1e0fa;
+
+    --cb-action: #9bb8da;
+    --cb-action-ink: #0f2855;
+    --cb-focus: #9bb8da;
+    --cb-highlight: #a1c93a;
+    --cb-highlight-ink: #0f2855;
+    --cb-pass-ink: #c2dc75;
+    --cb-pass-bg: rgb(161 201 58 / 0.16);
+    --cb-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.6);
+
+    --tui-background-base: var(--cb-surface-soft);
+    --tui-background-elevation-1: var(--cb-surface);
+    --tui-background-neutral-1: var(--cb-chip-bg);
+    --tui-background-accent-1: var(--cb-action);
+    --tui-background-accent-1-hover: #bcd2ec;
+    --tui-background-accent-1-pressed: #d1e0fa;
+    --tui-text-primary: var(--cb-ink);
+    --tui-text-secondary: var(--cb-ink-muted);
+    --tui-text-action: var(--cb-action);
+    --tui-text-primary-on-accent-1: var(--cb-action-ink);
+    --tui-border-normal: var(--cb-line);
+    --tui-border-focus: var(--cb-focus);
+  }
+}
+
+// Lime highlight button (Taiga primary button recolored).
+@mixin colors-brand-highlight-button {
+  --tui-background-accent-1: var(--cb-highlight);
+  --tui-background-accent-1-hover: #8fb42f;
+  --tui-background-accent-1-pressed: #7d9f29;
+  --tui-text-primary-on-accent-1: var(--cb-highlight-ink);
+}

@@ -20,14 +20,18 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
-        var mode = localStorage.getItem('devThemeMode') ||
-          (localStorage.getItem('devTheme') === 'devdesign-dark-theme' ? 'dark' : null) ||
-          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark-theme', mode === 'dark');
+        var saved = localStorage.getItem('tuiDark');
+        var dark = saved !== null
+          ? saved === 'true'
+          : (localStorage.getItem('devThemeMode') === 'dark' ||
+            localStorage.getItem('devTheme') === 'devdesign-dark-theme' ||
+            (localStorage.getItem('devThemeMode') === null &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches));
+        document.documentElement.classList.toggle('dark-theme', dark);
       } catch (e) { }
     })();
   </script>

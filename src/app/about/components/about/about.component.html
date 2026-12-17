@@ -3,31 +3,41 @@
     <header class="about-hero">
       <h1>{{'APP.NAME' | translate}}</h1>
       <p class="lead">{{'ABOUT.SUBTITLE.TEXT' | translate}}</p>
-      <p class="made-with">{{'APP.SUBNAME.1' | translate}} <span class="heart" aria-hidden="true">{{'APP.SUBNAME.HEART' | translate}}</span> {{'APP.SUBNAME.2' | translate}}</p>
+      <p class="made-with">
+        {{'APP.SUBNAME.1' | translate}}
+        <span class="heart" role="img" [attr.aria-label]="'ABOUT.HEART_LABEL' | translate">{{'APP.SUBNAME.HEART' | translate}}</span>
+        {{'APP.SUBNAME.2' | translate}}
+      </p>
     </header>
-
-    <section aria-labelledby="changelog-title">
+    <section class="changelog-section" aria-labelledby="changelog-title">
       <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
       @switch (changelog.status()) {
         @case ('loading') {
-          <app-skeleton variant="rows" [count]="2" label="Loading changelog" />
+          <app-skeleton variant="rows" [count]="2" [label]="'ABOUT.LOADING' | translate" />
         }
         @case ('error') {
-          <app-state-message kind="error" heading="Could not load the changelog" actionLabel="Retry"
-            (action)="changelog.reload()" />
+          <app-state-message kind="error" [heading]="'ABOUT.CHANGELOG.ERROR.HEADING' | translate"
+            [description]="'ABOUT.CHANGELOG.ERROR.TEXT' | translate"
+            [actionLabel]="'ABOUT.CHANGELOG.ERROR.RETRY' | translate" (action)="changelog.reload()" />
         }
         @default {
-          <ol class="changelog">
-            @for (change of changelog.value(); track change.logDate) {
-              <li>
-                <time class="date">{{change.logDate | date:'mediumDate'}}</time>
-                <h3>{{change.header.firstText}}: {{change.header.secondText}}</h3>
-                <p>{{change.description}}</p>
-              </li>
-            } @empty {
-              <li class="empty">No changes recorded yet.</li>
-            }
-          </ol>
+          @if (changelog.value().length) {
+            <ol class="changelog">
+              @for (change of changelog.value(); track $index) {
+                <li [style.--i]="$index">
+                  <time class="date" [attr.datetime]="change.logDate | date:'yyyy-MM-dd'">
+                    {{change.logDate | date:'mediumDate'}}
+                  </time>
+                  <span class="tag">{{change.header.firstText}}</span>
+                  <h3>{{change.header.secondText}}</h3>
+                  <p>{{change.description}}</p>
+                </li>
+              }
+            </ol>
+          } @else {
+            <app-state-message kind="empty" [heading]="'ABOUT.CHANGELOG.EMPTY.HEADING' | translate"
+              [description]="'ABOUT.CHANGELOG.EMPTY.TEXT' | translate" />
+          }
         }
       }
     </section>

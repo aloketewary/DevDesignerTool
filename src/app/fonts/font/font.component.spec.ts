@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
+import { provideRouter } from '@angular/router';
+import { provideTaiga } from '@taiga-ui/core';
 import { of, throwError } from 'rxjs';
 import { UiService } from '../../shared/services/ui.service';
 import { FontComponent } from './font.component';
@@ -15,8 +16,8 @@ describe('FontComponent', () => {
 
   async function create(getFontsData: () => unknown) {
     await TestBed.configureTestingModule({
-      imports: [FontComponent, MatIconTestingModule],
-      providers: [{ provide: UiService, useValue: { getFontsData } }]
+      imports: [FontComponent],
+      providers: [provideTaiga(), provideRouter([]), { provide: UiService, useValue: { getFontsData } }]
     }).compileComponents();
     fixture = TestBed.createComponent(FontComponent);
     fixture.detectChanges();
@@ -34,6 +35,12 @@ describe('FontComponent', () => {
     fixture.componentInstance.category.set('serif');
     fixture.detectChanges();
     expect(host().querySelector('.font-name')?.textContent).toContain('Lora');
+  });
+
+  it('links each family name to its preview route', async () => {
+    await create(() => of(fonts));
+    const links = Array.from(host().querySelectorAll<HTMLAnchorElement>('a.font-name'));
+    expect(links.map(link => link.getAttribute('href'))).toEqual(['/fonts/roboto', '/fonts/lora']);
   });
 
   it('shows an empty state when nothing matches', async () => {

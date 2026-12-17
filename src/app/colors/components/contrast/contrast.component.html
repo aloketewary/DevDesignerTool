@@ -1,68 +1,58 @@
 <div class="contrast-page">
   <h1 class="visually-hidden">Contrast checker</h1>
-
   <section class="controls" aria-label="Colors">
     <div class="field-row">
-      <mat-form-field appearance="outline" class="color-field" subscriptSizing="dynamic">
-        <mat-label>Text color</mat-label>
-        <input matInput type="text" autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)">
+      <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="fgInvalid()">
+        <label tuiLabel>Text color</label>
+        <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)">
         @if (fgInvalid()) {
-          <mat-error>Not a recognised color</mat-error>
+          <tui-error error="Not a recognised color" />
         }
-      </mat-form-field>
+      </tui-textfield>
       <input class="picker" type="color" aria-label="Pick the text color" [value]="fg().toLowerCase()" (input)="setFg($any($event.target).value)">
     </div>
-
-    <button mat-icon-button type="button" class="swap" aria-label="Swap text and background colors" (click)="swap()">
-      <mat-icon>swap_vert</mat-icon>
-    </button>
-
+    <button tuiIconButton type="button" appearance="flat" class="swap" iconStart="@tui.arrow-up-down" aria-label="Swap text and background colors" (click)="swap()"></button>
     <div class="field-row">
-      <mat-form-field appearance="outline" class="color-field" subscriptSizing="dynamic">
-        <mat-label>Background color</mat-label>
-        <input matInput type="text" autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)">
+      <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="bgInvalid()">
+        <label tuiLabel>Background color</label>
+        <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)">
         @if (bgInvalid()) {
-          <mat-error>Not a recognised color</mat-error>
+          <tui-error error="Not a recognised color" />
         }
-      </mat-form-field>
+      </tui-textfield>
       <input class="picker" type="color" aria-label="Pick the background color" [value]="bg().toLowerCase()" (input)="setBg($any($event.target).value)">
     </div>
   </section>
-
   <section class="preview" data-contrast-demo aria-hidden="true" [style.background-color]="bg()" [style.color]="fg()">
     <p class="sample-large">Aa The quick brown fox</p>
     <p class="sample-body">Body text at 16px. Jumps over the lazy dog, then writes the documentation nobody asked for.</p>
     <span class="sample-ui" [style.border-color]="fg()">Button</span>
   </section>
-
   <section class="results" aria-label="Results">
     <div class="score">
       <p class="score-value">{{ratioLabel()}}</p>
       <p class="score-caption">WCAG contrast ratio</p>
     </div>
-
     <ul class="checks">
       @for (check of checks(); track check.label) {
         <li [class.pass]="check.pass" [class.fail]="!check.pass">
-          <mat-icon aria-hidden="true">{{check.pass ? 'check_circle' : 'cancel'}}</mat-icon>
+          <tui-icon [icon]="check.pass ? '@tui.check-circle' : '@tui.x-circle'" aria-hidden="true" />
           <span class="check-label">{{check.label}}</span>
           <span class="check-need">needs {{check.need}}:1</span>
           <span class="check-state">{{check.pass ? 'Pass' : 'Fail'}}</span>
         </li>
       }
     </ul>
-
     <div class="apca">
       <p class="apca-value">{{apcaLabel()}}</p>
       <p class="apca-text">APCA: {{apcaText()}}</p>
     </div>
-
     @if (failsAa()) {
       <div class="suggestion" role="status">
         @if (suggestion(); as hex) {
           <span class="suggest-swatch" [style.background-color]="hex" [style.border-color]="fg()"></span>
           <p class="suggest-text">Closest passing text color: <strong>{{hex}}</strong> ({{suggestionRatio()}}:1)</p>
-          <button matButton="tonal" type="button" (click)="applySuggestion()">Use it</button>
+          <button tuiButton appearance="primary" class="use-suggestion" type="button" (click)="applySuggestion()">Use it</button>
         } @else {
           <p class="suggest-text">No lightness of this hue reaches 4.5:1 on this background. Try a different hue or background.</p>
         }

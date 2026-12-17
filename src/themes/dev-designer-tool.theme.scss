@@ -36,6 +36,8 @@ html {
   --app-focus-ring: var(--app-accent);
   --app-motion-fast: 120ms;
   --app-motion-standard: 180ms;
+  --app-motion-enter: 320ms;
+  --app-ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
   --app-radius-control: 8px;
   --app-radius-panel: 12px;
 }

@@ -1,0 +1,72 @@
+<div class="grid">
+  <!-- Form states: default, focus, error, disabled, checkboxes, radios and a switch -->
+  <figure class="preview">
+    <figcaption>Form states</figcaption>
+    <div class="sheet">
+      <div class="state">
+        <span class="f-label">Default</span>
+        <span class="field"><span class="muted">Enter a name</span></span>
+      </div>
+      <div class="state">
+        <span class="f-label">Focus</span>
+        <span class="field focus">Ada Lovelace</span>
+      </div>
+      <div class="state">
+        <span class="f-label">Error</span>
+        <span class="field err">not-an-email</span>
+        <span class="hint err">Enter a valid email address.</span>
+      </div>
+      <div class="state">
+        <span class="f-label">Disabled</span>
+        <span class="field off">Locked by admin</span>
+      </div>
+      <div class="state row"><span class="check on"><tui-icon aria-hidden="true" icon="@tui.check" /></span>Accept terms</div>
+      <div class="state row"><span class="check"></span>Send me updates</div>
+      <div class="state row"><span class="radio on"></span>Light<span class="radio gap"></span>Dark</div>
+      <div class="state row"><span class="switch on"></span>Auto-export tokens</div>
+    </div>
+  </figure>
+
+  <!-- Toast and tooltip: a success message with an action, an error message and a hover hint -->
+  <figure class="preview">
+    <figcaption>Toast and tooltip</figcaption>
+    <div class="sheet">
+      <div class="toast"><span>Palette saved</span><span class="act">Undo</span></div>
+      <div class="toast err"><span>Export failed</span><span class="act">Retry</span></div>
+      <div class="tip-wrap">
+        <span class="btn outlined">Copy hex</span>
+        <span class="tip" role="tooltip">Copies #3340FF</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Badges, avatars, tags, progress and a ring -->
+  <figure class="preview">
+    <figcaption>Badges, avatars and progress</figcaption>
+    <div class="sheet">
+      <div class="row">
+        <span class="badge">3</span>
+        <span class="badge err">12</span>
+        <span class="avatar">AL</span>
+        <span class="avatar alt">MK</span>
+        <span class="avatar ok">JS</span>
+      </div>
+      <div class="row">
+        <span class="tag">Brand</span>
+        <span class="tag success">Shipped</span>
+        <span class="tag warning">Review</span>
+        <span class="tag error">Blocked</span>
+        <span class="tag info">Info</span>
+      </div>
+      <div class="meter-row">
+        <span class="f-label">Export</span>
+        <span class="meter"><span style="width: 72%"></span></span>
+        <span class="f-label">72%</span>
+      </div>
+      <div class="row">
+        <span class="ring" style="background: conic-gradient(var(--c-primary) 0 65%, var(--c-border) 65%)"><span class="ring-hole">65%</span></span>
+        <span class="f-label">Tokens synced</span>
+      </div>
+    </div>
+  </figure>
+</div>

@@ -1,0 +1,77 @@
+<div class="inner-content">
+  <div class="colors-layout" [class.has-selection]="selection()">
+    <h1 class="visually-hidden">Palette</h1>
+    <section class="palette-list" aria-label="Palette families">
+      @switch (colors.status()) {
+        @case ('loading') {
+          <app-skeleton variant="swatches" [count]="35" label="Loading palette" />
+        }
+        @case ('error') {
+          <app-state-message kind="error" heading="Could not load the palette"
+            description="The color palette failed to load. Check your connection and try again."
+            actionLabel="Retry" (action)="colors.reload()" />
+        }
+      }
+      <h2 class="reference-title">Reference palette</h2>
+      <div class="family-grid">
+        @for (family of colors.hasValue() ? colors.value() : []; track family.color) {
+          <section class="family-card" [attr.aria-label]="family.color + ' palette'">
+            <h2 class="family-title">
+              <span class="family-dot" aria-hidden="true" [style.background-color]="family.variations[4]?.hex"></span>{{family.color}}
+            </h2>
+            <ul class="step-list" [attr.aria-label]="family.color + ' steps'">
+              @for (col of family.variations; track trackByWeight($index, col)) {
+                <li>
+                  <button type="button" class="step"
+                    [attr.aria-label]="family.color + ' ' + col.weight + ' ' + col.hex"
+                    [attr.aria-pressed]="col === selection()?.variation"
+                    (click)="cardClicked(family.color, col)">
+                    <span class="swatch" [style.background-color]="col.hex">
+                      @for (badge of col.badges ?? []; track badge.label) {
+                        <span class="badge" [style.color]="badge.textColor">
+                          <span class="sample" aria-hidden="true">Aa</span>
+                          <span>{{badge.ratio}}</span>
+                          <span class="level">{{badge.level}}</span>
+                        </span>
+                      }
+                    </span>
+                    <span class="meta">
+                      <span class="step-name">{{col.label}}</span>
+                      <span class="step-value">{{col.hex | uppercase}}</span>
+                      <span class="step-value">{{col.rgbText}}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    </section>
+    @if (selection(); as sel) {
+      <aside class="detail" aria-label="Selected color details">
+        <header class="detail-head" [style.background-color]="sel.variation.hex" [ngClass]="sel.variation.isDark ? 'col-white' : 'col-black'">
+          <div class="detail-title">
+            <span class="detail-name">{{sel.name}} {{sel.variation.label}}</span>
+            <span class="detail-hex">{{sel.variation.hex | uppercase}}</span>
+          </div>
+          <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" (click)="clearSelection()" aria-label="Close details"></button>
+        </header>
+        <div class="detail-body">
+          <app-copy-rows [rows]="copyRows()" />
+          <div class="contrast">
+            <span class="row-label">WCAG contrast</span>
+            <div class="contrast-chips">
+              @for (c of sel.variation.badges ?? []; track c.label) {
+                <div class="chip" [style.background-color]="sel.variation.hex" [style.color]="c.textColor">
+                  <span class="chip-sample">Aa</span>
+                  <span>{{c.label}}: {{c.ratio}} · {{c.level}}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    }
+  </div>
+</div>

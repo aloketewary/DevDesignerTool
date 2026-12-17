@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, signal } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
+import { TuiIcon } from '@taiga-ui/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UtilService } from '../../services/util.service';
 
@@ -14,7 +14,7 @@ export interface CopyRow {
   selector: 'app-copy-rows',
   templateUrl: './copy-rows.component.html',
   styleUrls: ['./copy-rows.component.scss'],
-  imports: [MatIcon, TranslatePipe]
+  imports: [TuiIcon, TranslatePipe]
 })
 export class CopyRowsComponent implements OnDestroy {
   private util = inject(UtilService);

@@ -1,7 +1,7 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideTranslateService } from '@ngx-translate/core';
+import { provideTaiga } from '@taiga-ui/core';
 import { of, throwError } from 'rxjs';
 import { UiService } from '../../../shared/services/ui.service';
 import { IconComponent } from './icon.component';
@@ -24,8 +24,9 @@ describe('IconComponent', () => {
 
   async function create(ui: Partial<Record<'getIconsList' | 'getIconsData', () => unknown>>) {
     await TestBed.configureTestingModule({
-      imports: [IconComponent, MatIconTestingModule],
+      imports: [IconComponent],
       providers: [
+        provideTaiga(),
         provideTranslateService(),
         { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false }) } },
         { provide: UiService, useValue: { getIconsList: () => of(lists), getIconsData: () => of(categories), ...ui } }

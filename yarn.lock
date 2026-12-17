@@ -18,7 +18,7 @@
     "@angular-devkit/core" "22.3.2"
     rxjs "7.8.2"
 
-"@angular-devkit/core@22.3.2", "@angular-devkit/core@>= 22.0.0 < 23.0.0":
+"@angular-devkit/core@22.3.2", "@angular-devkit/core@>= 22.0.0 < 23.0.0", "@angular-devkit/core@>=19.0.0":
   version "22.3.2"
   resolved "https://registry.yarnpkg.com/@angular-devkit/core/-/core-22.3.2.tgz#9997110081445aff66ab493db0c383bcd15c003e"
   integrity sha512-rW1EeSbNgwbGYImQ0VKjDzYrgUyYRoWwT40brQa0k7WMFZgtpSsHkI9YX9NuNTp3/BfNkIA3unXjc3UCz5Q10A==
@@ -30,7 +30,7 @@
     rxjs "7.8.2"
     source-map "0.8.0"
 
-"@angular-devkit/schematics@22.3.2", "@angular-devkit/schematics@>= 22.0.0 < 23.0.0":
+"@angular-devkit/schematics@22.3.2", "@angular-devkit/schematics@>= 22.0.0 < 23.0.0", "@angular-devkit/schematics@>=19.0.0":
   version "22.3.2"
   resolved "https://registry.yarnpkg.com/@angular-devkit/schematics/-/schematics-22.3.2.tgz#36b15b1955dc7110bb318a8c926a364cb0b0c7d6"
   integrity sha512-709/N4q0WmPl26y1XQK+D3UrlL8BW/dXH7Ys7PZpdibefRVL6WMEisa5XyequPtUENVSDrX4AlHVwnG9LPEHjg==
@@ -1049,6 +1049,28 @@
   resolved "https://registry.yarnpkg.com/@lmdb/lmdb-win32-x64/-/lmdb-win32-x64-3.5.9.tgz#56718d2589de1051910eaab6569ff5b4a645ebd8"
   integrity sha512-UP0dMDLQ9z8V7VcasGsd9zvHdwwsYT2tQ7u37h5sGzoyLB+S3UHPEzj9lssH7JqF/U8kB3IwJGkYwLTOkoEzNw==
 
+"@maskito/angular@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/angular/-/angular-5.7.0.tgz#7db5211dd2ec555e5eb846d329ad3ff01fe4c7af"
+  integrity sha512-16akxd1OnOmJmfZAjYoU4bLOpblDm2bAbujh365Tm4p8iTBwB9not2+rar1d3tKKEh8b3ac3JNgAVy44+KFGJQ==
+  dependencies:
+    tslib "2.9.1"
+
+"@maskito/core@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/core/-/core-5.7.0.tgz#4b1eae16bf54bfe270a09b29c4b85964191d9d99"
+  integrity sha512-HXJ0n1HsqAgCtCX+/1mvQiFSdr9CH0KNAyQznUy0lEZ7X8HW0ebbqE/+dR+HYlxrq/Q75EZzCk05xOu1hvhVXA==
+
+"@maskito/kit@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/kit/-/kit-5.7.0.tgz#53c8d2f9c9e9d079123c7eb790aad02ad7fcd109"
+  integrity sha512-knRLHjbFmum2L/LkxATE7HOZCGZh9kNRUDL5qKHEKYKZmJ41HucWN+pt+yzHRde4shpg5qxjVYkmH1RA0yRjTQ==
+
+"@maskito/phone@^5.6.1":
+  version "5.7.0"
+  resolved "https://registry.yarnpkg.com/@maskito/phone/-/phone-5.7.0.tgz#fa64bd5bedd3dc18c009ceab1fd94b3c4804a2e0"
+  integrity sha512-AFJmR5raVYBpIju/aJ6InkoqUG7/PbGZUTCK+vSzsOQTOSvoVrkQHqBZdDh7VdTUDI9l+CzzlPQYS0ve9WhpQw==
+
 "@modelcontextprotocol/core@2.4.0":
   version "2.4.0"
   resolved "https://registry.yarnpkg.com/@modelcontextprotocol/core/-/core-2.4.0.tgz#c7f1a505452c3a0ad666d9a6e78a5804d8d8d0d9"
@@ -1215,6 +1237,48 @@
   integrity sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ==
   dependencies:
     "@tybys/wasm-util" "^0.10.3"
+
+"@ng-web-apis/common@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/common/-/common-5.5.0.tgz#d8c19df1081eabc234919b17d54f8c9a947b10ee"
+  integrity sha512-3PieyvKo10fvLYihxjNVDBEn5vlrkHKfxZJRSOOqTNHzGFC+Q7UxHMb5vaqT7MrrLI9ftVLQXkl0r4jBdDYqqg==
+  dependencies:
+    tslib "^2.3.0"
+
+"@ng-web-apis/intersection-observer@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/intersection-observer/-/intersection-observer-5.5.0.tgz#8aa910c97db944a7081874774b06fc9d6a6d6c02"
+  integrity sha512-Fcbj8U3e58GRlyR6LUyEJLzxJCSg9J9dOFvrP7u4WdWOUfKTsWwC9fCe4qsmOlwQdOyMNpwDWXPBErUKWOgJjw==
+  dependencies:
+    tslib "^2.3.0"
+
+"@ng-web-apis/mutation-observer@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/mutation-observer/-/mutation-observer-5.5.0.tgz#0a1c9bb9a839ae05e62a8fe43e43a0867dd13baf"
+  integrity sha512-uJn1iWK/P7//aYIFlcOr3OrsWA4FdT7lSCbOB3iFqQKXM7a+zBnfpv34KIabyieDUReOW1Iq9oQBebdktl03ag==
+  dependencies:
+    tslib "^2.3.0"
+
+"@ng-web-apis/platform@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/platform/-/platform-5.5.0.tgz#107b2785f5ec25f2b7dccc29e2cd823b396047d3"
+  integrity sha512-nHPCewVA2o2s1PjdM56lcED0KEdPRuZe8vfQnkzxzevyWQ8DWAN7x+S55V4lMwW7Nn0XI1fETgAgvcBHv55j2g==
+  dependencies:
+    tslib "^2.3.0"
+
+"@ng-web-apis/resize-observer@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/resize-observer/-/resize-observer-5.5.0.tgz#5895cbb0155fb42e48aacdab3cf7e3da1fed27e2"
+  integrity sha512-T5kDKpuIXsuM2dxIvmIZAgO7CtS73s7qGOXhMvut4t23Rliq+3lPVFfWH8flnUTkfh70cyKoZrE04gep7xCGbg==
+  dependencies:
+    tslib "^2.3.0"
+
+"@ng-web-apis/screen-orientation@^5.4.1":
+  version "5.5.0"
+  resolved "https://registry.yarnpkg.com/@ng-web-apis/screen-orientation/-/screen-orientation-5.5.0.tgz#36d8986c724562fa54e94e7d5d3c964c98f57b54"
+  integrity sha512-1C/twyg+zDHT0+/gnNETDJ5ZHNNgFJk72yGDwNBY7Frji3vsTgX8zxVCqSG9O25wHNnM7tEIU/3AZsf8iMbA5A==
+  dependencies:
+    tslib "^2.3.0"
 
 "@ngx-translate/core@^18.1.0":
   version "18.1.0"
@@ -1598,7 +1662,7 @@
   resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz#938f93995261db0ba95104e81a6e3524b6eb5697"
   integrity sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==
 
-"@schematics/angular@22.3.2":
+"@schematics/angular@22.3.2", "@schematics/angular@>=19.0.0":
   version "22.3.2"
   resolved "https://registry.yarnpkg.com/@schematics/angular/-/angular-22.3.2.tgz#b10f25da74e49b877ccfa6c688737651e1d7c75c"
   integrity sha512-LvEHB+wu25VS6KQXfxQUZJqok/V3ZhflymXdAlBptY3a4r/RQXRJwEF5gG75yceepuYUsfZd4e04fyXqHt8jHQ==
@@ -1618,6 +1682,129 @@
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@standard-schema/spec/-/spec-1.1.0.tgz#a79b55dbaf8604812f52d140b2c9ab41bc150bb8"
   integrity sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==
+
+"@taiga-ui/addon-charts@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/addon-charts/-/addon-charts-5.37.0.tgz#8059568b9788f050dfd3d6b30ea904cb03530d29"
+  integrity sha512-amMRAIgPcbeYcTMZDm95HX9D2I/kjZzVKTA5darkkUMmmxlZTIlMdd+S78jamz2SkyqlLDLaROSmH9ek2iPV6w==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/addon-commerce@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/addon-commerce/-/addon-commerce-5.37.0.tgz#9b5b40bf976cade41e2f2c0d01fefcbe36106790"
+  integrity sha512-C9NldU/SQBl/2wTj2DTrIHG7yN6bt4qJ8ivD/zcBrqwL8/p/xcZefUIkHnTmxBP6GsuPSO9NCJ0YkV3H5ovlKg==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/addon-doc@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/addon-doc/-/addon-doc-5.37.0.tgz#242919c883b1fd65ec4dbe2647f86be206d0d7ca"
+  integrity sha512-fqVUrJsuPN+EGLoCIsHCweLcRpYqq1us3qF2drUUDSnVVqXjOtsHagdDLijsGPmEcA0Tvs1Xgrkvk5PM7oDLXQ==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/addon-mobile@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/addon-mobile/-/addon-mobile-5.37.0.tgz#4cb3a0820f566063c90f9ae1fa8777ccb34ed279"
+  integrity sha512-axg/7qB6G5w6bIf4SDe5E86sJZC51HTIlyQXPBTRCHTTxRvVK0oBtUvNc1WzQ8Z2DSEKm+9xVHEou+3gA8JLOA==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/addon-table@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/addon-table/-/addon-table-5.37.0.tgz#c12f3eec534628af6f6e193e632cd2bea5cf02e8"
+  integrity sha512-qhtP3CQ0Vc2WP+nbts0NYRRcR6HTYoOewwWTGUhPUtcIuyWRZWdXiJ+CMv2ucxdYeSmfvH73x4uX7lB1Y/9U6Q==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/cdk@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/cdk/-/cdk-5.37.0.tgz#b31343087277b5a186fff8798b48687e8687e518"
+  integrity sha512-jDoy3lpEUtWhz+J1ChOVEkbN+2S9pM1fFWUt3L8G3yc7EbxGrvPGzI3lxj8sxneKlOWE0XsEzEKFSjo3qAzLjQ==
+  dependencies:
+    tslib "2.8.1"
+  optionalDependencies:
+    "@angular-devkit/core" ">=19.0.0"
+    "@angular-devkit/schematics" ">=19.0.0"
+    "@schematics/angular" ">=19.0.0"
+    ng-morph "^5.0.2"
+    parse5 "^7.3.0"
+
+"@taiga-ui/core@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/core/-/core-5.37.0.tgz#06622eb3b0d08bfe6c0b5d9d73236713c9b51cf8"
+  integrity sha512-CO8+Ve/345JpNaCe+2ZpGbBDIV2psFL0yTBslgTgOPVCN+W0IHzam5Gtx98JrhQVblYJIAdAFF13/0VsiZuOdA==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/design-tokens@~0.334.0":
+  version "0.334.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/design-tokens/-/design-tokens-0.334.0.tgz#b17359f20d264baff39f13c00bc0bca3ba49e9ec"
+  integrity sha512-CzADTp60Sgped6auoTbO0XanAHnR7iUGSr6tSteknqg3BIxs23jSEwIfY8J9CJ3NK2JvUw4n1I0jcJwJt/wp6g==
+  dependencies:
+    tslib "^2.3.0"
+
+"@taiga-ui/event-plugins@^5.2.1":
+  version "5.2.1"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/event-plugins/-/event-plugins-5.2.1.tgz#4a29c8da4e79a88eb5db6c6131f45eeae318436f"
+  integrity sha512-xEvIqvs4b/Q5Ku5jrAyJGEbf4zYDaGzHH7STT8/Y0sB8aAI1mIle65lQv8DUAHuo1lYfII15dD2K4TMXZsmApg==
+  dependencies:
+    tslib "^2.3.0"
+
+"@taiga-ui/font-watcher@~0.7.0":
+  version "0.7.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/font-watcher/-/font-watcher-0.7.0.tgz#32aad747cc10c3fc0197d7ddb4a89107364b0581"
+  integrity sha512-Gbh1GvTsv22JrYOZ/DVjau0BgAC0IzOa4Q2t0wvwrFELOgHmaPJpBZFXhYsMLhNLLtSyYhsGgrkG0HZP3u/Z5g==
+
+"@taiga-ui/i18n@5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/i18n/-/i18n-5.37.0.tgz#9ac57e547e60540537ca8cd7ba393ab5226ea02e"
+  integrity sha512-eJguYMvghrMjEyzD9LRfKwIkESVYGReSqlMjVpu6pzJvXdV/Ia7O/K8zr+eCWGTVU7rpvp/2NeE/7rhvxWSLoQ==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/icons@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/icons/-/icons-5.37.0.tgz#1b3538e9bbf95c1300f70e21d0a2ca603cb56b5d"
+  integrity sha512-yZIk0LwipK/3YCxJm7HHWClyX2TroC3OyaJQxDpFdUQAc2ds7kOB6Cke3k6WtIshGPznUTnfw08wRUqAP/xqEg==
+  dependencies:
+    tslib "^2.3.0"
+
+"@taiga-ui/kit@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/kit/-/kit-5.37.0.tgz#ab552c2f7c89d03803bf032220488a4805ea0770"
+  integrity sha512-snjpO3SKjflnjam4KicUDfgPXWfCGuGD/ndJDIkDuShfmcQlJBAnYb9lN+d94N9CgG+h7ioHDmwOCfEHaE6Pow==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/layout@^5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/layout/-/layout-5.37.0.tgz#d177ce0416febbd2294ae0a6135d2f5dc84a12d9"
+  integrity sha512-YmDqKMuyRuP0Lveuma1tAMr4/5aKq+VehZbIgHfp7rWLEL9oCkO4FcMisJFSwUYSeh/t6/igfmvvyb/VcYKmlw==
+  dependencies:
+    tslib ">=2.8.1"
+
+"@taiga-ui/polymorpheus@^5.0.1":
+  version "5.0.1"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/polymorpheus/-/polymorpheus-5.0.1.tgz#55331dd09362b8c18a2f1aadbfbe3effb267715b"
+  integrity sha512-OpPuPjkfwZDZmLIBrjWRpSCSCjqIS8y2/ntACe8ySe17Fz8zTAj6gXP5TKqsrfla0mzWpN1A6Hz8YR6jDhV8qw==
+  dependencies:
+    tslib "^2.8.1"
+
+"@taiga-ui/styles@5.37.0":
+  version "5.37.0"
+  resolved "https://registry.yarnpkg.com/@taiga-ui/styles/-/styles-5.37.0.tgz#f6538e7454d4378e9e9e5e94974481eb3c29e835"
+  integrity sha512-Cc0p3Wlmiv9M4oVj2KiHNcrKZ+hb7qn5sQqC+c3/18JbasLLMnhDRAoTed508NdFtq1tNpZ2oTVSt03yIEqC7w==
+
+"@ts-morph/common@~0.28.1":
+  version "0.28.1"
+  resolved "https://registry.yarnpkg.com/@ts-morph/common/-/common-0.28.1.tgz#10ec52182d5c310832b669af7784a34fc3da3ca1"
+  integrity sha512-W74iWf7ILp1ZKNYXY5qbddNaml7e9Sedv5lvU1V8lftlitkc9Pq1A+jlH23ltDgWYeZFFEqGCD1Ies9hqu3O+g==
+  dependencies:
+    minimatch "^10.0.1"
+    path-browserify "^1.0.1"
+    tinyglobby "^0.2.14"
 
 "@tybys/wasm-util@^0.10.3":
   version "0.10.5"
@@ -1997,6 +2184,16 @@ aria-query@5.3.2:
   resolved "https://registry.yarnpkg.com/aria-query/-/aria-query-5.3.2.tgz#93f81a43480e33a338f19163a3d10a50c01dcd59"
   integrity sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==
 
+array-differ@^4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/array-differ/-/array-differ-4.0.0.tgz#aa3c891c653523290c880022f45b06a42051b026"
+  integrity sha512-Q6VPTLMsmXZ47ENG3V+wQyZS1ZxXMxFyYzA+Z/GMrJ6yIutAIEf9wTyroTzmGjNfox9/h3GdGBCVh43GVFx4Uw==
+
+array-union@^3.0.1:
+  version "3.0.1"
+  resolved "https://registry.yarnpkg.com/array-union/-/array-union-3.0.1.tgz#da52630d327f8b88cfbfb57728e2af5cd9b6b975"
+  integrity sha512-1OvF9IbWwaeiM9VhzYXVQacMibxpXOMYVNIvMtKRyX9SImBXpKcFr8XvFDeEslCyuH/t6KRt7HEO94AlP8Iatw==
+
 axe-core@^4.14.1:
   version "4.14.1"
   resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-4.14.1.tgz#14d8a6f3f085afd126b8b5ca1e42e50e17fb1d99"
@@ -2228,6 +2425,11 @@ cliui@^9.0.1:
     string-width "^7.2.0"
     strip-ansi "^7.1.0"
     wrap-ansi "^9.0.0"
+
+code-block-writer@^13.0.3:
+  version "13.0.3"
+  resolved "https://registry.yarnpkg.com/code-block-writer/-/code-block-writer-13.0.3.tgz#90f8a84763a5012da7af61319dd638655ae90b5b"
+  integrity sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==
 
 color-convert@^2.0.1:
   version "2.0.1"
@@ -2492,6 +2694,11 @@ ent@~2.2.0:
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/ent/-/ent-2.2.0.tgz#e964219325a21d05f44466a2f686ed6ce5f5dd1d"
   integrity sha1-6WQhkyWiHQX0RGai9obtbOX13R0=
+
+entities@^6.0.0:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/entities/-/entities-6.0.1.tgz#c28c34a43379ca7f61d074130b2f5f7020a30694"
+  integrity sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==
 
 entities@^8.0.0:
   version "8.1.0"
@@ -3280,6 +3487,11 @@ levn@^0.4.1:
     prelude-ls "^1.2.1"
     type-check "~0.4.0"
 
+libphonenumber-js@^1:
+  version "1.13.19"
+  resolved "https://registry.yarnpkg.com/libphonenumber-js/-/libphonenumber-js-1.13.19.tgz#5dc675708041d832ec63699e8761029a99b27dc8"
+  integrity sha512-8M4x3urCocM+QsOy5jX4GQkWFBMCBQEw9GUO8ydnWmeiZhRV9cRLFAnDR/dkwEnlJWNGfe8sBL2/xaAiOf4yNw==
+
 lightningcss-android-arm64@1.33.0:
   version "1.33.0"
   resolved "https://registry.yarnpkg.com/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz#9a6841f88ae50fc83502903892b41af41bc2b907"
@@ -3496,7 +3708,7 @@ mimic-function@^5.0.0:
   resolved "https://registry.yarnpkg.com/mimic-function/-/mimic-function-5.0.1.tgz#acbe2b3349f99b9deaca7fb70e48b83e94e67076"
   integrity sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==
 
-minimatch@^10.2.2:
+minimatch@10.2.6, minimatch@^10.0.1, minimatch@^10.2.2:
   version "10.2.6"
   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-10.2.6.tgz#fd956bbe0b77241e9f15ac5dccb1c638060968ef"
   integrity sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==
@@ -3578,6 +3790,15 @@ msgpackr@^1.11.2:
   optionalDependencies:
     msgpackr-extract "^3.0.2"
 
+multimatch@8.0.0:
+  version "8.0.0"
+  resolved "https://registry.yarnpkg.com/multimatch/-/multimatch-8.0.0.tgz#b07bdd91469abb775e173bb00aa39fabe50acbf4"
+  integrity sha512-0D10M2/MnEyvoog7tmozlpSqL3HEU1evxUFa3v1dsKYmBDFSP1dLSX4CH2rNjpQ+4Fps8GKmUkCwiKryaKqd9A==
+  dependencies:
+    array-differ "^4.0.0"
+    array-union "^3.0.1"
+    minimatch "^10.2.2"
+
 mute-stream@^3.0.0:
   version "3.0.0"
   resolved "https://registry.yarnpkg.com/mute-stream/-/mute-stream-3.0.0.tgz#cd8014dd2acb72e1e91bb67c74f0019e620ba2d1"
@@ -3597,6 +3818,16 @@ negotiator@0.6.1:
   version "0.6.1"
   resolved "https://registry.yarnpkg.com/negotiator/-/negotiator-0.6.1.tgz#2b327184e8992101177b28563fb5e7102acd0ca9"
   integrity sha1-KzJxhOiZIQEXeyhWP7XnECrNDKk=
+
+ng-morph@^5.0.2:
+  version "5.0.2"
+  resolved "https://registry.yarnpkg.com/ng-morph/-/ng-morph-5.0.2.tgz#3dc9e0af163d590e9edef0eec1940d4d31db7ca7"
+  integrity sha512-qN61Nk4/+fuFrI+fL6wMQBeEWaHVtHOp0E6sTIxw/1X9anTe0kGyP5SRyZrqBzrllPQMvQ/9MpHEM1A8V44IoA==
+  dependencies:
+    jsonc-parser "3.3.1"
+    minimatch "10.2.6"
+    multimatch "8.0.0"
+    ts-morph "27.0.2"
 
 node-addon-api@^6.1.0:
   version "6.1.0"
@@ -3773,6 +4004,13 @@ parse5-sax-parser@^8.0.1:
   dependencies:
     parse5 "^8.1.1"
 
+parse5@^7.3.0:
+  version "7.3.0"
+  resolved "https://registry.yarnpkg.com/parse5/-/parse5-7.3.0.tgz#d7e224fa72399c7a175099f45fc2ad024b05ec05"
+  integrity sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==
+  dependencies:
+    entities "^6.0.0"
+
 parse5@^8.0.0, parse5@^8.1.1:
   version "8.1.1"
   resolved "https://registry.yarnpkg.com/parse5/-/parse5-8.1.1.tgz#d73eb52282024c921e9c5a19b870f53492e631b2"
@@ -3784,6 +4022,11 @@ parseurl@~1.3.3:
   version "1.3.3"
   resolved "https://registry.yarnpkg.com/parseurl/-/parseurl-1.3.3.tgz#9da19e7bee8d12dff0513ed5b76957793bc2e8d4"
   integrity sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==
+
+path-browserify@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/path-browserify/-/path-browserify-1.0.1.tgz#d98454a9c3753d5790860f16f68867b9e46be1fd"
+  integrity sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g==
 
 path-exists@^4.0.0:
   version "4.0.0"
@@ -4401,7 +4644,7 @@ sync-message-port@^1.0.0:
   resolved "https://registry.yarnpkg.com/sync-message-port/-/sync-message-port-1.2.0.tgz#4b0d622085f21496061037125dec61755d96e330"
   integrity sha512-gAQ9qrUN/UCypHtGFbbe7Rc/f9bzO88IwrG8TDo/aMKAApKyD6E3W4Cm0EfhfBb6Z6SKt59tTCTfD+n1xmAvMg==
 
-tinyglobby@0.2.17, tinyglobby@^0.2.15, tinyglobby@^0.2.17:
+tinyglobby@0.2.17, tinyglobby@^0.2.14, tinyglobby@^0.2.15, tinyglobby@^0.2.17:
   version "0.2.17"
   resolved "https://registry.yarnpkg.com/tinyglobby/-/tinyglobby-0.2.17.tgz#562a9a6c9eb2b3b123d39719f9af5bb44fcd7631"
   integrity sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==
@@ -4431,7 +4674,20 @@ ts-api-utils@^2.1.0, ts-api-utils@^2.5.0:
   resolved "https://registry.yarnpkg.com/ts-api-utils/-/ts-api-utils-2.5.0.tgz#4acd4a155e22734990a5ed1fe9e97f113bcb37c1"
   integrity sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==
 
-tslib@^2.1.0, tslib@^2.3.0, tslib@^2.4.0, tslib@^2.8.1:
+ts-morph@27.0.2:
+  version "27.0.2"
+  resolved "https://registry.yarnpkg.com/ts-morph/-/ts-morph-27.0.2.tgz#7b2fcce6822eeca3942fa6c601f159d5920b1422"
+  integrity sha512-fhUhgeljcrdZ+9DZND1De1029PrE+cMkIP7ooqkLRTrRLTqcki2AstsyJm0vRNbTbVCNJ0idGlbBrfqc7/nA8w==
+  dependencies:
+    "@ts-morph/common" "~0.28.1"
+    code-block-writer "^13.0.3"
+
+tslib@2.8.1:
+  version "2.8.1"
+  resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.8.1.tgz#612efe4ed235d567e8aba5f2a5fab70280ade83f"
+  integrity sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
+
+tslib@2.9.1, tslib@>=2.8.1, tslib@^2.1.0, tslib@^2.3.0, tslib@^2.4.0, tslib@^2.8.1:
   version "2.9.1"
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.9.1.tgz#8986213ba2f17f38ba39a7c43d0e565a9134ff5f"
   integrity sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==

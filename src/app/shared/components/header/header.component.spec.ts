@@ -1,15 +1,23 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { MatTabNavPanel } from '@angular/material/tabs';
-import { provideRouter, Router } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
+import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 import { of } from 'rxjs';
+import { ThemeService } from '../../services/theme.service';
 import { UiService } from '../../services/ui.service';
 import { HeaderComponent } from './header.component';
 
 @Component({ template: '', standalone: true })
 class BlankComponent { }
+
+@Component({
+  imports: [HeaderComponent, TuiRoot],
+  template: '<tui-root><app-header></app-header></tui-root>',
+})
+class HostComponent { }
 
 const tabs = [
   { content: 'ICONS', href: 'icons', label: 'MAIN.TABS.ICON' },
@@ -17,33 +25,50 @@ const tabs = [
 ];
 
 describe('HeaderComponent', () => {
-  let fixture: ComponentFixture<HeaderComponent>;
+  let fixture: ComponentFixture<HostComponent>;
+  let header: HeaderComponent;
 
   beforeEach(async () => {
+    localStorage.removeItem('tuiDark');
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent, MatIconTestingModule],
+      imports: [HostComponent],
       providers: [
         provideRouter([{ path: 'icons', component: BlankComponent }, { path: 'colors', component: BlankComponent }]),
+        provideTaiga(),
         provideTranslateService(),
-        { provide: UiService, useValue: { getMainTabs: () => of(tabs), getLanguageData: () => of([]) } }
+        { provide: UiService, useValue: { getMainTabs: () => of(tabs) } },
+        // The menu button and drawer only render on small screens, so these tests pin the viewport to small.
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: true, breakpoints: {} }) } }
       ]
     }).compileComponents();
-    fixture = TestBed.createComponent(HeaderComponent);
-    fixture.componentRef.setInput('tabPanel', { id: 'test-panel' } as MatTabNavPanel);
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    header = fixture.debugElement.query(By.directive(HeaderComponent)).componentInstance;
+  });
+
+  afterEach(() => localStorage.removeItem('tuiDark'));
+
+  it('renders the app bar with a menu button', () => {
+    expect(fixture.nativeElement.querySelector('tui-app-bar')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button[aria-label="APP.HEADER.MENU"]')).toBeTruthy();
+  });
+
+  it('keeps the drawer closed until the menu button opens it', () => {
+    expect(document.querySelector('nav[tuiNavigationNav]')).toBeNull();
+    header['open'].set(true);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(document.querySelectorAll('nav[tuiNavigationNav] a').length).toBe(2);
+    header['open'].set(false);
     fixture.detectChanges();
   });
 
-  it('renders a link per tab', () => {
-    expect(fixture.nativeElement.querySelectorAll('a[mat-tab-link]').length).toBe(2);
-  });
-
-  it('marks the tab that matches the current URL as active', async () => {
-    await TestBed.inject(Router).navigateByUrl('/colors');
-    fixture.detectChanges();
-    expect(fixture.componentInstance.activeTab()?.href).toBe('colors');
-  });
-
-  it('hides the language button when there is only one language', () => {
-    expect(fixture.nativeElement.querySelector('button[aria-label="APP.HEADER.TRANSLATE"]')).toBeNull();
+  it('switches the theme through the shared ThemeService', () => {
+    const theme = TestBed.inject(ThemeService);
+    theme.set('light');
+    expect(theme.mode()).toBe('light');
+    const button = fixture.nativeElement.querySelector('button[aria-label="APP.HEADER.THEME"]') as HTMLButtonElement;
+    button.click();
+    expect(theme.mode()).toBe('dark');
   });
 });

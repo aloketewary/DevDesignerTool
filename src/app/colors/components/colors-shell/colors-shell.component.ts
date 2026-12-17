@@ -13,6 +13,7 @@ export class ColorsShellComponent {
   readonly sections = [
     { path: 'inspector', label: 'Inspector' },
     { path: 'contrast', label: 'Contrast' },
+    { path: 'generator', label: 'Generator' },
     { path: 'material', label: 'Material palette' }
   ];
 }

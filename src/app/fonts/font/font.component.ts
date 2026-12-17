@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatIcon } from '@angular/material/icon';
-import { MatFormField, MatInput, MatPrefix } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
+import { TuiButton, TuiInput } from '@taiga-ui/core';
 import { SkeletonComponent } from '../../shared/components/skeleton/skeleton.component';
 import { StateMessageComponent } from '../../shared/components/state-message/state-message.component';
 import { UiService } from '../../shared/services/ui.service';
+import { fontId } from '../font-id';
 import { FontsData } from '../models/fonts-data';
 import { LazyFontDirective } from './lazy-font.directive';
 
@@ -15,7 +16,7 @@ import { LazyFontDirective } from './lazy-font.directive';
   templateUrl: './font.component.html',
   styleUrls: ['./font.component.scss'],
   imports: [
-    MatFormField, MatIcon, MatPrefix, MatInput, FormsModule, SkeletonComponent, StateMessageComponent, LazyFontDirective
+    TuiButton, TuiInput, FormsModule, RouterLink, SkeletonComponent, StateMessageComponent, LazyFontDirective
   ]
 })
 export class FontComponent {
@@ -37,6 +38,10 @@ export class FontComponent {
 
   getFontName(fontData: FontsData) {
     return `"${fontData.family}", ${fontData.category}`;
+  }
+
+  previewPath(fontData: FontsData) {
+    return `/fonts/${fontId(fontData.family)}`;
   }
 
   trackByFamily(_index: number, font: FontsData) {

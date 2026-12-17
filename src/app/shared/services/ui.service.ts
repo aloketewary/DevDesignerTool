@@ -12,6 +12,7 @@ import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { MainTabs } from '../model/main-tabs';
+import { AppStats } from '../model/app-stats';
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +34,9 @@ export class UiService {
       catchError(this.handleError)
     );
   }
+  public getAppStats(): Observable<AppStats> {
+    return this.http.get<AppStats>(this.config['APP_STATS_URL']).pipe(catchError(this.handleError));
+  }
   public getMainTabs(): Observable<MainTabs[]> {
     return this.http.get<MainTabs[]>(this.config['MAIN_TABS_URL']).pipe(catchError(this.handleError));
   }
@@ -52,6 +56,9 @@ export class UiService {
   }
   public getColorsData(): Observable<ColorsModel[]> {
     return this.http.get<ColorsModel[]>(this.config['COLORS_DATA_URL']).pipe(catchError(this.handleError));
+  }
+  public getPaletteData(): Observable<ColorsModel[]> {
+    return this.http.get<ColorsModel[]>(this.config['PALETTE_DATA_URL']).pipe(catchError(this.handleError));
   }
   public getLanguageData(): Observable<LanguageDataModel[]> {
     return of([]);

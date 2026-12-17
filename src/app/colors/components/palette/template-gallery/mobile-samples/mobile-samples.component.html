@@ -1,0 +1,128 @@
+<div class="grid">
+  <!-- Mobile app home: app bar, hero, alert list, mini FAB and bottom navigation -->
+  <figure class="preview">
+    <figcaption>Mobile app home</figcaption>
+    <div class="phone">
+      <header class="m-appbar">
+        <tui-icon aria-hidden="true" icon="@tui.menu" />
+        <span class="m-title">Dev Designer</span>
+        <tui-icon aria-hidden="true" icon="@tui.bell" />
+      </header>
+      <div class="m-body">
+        <div class="m-hero">
+          <span class="m-kicker">Today</span>
+          <strong>Ship with one palette</strong>
+          <p>Every screen uses the same colors.</p>
+          <span class="m-btn">Get started</span>
+        </div>
+        <div class="m-row"><span class="m-status ok"></span><span>Build passed</span></div>
+        <div class="m-row"><span class="m-status warn"></span><span>2 contrast warnings</span></div>
+        <div class="m-row"><span class="m-status err"></span><span>Export failed</span></div>
+      </div>
+      <span class="m-mini-fab" aria-hidden="true"><tui-icon icon="@tui.plus" /></span>
+      <nav class="m-nav" aria-hidden="true">
+        <tui-icon icon="@tui.house" />
+        <tui-icon icon="@tui.search" />
+        <tui-icon icon="@tui.heart" />
+        <tui-icon icon="@tui.user" />
+      </nav>
+    </div>
+  </figure>
+
+  <!-- Mobile sign in: form fields, error text, primary and text buttons -->
+  <figure class="preview">
+    <figcaption>Mobile sign in</figcaption>
+    <div class="phone">
+      <div class="m-login">
+        <span class="m-logo"><tui-icon aria-hidden="true" icon="@tui.palette" /></span>
+        <h3>Sign in</h3>
+        <div class="m-field"><span>Email</span><span class="m-input">name&#64;company.com</span></div>
+        <div class="m-field invalid"><span>Password</span><span class="m-input">••••</span></div>
+        <p class="m-error">Password must be at least 8 characters.</p>
+        <span class="m-btn full">Sign in</span>
+        <span class="m-link">Forgot password?</span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Mobile product grid: cards with price and add button -->
+  <figure class="preview">
+    <figcaption>Mobile product grid</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="m-title">Shop</span>
+        <tui-icon aria-hidden="true" icon="@tui.shopping-cart" />
+      </header>
+      <div class="m-grid">
+        @for (item of products; track item.name) {
+          <div class="m-card">
+            <div class="m-thumb"><tui-icon [icon]="'@tui.' + item.icon" aria-hidden="true" /></div>
+            <strong>{{item.name}}</strong>
+            <div class="m-price-row">
+              <span class="m-price">{{item.price}}</span>
+              <span class="m-add"><tui-icon aria-hidden="true" icon="@tui.plus" /></span>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </figure>
+
+  <!-- Mobile onboarding: illustration area, headline, primary action and page dots -->
+  <figure class="preview">
+    <figcaption>Mobile onboarding</figcaption>
+    <div class="phone">
+      <div class="m-art"><tui-icon aria-hidden="true" icon="@tui.sparkles" /></div>
+      <div class="m-login">
+        <h3>Design faster</h3>
+        <p class="m-muted">Pick a palette once and reuse it on every screen.</p>
+        <span class="m-btn full">Continue</span>
+        <span class="m-link">Skip for now</span>
+        <div class="m-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Mobile chat: message bubbles in two tones, composer with send action -->
+  <figure class="preview">
+    <figcaption>Mobile chat</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="m-title">Design team</span>
+        <tui-icon aria-hidden="true" icon="@tui.phone" />
+      </header>
+      <div class="m-chat">
+        <div class="bubble in">Is the palette ready for review?</div>
+        <div class="bubble out">Yes, every step is exported.</div>
+        <div class="bubble in">Check the danger button contrast.</div>
+        <div class="bubble out">All buttons pass AA.</div>
+      </div>
+      <div class="m-composer">
+        <span class="m-input grow">Message</span>
+        <span class="m-add"><tui-icon aria-hidden="true" icon="@tui.send" /></span>
+      </div>
+    </div>
+  </figure>
+
+  <!-- Mobile settings: section labels, rows with icons, toggles and a danger row -->
+  <figure class="preview">
+    <figcaption>Mobile settings</figcaption>
+    <div class="phone">
+      <header class="m-appbar slim">
+        <tui-icon aria-hidden="true" icon="@tui.arrow-left" />
+        <span class="m-title">Settings</span>
+      </header>
+      <div class="m-body">
+        <span class="m-section">Account</span>
+        <div class="m-row"><tui-icon aria-hidden="true" icon="@tui.user" /><span class="grow">Profile</span><tui-icon aria-hidden="true" icon="@tui.chevron-right" /></div>
+        <span class="m-section">Preferences</span>
+        <div class="m-row"><tui-icon aria-hidden="true" icon="@tui.moon" /><span class="grow">Dark mode</span><span class="m-toggle on"></span></div>
+        <div class="m-row"><tui-icon aria-hidden="true" icon="@tui.bell" /><span class="grow">Notifications</span><span class="m-toggle"></span></div>
+        <span class="m-section">Danger zone</span>
+        <div class="m-row danger"><tui-icon aria-hidden="true" icon="@tui.trash-2" /><span class="grow">Delete account</span></div>
+      </div>
+    </div>
+  </figure>
+</div>

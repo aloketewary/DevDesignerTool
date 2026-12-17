@@ -10,8 +10,7 @@ import { UiService } from '../../../shared/services/ui.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
 import { NgClass, UpperCasePipe, TitleCasePipe } from '@angular/common';
-import { MatIcon } from '@angular/material/icon';
-import { MatIconButton } from '@angular/material/button';
+import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
 export interface ColorCopyRow {
   label: string;
@@ -35,7 +34,7 @@ export interface ContrastInfo {
     selector: 'app-colors',
     templateUrl: './colors.component.html',
     styleUrls: ['./colors.component.scss'],
-    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, SkeletonComponent, StateMessageComponent, CopyRowsComponent]
+    imports: [NgClass, TuiIcon, TuiButton, UpperCasePipe, TitleCasePipe, SkeletonComponent, StateMessageComponent, CopyRowsComponent]
 })
 export class ColorsComponent {
   private uiService = inject(UiService);

@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { MatTabNavPanel } from '@angular/material/tabs';
 import { RouterOutlet } from '@angular/router';
+import { TuiRoot } from '@taiga-ui/core';
 import { HeaderComponent } from './shared/components/header/header.component';
+import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
 import { ThemeService } from './shared/services/theme.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HeaderComponent, MatTabNavPanel, RouterOutlet],
+  imports: [HeaderComponent, RouterOutlet, SidebarComponent, TuiRoot],
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']

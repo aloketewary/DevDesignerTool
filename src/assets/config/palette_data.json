@@ -1,0 +1,237 @@
+[
+  {
+    "color": "Primary",
+    "variations": [
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 50,
+        "hex": "#EEF0FF"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 75,
+        "hex": "#B3BAFF"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 100,
+        "hex": "#8A93FF"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 200,
+        "hex": "#5A67FF"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": true,
+        "weight": 300,
+        "hex": "#3340FF"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 400,
+        "hex": "#2431D1"
+      },
+      {
+        "color": "Primary",
+        "isPrimary": false,
+        "weight": 500,
+        "hex": "#1C2896"
+      }
+    ]
+  },
+  {
+    "color": "Success",
+    "variations": [
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 50,
+        "hex": "#EEF9EF"
+      },
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 75,
+        "hex": "#C3E8C7"
+      },
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 100,
+        "hex": "#9ED9A5"
+      },
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 200,
+        "hex": "#66BE72"
+      },
+      {
+        "color": "Success",
+        "isPrimary": true,
+        "weight": 300,
+        "hex": "#3FA34D"
+      },
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 400,
+        "hex": "#2F7F3B"
+      },
+      {
+        "color": "Success",
+        "isPrimary": false,
+        "weight": 500,
+        "hex": "#1E5C27"
+      }
+    ]
+  },
+  {
+    "color": "Warning",
+    "variations": [
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 50,
+        "hex": "#FFF9E6"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 75,
+        "hex": "#FFEDB0"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 100,
+        "hex": "#FFE083"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 200,
+        "hex": "#FFD049"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": true,
+        "weight": 300,
+        "hex": "#FFC107"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 400,
+        "hex": "#B58A05"
+      },
+      {
+        "color": "Warning",
+        "isPrimary": false,
+        "weight": 500,
+        "hex": "#7A5C00"
+      }
+    ]
+  },
+  {
+    "color": "Error",
+    "variations": [
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 50,
+        "hex": "#FDECEC"
+      },
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 75,
+        "hex": "#F9BDBB"
+      },
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 100,
+        "hex": "#F59D9A"
+      },
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 200,
+        "hex": "#EE6C67"
+      },
+      {
+        "color": "Error",
+        "isPrimary": true,
+        "weight": 300,
+        "hex": "#E63E37"
+      },
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 400,
+        "hex": "#B92E28"
+      },
+      {
+        "color": "Error",
+        "isPrimary": false,
+        "weight": 500,
+        "hex": "#7F1F1A"
+      }
+    ]
+  },
+  {
+    "color": "Neutral",
+    "variations": [
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 50,
+        "hex": "#EDF1F3"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 75,
+        "hex": "#C6D0D6"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 100,
+        "hex": "#A8B6BE"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 200,
+        "hex": "#8496A1"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": true,
+        "weight": 300,
+        "hex": "#607D8B"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 400,
+        "hex": "#455A64"
+      },
+      {
+        "color": "Neutral",
+        "isPrimary": false,
+        "weight": 500,
+        "hex": "#37474F"
+      }
+    ]
+  }
+]

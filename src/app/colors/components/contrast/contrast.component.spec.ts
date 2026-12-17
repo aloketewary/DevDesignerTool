@@ -1,5 +1,5 @@
+import { provideTaiga } from '@taiga-ui/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { ContrastComponent } from './contrast.component';
 
@@ -10,8 +10,9 @@ describe('ContrastComponent', () => {
 
   async function create(query: Record<string, string> = {}) {
     await TestBed.configureTestingModule({
-      imports: [ContrastComponent, MatIconTestingModule],
-      providers: [provideRouter([]), {
+      imports: [ContrastComponent],
+      providers: [
+        provideTaiga(),provideRouter([]), {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: { get: (name: string) => query[name] ?? null } } }
       }]

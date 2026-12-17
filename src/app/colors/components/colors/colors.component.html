@@ -24,7 +24,7 @@
                 [attr.aria-label]="matCol.color + ' ' + col.weight + ' ' + col.hex" [attr.aria-pressed]="col === selection()?.variation"
                 (click)="cardClicked(matCol.color, col)">
                 @if (col === selection()?.variation) {
-                  <mat-icon class="check" aria-hidden="true">check</mat-icon>
+                  <tui-icon class="check" icon="@tui.check" aria-hidden="true" />
                 }
                 <span class="weight">{{col.weight}}</span>
               </button>
@@ -40,9 +40,7 @@
             <span class="detail-name">{{sel.name | titlecase}} {{sel.variation.weight}}</span>
             <span class="detail-hex">{{sel.variation.hex | uppercase}}</span>
           </div>
-          <button mat-icon-button type="button" (click)="clearSelection()" aria-label="Close details">
-            <mat-icon>close</mat-icon>
-          </button>
+          <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" (click)="clearSelection()" aria-label="Close details"></button>
         </header>
         <div class="detail-body">
           <app-copy-rows [rows]="copyRows()" />

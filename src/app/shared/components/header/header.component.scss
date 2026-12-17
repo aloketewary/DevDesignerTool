@@ -1,163 +1,19 @@
-:host {
-  display: block;
-  flex: none;
-}
-
-.app-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'brand actions'
-    'tabs tabs';
-  align-items: center;
-  padding: 0 12px 0 16px;
-  background: var(--app-surface);
-  color: var(--app-text);
-  border-bottom: 1px solid var(--app-border);
-
-  @media (min-width: 960px) {
-    height: 64px;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'brand tabs actions';
-    column-gap: 24px;
-    padding: 0 20px;
-  }
-}
-
+/* Top bar title, at the start of the bar. */
 .brand {
-  grid-area: brand;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 56px;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-  border-radius: var(--app-radius-control);
-  transition: color var(--app-motion-fast) ease;
-
-  &:hover {
-    color: var(--app-accent);
-  }
-
-  @media (min-width: 960px) {
-    height: 64px;
-  }
+  margin-inline-start: 1rem;
+  font-weight: 700;
+  color: var(--tui-text-primary);
 }
 
-.brand-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  height: 22px;
-
-  i {
-    width: 5px;
-    height: 20px;
-    border-radius: 2px;
-    background: var(--app-accent);
-
-    &:nth-child(2) {
-      height: 14px;
-      background: var(--mat-sys-tertiary);
-    }
-
-    &:nth-child(3) {
-      height: 9px;
-      background: var(--app-text-muted);
-    }
-  }
-}
-
-.brand-name {
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.app-tabs {
-  grid-area: tabs;
-  min-width: 0;
-  min-height: 44px;
-  margin: 0 -12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  --mat-tab-nav-bar-divider-height: 0;
-  --mat-tab-divider-height: 0;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 960px) {
-    height: 64px;
-    margin: 0;
-  }
-}
-
-.app-actions {
-  grid-area: actions;
+/* Drawer navigation: a vertical list of full-width links. */
+nav[tuiNavigationNav] {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-
-  :is(button, a)[mat-icon-button] {
-    width: 36px;
-    height: 36px;
-    color: var(--app-text-muted);
-    transition:
-      background-color var(--app-motion-fast) ease,
-      color var(--app-motion-fast) ease;
-
-    &:hover {
-      background: var(--app-surface-sunken);
-      color: var(--app-accent);
-    }
-  }
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
 }
 
-.version {
-  margin-right: 4px;
-  padding: 4px 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  background: var(--app-surface-sunken);
-  color: var(--app-text-muted);
-  font-family: var(--app-font-mono);
-  font-size: 11px;
-  line-height: 1;
-}
-
-.show-sm {
-  display: none;
-}
-
-@media (max-width: 959px) {
-  .hide-sm {
-    display: none !important;
-  }
-
-  .show-sm {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 359px) {
-  .app-bar {
-    padding-right: 8px;
-    padding-left: 12px;
-  }
-
-  .brand-name {
-    font-size: 14px;
-  }
-
-  .app-actions {
-    gap: 0;
-  }
+nav[tuiNavigationNav] > a[tuiButton] {
+  inline-size: 100%;
+  justify-content: flex-start;
 }

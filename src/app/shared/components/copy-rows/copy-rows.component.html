@@ -3,6 +3,6 @@
     [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.label">
     <span class="row-label">{{row.label}}</span>
     <span class="row-value">{{row.value}}</span>
-    <mat-icon class="row-icon" aria-hidden="true">{{copiedLabel() === row.label ? 'check' : 'content_copy'}}</mat-icon>
+    <tui-icon class="row-icon" aria-hidden="true" [icon]="copiedLabel() === row.label ? '@tui.check' : '@tui.copy'" />
   </button>
 }

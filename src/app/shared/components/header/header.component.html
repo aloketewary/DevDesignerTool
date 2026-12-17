@@ -1,71 +1,74 @@
-<header class="app-bar">
-  <a class="brand" routerLink="/" [attr.aria-label]="'APP.NAME' | translate">
-    <span class="brand-mark" aria-hidden="true">
-      <i></i><i></i><i></i>
-    </span>
-    <span class="brand-name">{{'APP.NAME' | translate}}</span>
-  </a>
+<tui-app-bar size="m">
+  @if (small()) {
+    <button
+      tuiIconButton
+      type="button"
+      appearance="flat"
+      iconStart="@tui.menu"
+      tuiSlot="start"
+      [attr.aria-label]="'APP.HEADER.MENU' | translate"
+      [title]="'APP.HEADER.MENU' | translate"
+      (click)="open.set(true)"
+    ></button>
+  }
 
-  <nav mat-tab-nav-bar class="app-tabs" [tabPanel]="tabPanel()" aria-label="Sections">
-    @for (tab of tabs(); track tab.href) {
-      <a mat-tab-link [routerLink]="'/' + tab.href" [active]="activeTab() === tab">
-        {{tab.label | translate}}
+  <span tuiSlot="start" tuiTitle class="brand">{{ 'APP.NAME' | translate }}</span>
+
+  <span tuiBadge appearance="neutral" size="s" tuiSlot="end">v{{ appVersion }}</span>
+
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    tuiSlot="end"
+    [iconStart]="theme.mode() === 'dark' ? '@tui.sun' : '@tui.moon'"
+    [attr.aria-label]="'APP.HEADER.THEME' | translate"
+    [title]="'APP.HEADER.THEME' | translate"
+    (click)="theme.toggle()"
+  ></button>
+</tui-app-bar>
+
+@if (small()) {
+  <tui-drawer *tuiPopup="open()" direction="end" [overlay]="true" (click.self)="open.set(false)">
+    <header>
+      <h2 tuiHeader>
+        <div tuiTitle>{{ 'APP.HEADER.NAVIGATION' | translate }}</div>
+        <button
+          tuiIconButton
+          type="button"
+          appearance="flat"
+          iconStart="@tui.x"
+          [attr.aria-label]="'APP.HEADER.CLOSE' | translate"
+          (click)="open.set(false)"
+        ></button>
+      </h2>
+    </header>
+
+    <nav tuiNavigationNav [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
+      @for (tab of tabs(); track tab.href) {
+        <a
+          tuiButton
+          #active="routerLinkActive"
+          routerLink="/{{ tab.href }}"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          size="l"
+          [appearance]="active.isActive ? 'primary' : 'flat'"
+          [iconStart]="iconFor(tab.href)"
+          (click)="open.set(false)"
+        >
+          {{ tab.label | translate }}
+        </a>
+      }
+    </nav>
+
+    <footer>
+      <a tuiButton appearance="flat" iconStart="@tui.github" href="https://github.com/aloketewary/DevDesignerTool" target="_blank" rel="noopener">
+        {{ 'APP.HEADER.GITHUB' | translate }}
       </a>
-    }
-  </nav>
-
-  <div class="app-actions">
-    <span class="version hide-sm" [matTooltip]="'APP.HEADER.VERSION' | translate">v{{appVersion}}</span>
-    @if (languageList().length > 1) {
-      <button mat-icon-button class="hide-sm" [matMenuTriggerFor]="translationMenu"
-        [matTooltip]="'APP.HEADER.TRANSLATE' | translate" [attr.aria-label]="'APP.HEADER.TRANSLATE' | translate">
-        <mat-icon>translate</mat-icon>
-      </button>
-    }
-    <button mat-icon-button (click)="changeTheme()" [matTooltip]="'APP.HEADER.THEME' | translate"
-      [attr.aria-label]="'APP.HEADER.THEME' | translate">
-      <mat-icon>{{theme.mode() === 'dark' ? 'light_mode' : 'dark_mode'}}</mat-icon>
-    </button>
-    <a mat-icon-button class="hide-sm" target="_blank" rel="noopener" href="https://twitter.com/aloketewary"
-      [matTooltip]="'APP.HEADER.TWITTER' | translate" [attr.aria-label]="'APP.HEADER.TWITTER' | translate">
-      <mat-icon svgIcon="twitter"></mat-icon>
-    </a>
-    <a mat-icon-button class="hide-sm" target="_blank" rel="noopener" href="https://github.com/aloketewary/DevDesignerTool"
-      [matTooltip]="'APP.HEADER.GITHUB' | translate" [attr.aria-label]="'APP.HEADER.GITHUB' | translate">
-      <mat-icon svgIcon="github-circle"></mat-icon>
-    </a>
-    <button mat-icon-button class="show-sm" [matMenuTriggerFor]="responsiveMenu" aria-label="More">
-      <mat-icon>more_vert</mat-icon>
-    </button>
-  </div>
-</header>
-
-<mat-menu #translationMenu="matMenu">
-  @for (language of languageList(); track language) {
-    <button mat-menu-item (click)="selectLanguage(language.code)">
-      <mat-icon>{{language.code === currentLang() ? 'check' : ''}}</mat-icon>
-      <span>{{language.name}}</span>
-    </button>
-  }
-</mat-menu>
-
-<mat-menu #responsiveMenu="matMenu">
-  <button mat-menu-item disabled>
-    <mat-icon>info</mat-icon>
-    <span>{{'APP.HEADER.VERSION' | translate}} <strong>v{{appVersion}}</strong></span>
-  </button>
-  @if (languageList().length > 1) {
-    <button mat-menu-item [matMenuTriggerFor]="translationMenu">
-      <mat-icon>translate</mat-icon>
-      <span>{{'APP.HEADER.TRANSLATE' | translate}}</span>
-    </button>
-  }
-  <a target="_blank" rel="noopener" mat-menu-item href="https://twitter.com/aloketewary">
-    <mat-icon svgIcon="twitter"></mat-icon>
-    <span>{{'APP.HEADER.TWITTER' | translate}}</span>
-  </a>
-  <a target="_blank" rel="noopener" mat-menu-item href="https://github.com/aloketewary/DevDesignerTool">
-    <mat-icon svgIcon="github-circle"></mat-icon>
-    <span>{{'APP.HEADER.GITHUB' | translate}}</span>
-  </a>
-</mat-menu>
+      <a tuiButton appearance="flat" href="https://twitter.com/aloketewary" target="_blank" rel="noopener">
+        {{ 'APP.HEADER.TWITTER' | translate }}
+      </a>
+    </footer>
+  </tui-drawer>
+}

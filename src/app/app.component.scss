@@ -2,37 +2,60 @@
   display: block;
   min-height: 100%;
 }
+
+/* Header across the top; sidebar and content share the rest. The sidebar column is dropped below 960px. */
 .app-shell {
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
-  background: var(--app-background);
+  background: transparent;
   color: var(--app-text);
 }
+
 app-header {
-  flex: none;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  // Named so the route crossfade leaves the shell in place.
+  view-transition-name: app-header;
 }
+
+app-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  min-block-size: 0;
+  view-transition-name: app-sidebar;
+}
+
 .app-content {
-  flex: 1 1 auto;
-  min-height: 0;
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
   flex-direction: column;
+  min-block-size: 0;
   overflow: auto;
   outline: none;
   overscroll-behavior: contain;
-  background: var(--app-background);
+  background: transparent;
 }
-.app-panel {
+
+.app-content > :not(router-outlet) {
+  display: block;
   flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  > :not(router-outlet) {
-    display: block;
-    flex: 1 0 auto;
+}
+
+@media (max-width: 959.98px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-content {
+    grid-column: 1;
   }
 }
+
 .skip-link {
   position: absolute;
   top: 8px;

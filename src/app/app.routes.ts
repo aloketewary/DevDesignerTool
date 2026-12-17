@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/icons', pathMatch: 'full' },
+  {
+    path: '',
+    title: 'Dashboard',
+    loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
+  },
   {
     path: 'icons',
     title: 'Icons',
@@ -11,6 +15,11 @@ export const routes: Routes = [
     path: 'fonts',
     title: 'Fonts',
     loadComponent: () => import('./fonts/font/font.component').then(m => m.FontComponent)
+  },
+  {
+    path: 'fonts/:fontId',
+    title: 'Font preview',
+    loadComponent: () => import('./fonts/preview/font-preview.component').then(m => m.FontPreviewComponent)
   },
   {
     path: 'palletes',
@@ -38,11 +47,21 @@ export const routes: Routes = [
         loadComponent: () => import('./colors/components/contrast/contrast.component').then(m => m.ContrastComponent)
       },
       {
+        path: 'generator',
+        title: 'Color generator',
+        loadComponent: () => import('./colors/components/generator/generator.component').then(m => m.GeneratorComponent)
+      },
+      {
         path: 'material',
         title: 'Material palette',
         loadComponent: () => import('./colors/components/colors/colors.component').then(m => m.ColorsComponent)
       }
     ]
+  },
+  {
+    path: 'palette',
+    title: 'Palette',
+    loadComponent: () => import('./colors/components/palette/palette.component').then(m => m.PaletteComponent)
   },
   {
     path: 'templates',

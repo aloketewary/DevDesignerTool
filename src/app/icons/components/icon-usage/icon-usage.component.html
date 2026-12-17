@@ -1,30 +1,36 @@
-<mat-list class="icon-usage">
-  <h3 matSubheader>Icons and usage</h3>
-  @for (row of rows(); track $index) {
-    <mat-list-item class="usage-row">
-      @if (isFontAwesome()) {
-        <span [innerHTML]="faMarkup()" matListItemIcon></span>
-      } @else {
-        <mat-icon color="primary" matListItemIcon>{{icon().ligature}}</mat-icon>
-      }
-      <span matListItemTitle [class.usage-strong]="row.strong">{{row.title}}</span>
-      <span matListItemLine>{{row.hint}}</span>
-      <button mat-icon-button matListItemMeta type="button" (click)="copy(row.copyValue)"
-        [matTooltip]="'APP.COPY.TEXT' | translate" [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.hint">
-        <mat-icon>content_copy</mat-icon>
-      </button>
-    </mat-list-item>
-  }
+<section class="icon-usage" aria-label="Icon usage">
+  <h3 class="group-title">Icons and usage</h3>
+  <ul class="usage-list">
+    @for (row of rows(); track $index) {
+      <li tuiCell="m" class="usage-row">
+        <span class="usage-glyph" aria-hidden="true">
+          @if (isFontAwesome()) {
+            <span [innerHTML]="faMarkup()"></span>
+          } @else {
+            <i class="material-icons">{{icon().ligature}}</i>
+          }
+        </span>
+        <span tuiTitle class="usage-text" [class.usage-strong]="row.strong">
+          {{row.title}}
+          <span class="usage-hint">{{row.hint}}</span>
+        </span>
+        <button tuiIconButton type="button" appearance="flat" iconStart="@tui.copy" [tuiHint]="'APP.COPY.TEXT' | translate"
+          [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.hint" (click)="copy(row.copyValue)"></button>
+      </li>
+    }
+  </ul>
   @if (!isFontAwesome()) {
-    <h3 matSubheader>Assets</h3>
-    <mat-list-item class="usage-row">
-      <mat-icon matListItemIcon>note</mat-icon>
-      <span matListItemTitle>Download .svg file</span>
-      <span matListItemLine>svg are best for responsiveness</span>
-      <button mat-icon-button matListItemMeta type="button" (click)="downloadSvg()"
-        [matTooltip]="'APP.DOWNLOAD.SVG' | translate" [attr.aria-label]="'APP.DOWNLOAD.SVG' | translate">
-        <mat-icon>file_download</mat-icon>
-      </button>
-    </mat-list-item>
+    <h3 class="group-title">Assets</h3>
+    <ul class="usage-list">
+      <li tuiCell="m" class="usage-row">
+        <span class="usage-glyph" aria-hidden="true"><tui-icon icon="@tui.file" /></span>
+        <span tuiTitle class="usage-text">
+          Download .svg file
+          <span class="usage-hint">svg are best for responsiveness</span>
+        </span>
+        <button tuiIconButton type="button" appearance="flat" iconStart="@tui.download" [tuiHint]="'APP.DOWNLOAD.SVG' | translate"
+          [attr.aria-label]="'APP.DOWNLOAD.SVG' | translate" (click)="downloadSvg()"></button>
+      </li>
+    </ul>
   }
-</mat-list>
+</section>

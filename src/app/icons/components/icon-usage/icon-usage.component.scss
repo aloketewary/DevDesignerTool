@@ -3,19 +3,26 @@
 }
 
 .icon-usage {
-  padding: 0;
+  display: block;
+}
 
-  h3[matSubheader] {
-    min-height: 36px;
-    padding: 8px 12px 0;
-    color: var(--app-text-muted);
-    font-family: var(--app-font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
+.group-title {
+  min-height: 36px;
+  margin: 0;
+  padding: 12px 16px 0;
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.usage-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .usage-row {
@@ -24,30 +31,33 @@
   &:last-child {
     border-bottom: 0;
   }
+}
 
-  [matListItemTitle] {
-    overflow-wrap: anywhere;
+.usage-glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  flex: 0 0 28px;
+  color: var(--mat-sys-primary);
+  font-size: 22px;
+
+  tui-icon {
+    font-size: 20px;
   }
+}
 
-  [matListItemIcon] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--mat-sys-primary);
-  }
+.usage-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
 
-  button[mat-icon-button] {
-    color: var(--app-text-muted);
-
-    &:hover {
-      color: var(--mat-sys-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--app-focus-ring);
-      outline-offset: 2px;
-    }
-  }
+.usage-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--app-text-muted);
+  font-size: 12px;
 }
 
 .usage-strong {

@@ -2,16 +2,12 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatIconButton } from '@angular/material/button';
-import { MatCard, MatCardContent } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { MatFormField, MatInput, MatSuffix } from '@angular/material/input';
-import { MatActionList, MatListItem, MatListItemLine, MatListItemTitle } from '@angular/material/list';
-import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatToolbar } from '@angular/material/toolbar';
-import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
+import { TuiSheetDialog } from '@taiga-ui/addon-mobile';
+import {
+  TuiButton, TuiCell, TuiDataList, TuiDropdown, TuiDropdownOpen, TuiHint, TuiInput, TuiOption, TuiTextfield, TuiTitle
+} from '@taiga-ui/core';
+import { TuiCardMedium, TuiHeader } from '@taiga-ui/layout';
 import { map } from 'rxjs';
 import { ConfigLoaderService } from '../../../config-loader.service';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
@@ -19,7 +15,6 @@ import { StateMessageComponent } from '../../../shared/components/state-message/
 import { UiService } from '../../../shared/services/ui.service';
 import { filterByTerm } from '../../../shared/utils/search';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
-import { IconBottomSheetComponent } from '../icon-bottom-sheet/icon-bottom-sheet.component';
 import { IconUsageComponent } from '../icon-usage/icon-usage.component';
 
 @Component({
@@ -28,14 +23,13 @@ import { IconUsageComponent } from '../icon-usage/icon-usage.component';
   templateUrl: './icon.component.html',
   styleUrls: ['./icon.component.scss'],
   imports: [
-    MatCard, MatCardContent, MatActionList, MatListItem, MatListItemTitle, MatListItemLine, MatToolbar,
-    MatIcon, MatIconButton, MatTooltip, MatFormField, MatInput, MatSuffix, FormsModule,
-    MatMenuTrigger, MatMenu, MatMenuItem, TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent
+    TuiCardMedium, TuiHeader, TuiTitle, TuiButton, TuiCell, TuiHint, TuiTextfield, TuiInput, FormsModule,
+    TuiDropdown, TuiDropdownOpen, TuiDataList, TuiOption, TuiSheetDialog,
+    TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent
   ]
 })
 export class IconComponent {
   private uiService = inject(UiService);
-  private bottomSheet = inject(MatBottomSheet);
   private config = inject(ConfigLoaderService).getConfigData();
 
   readonly isSmallDevice = toSignal(
@@ -58,6 +52,11 @@ export class IconComponent {
 
   selectedIcon = signal<IconsProperty>(new IconsProperty());
   searchVal = signal('');
+  /** Collection picker dropdown on small screens. */
+  readonly menuOpen = signal(false);
+  /** Bottom sheet with the usage details on small screens. */
+  readonly sheetOpen = signal(false);
+  readonly sheetOptions = computed(() => ({ label: this.selectedIcon().name || this.selectedIcon().ligature }));
 
   readonly isFontAwesomeList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_FA']);
   readonly isMdiList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MDI']);
@@ -66,6 +65,9 @@ export class IconComponent {
   readonly categories = computed(() => (this.iconData.hasValue() ? this.iconData.value() : [])
     .map(category => ({ ...category, icons: filterByTerm(category.icons, ['keywords', 'name', 'ligature'], this.searchVal()) }))
     .filter(category => category.icons.length > 0));
+
+  /** Icons visible after the search filter, shown in the page header. */
+  readonly totalIcons = computed(() => this.categories().reduce((sum, category) => sum + category.icons.length, 0));
 
   selectList(list: IconsList) {
     this.selectedIcon.set(new IconsProperty());
@@ -76,7 +78,7 @@ export class IconComponent {
     const next = this.selectedIcon() !== icon ? icon : new IconsProperty();
     this.selectedIcon.set(next);
     if (next.name && this.isSmallDevice()) {
-      this.bottomSheet.open(IconBottomSheetComponent, { data: { icon: next, listFor: this.selectedIconList() } });
+      this.sheetOpen.set(true);
     }
   }
 }

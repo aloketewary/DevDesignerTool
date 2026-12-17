@@ -1,12 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import {
-  MatListItem, MatListItemIcon, MatListItemLine, MatListItemMeta, MatListItemTitle, MatListSubheaderCssMatStyler,
-  MatList
-} from '@angular/material/list';
-import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
+import { TuiButton, TuiCell, TuiHint, TuiIcon, TuiTitle } from '@taiga-ui/core';
 import { ConfigLoaderService } from '../../../config-loader.service';
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
@@ -26,10 +20,7 @@ export interface UsageRow {
   selector: 'app-icon-usage',
   templateUrl: './icon-usage.component.html',
   styleUrls: ['./icon-usage.component.scss'],
-  imports: [
-    MatList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine,
-    MatListItemMeta, MatIcon, MatIconButton, MatTooltip, TranslatePipe
-  ]
+  imports: [TuiButton, TuiCell, TuiHint, TuiIcon, TuiTitle, TranslatePipe]
 })
 export class IconUsageComponent {
   private config = inject(ConfigLoaderService).getConfigData();

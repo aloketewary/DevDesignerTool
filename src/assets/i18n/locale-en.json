@@ -18,7 +18,47 @@
             "TRANSLATE": "Change language",
             "THEME": "Change theme",
             "TWITTER": "Twitter",
-            "GITHUB": "GitHub"
+            "GITHUB": "GitHub",
+            "MENU": "Open menu",
+            "CLOSE": "Close menu",
+            "NAVIGATION": "Sections",
+            "SECTIONS": "Main sections",
+            "COLLAPSE": "Collapse",
+            "EXPAND": "Expand"
+        }
+    },
+    "DASHBOARD": {
+        "EYEBROW": "Workspace / Overview",
+        "SECTIONS": "Tools",
+        "HINT": "Press 1 to 4 to open a tool, or use the arrow keys to move between tools",
+        "RECENT": "Recently opened",
+        "PREVIEW": {
+            "ICONS": "{{count}} icons across {{libraries}} libraries",
+            "FONTS": "{{count}} font families",
+            "COLORS": "{{count}} palettes, sample swatches",
+            "ABOUT": "Latest release"
+        },
+        "KPI": {
+            "SECTION": "Key figures",
+            "ICONS": "Icons",
+            "LIBRARIES": "Icon libraries",
+            "FONTS": "Font families",
+            "COLORS": "Color palettes"
+        },
+        "PILL": {
+            "READY": "Ready",
+            "PENDING": "Pending"
+        },
+        "TITLE": "Choose a tool",
+        "INTRO": "Find icons, fonts, and colors for your interface, check contrast, and copy what you need into your project.",
+        "OPEN": "Open",
+        "OPEN_NAMED": "Open {{name}}",
+        "SCREENS": {
+            "ICONS": "Search icons across libraries and copy the ones you need.",
+            "FONTS": "Preview font families before you choose one.",
+            "COLORS": "Inspect colors and check contrast between text and background.",
+            "PALETTE": "Preview a palette on sample mobile and desktop screens.",
+            "ABOUT": "Read the changelog and project details."
         }
     },
     "COLORS": {
@@ -33,8 +73,10 @@
             "FONT": "Fonts",
             "ICON": "Icons",
             "PALLETE": "Pallete",
+            "PALETTE": "Palette",
             "TEMPLATES": "Templates",
-            "ABOUT": "About"
+            "ABOUT": "About",
+            "DASHBOARD": "Dashboard"
         }
     },
     "ICONS": {
@@ -46,10 +88,76 @@
     },
     "ABOUT": {
         "CHANGELOG": {
-            "CAPTION": "Changelog"
+            "CAPTION": "Changelog",
+            "ERROR": {
+                "HEADING": "Could not load the changelog",
+                "TEXT": "Check your connection, then try again.",
+                "RETRY": "Retry"
+            },
+            "EMPTY": {
+                "HEADING": "No changes recorded yet",
+                "TEXT": "Release notes will appear here."
+            }
         },
         "SUBTITLE": {
             "TEXT": "Created to help faster development in apps..."
+        },
+        "HEART_LABEL": "love",
+        "LOADING": "Loading changelog"
+    },
+    "FONTS_PREVIEW": {
+        "BACK": "All fonts",
+        "GENERATE": "Generate colors",
+        "DOCUMENT": "Font preview pages",
+        "SPECIMEN": "Specimen",
+        "PAGE_OF": "Page {{current}} of {{total}}",
+        "LAYOUT": {
+            "POSTER": "Poster",
+            "SPLIT": "Split",
+            "CENTERED": "Centered",
+            "EDITORIAL": "Editorial"
+        },
+        "SAMPLE": {
+            "DISPLAY": "Bold type",
+            "HEADING": "Make a statement",
+            "SUBHEADING": "A short subheading that leads the reader in",
+            "BODY": "Body text is set at a comfortable size, so longer passages stay easy to read across the page.",
+            "CAPTION": "Caption · Details and dates",
+            "BUTTON": "Get started"
+        },
+        "ROLE": {
+            "DISPLAY": "Display",
+            "HEADING": "Heading",
+            "SUBHEADING": "Subheading",
+            "BODY": "Body",
+            "CAPTION": "Caption",
+            "BUTTON": "Button"
+        },
+        "DETAILS": {
+            "CATEGORY": "Category",
+            "WEIGHTS": "Weights",
+            "SCRIPTS": "Scripts",
+            "CHARACTER_SET": "Character set",
+            "UPPERCASE": "Uppercase",
+            "LOWERCASE": "Lowercase",
+            "NUMERALS": "Numerals",
+            "PUNCTUATION": "Punctuation",
+            "PARAGRAPH": "Sample paragraph",
+            "SIZE_SCALE": "Size scale",
+            "LINE_HEIGHT": "Line height"
+        },
+        "COLORS": "Generated colors",
+        "LOADING": "Loading font preview",
+        "NO_FILE": "This family has no regular font file in the catalog, so the preview uses a fallback font.",
+        "ERROR": {
+            "HEADING": "Could not load this font",
+            "DESCRIPTION": "The font list failed to load. Check your connection and try again."
+        },
+        "RETRY": "Retry",
+        "NOT_FOUND": {
+            "HEADING": "Font not found",
+            "DESCRIPTION": "No font in the list matches this link. Choose a font from the Fonts screen.",
+            "ACTION": "Back to fonts"
         }
     }
 }

@@ -1,10 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatError, MatFormField, MatHint, MatInput, MatLabel } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TuiButton, TuiError, TuiInput } from '@taiga-ui/core';
 import { catchError, map, of } from 'rxjs';
 import { CopyRowsComponent } from '../../../shared/components/copy-rows/copy-rows.component';
 import { UiService } from '../../../shared/services/ui.service';
@@ -23,7 +21,7 @@ const DEFAULT_COLOR = '#9575CD';
   selector: 'app-color-inspector',
   templateUrl: './inspector.component.html',
   styleUrls: ['./inspector.component.scss'],
-  imports: [FormsModule, MatFormField, MatLabel, MatInput, MatError, MatHint, MatIcon, MatIconButton, MatButton, CopyRowsComponent, RouterLink]
+  imports: [FormsModule, TuiError, TuiInput, TuiButton, CopyRowsComponent, RouterLink]
 })
 export class InspectorComponent {
   private router = inject(Router);

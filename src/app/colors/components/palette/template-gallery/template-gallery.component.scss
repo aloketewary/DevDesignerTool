@@ -1,0 +1,46 @@
+// Colors come from the --c-* custom properties set on .gallery. Screens are split into mobile and
+// desktop components to keep each stylesheet small.
+:host {
+  display: block;
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  color: var(--c-text-primary);
+}
+
+// Motion for the sample screens. They are separate components, so these rules reach them through ::ng-deep.
+// Colors ease when the palette or dark mode changes.
+:host ::ng-deep .preview,
+:host ::ng-deep .preview * {
+  transition:
+    background-color 280ms ease,
+    color 280ms ease,
+    border-color 280ms ease;
+}
+
+// Each screen rises into view as it scrolls in. Scroll-driven timelines ignore duration, so this is limited
+// to browsers that support them and to users who allow motion.
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :host ::ng-deep .preview {
+      animation: sample-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+@keyframes sample-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

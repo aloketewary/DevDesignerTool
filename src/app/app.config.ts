@@ -1,3 +1,4 @@
+import { provideTaiga } from "@taiga-ui/core";
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig, inject, isDevMode, provideAppInitializer, provideZonelessChangeDetection
@@ -5,7 +6,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter, TitleStrategy, withViewTransitions } from '@angular/router';
 import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { routes } from './app.routes';
@@ -22,7 +23,7 @@ function getInitialLanguage(): string {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(routes, withViewTransitions()),
     { provide: TitleStrategy, useExisting: AppTitleStrategy },
     provideHttpClient(withInterceptors([cachingInterceptor])),
     provideTranslateService({ loader: provideTranslateLoader(TranslationLoader), lang: getInitialLanguage() }),
@@ -41,6 +42,7 @@ export const appConfig: ApplicationConfig = {
       inject(MatIconRegistry).addSvgIconSet(
         inject(DomSanitizer).bypassSecurityTrustResourceUrl('./assets/icons/mdi.svg')
       );
-    })
-  ]
+    }),
+        provideTaiga()
+    ]
 };

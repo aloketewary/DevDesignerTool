@@ -1,0 +1,67 @@
+<div class="inner-content">
+  <div class="generator">
+    <header class="toolbar">
+      <div class="intro">
+        <h1 class="page-title">Color generator</h1>
+        <p class="hint">Random brand and semantic scales from 50 to 900, plus role tokens. Export them for Android, Flutter, CSS or design tokens.</p>
+      </div>
+      <div class="actions">
+        <button tuiButton type="button" appearance="secondary" iconStart="@tui.shuffle" (click)="shuffle()">Shuffle</button>
+        <button tuiButton type="button" appearance="primary" iconStart="@tui.palette" (click)="useInPalette()">Use in palette</button>
+        <button tuiIconButton type="button" appearance="primary" class="select-fab" iconStart="@tui.pipette" aria-label="Pick primary color" (click)="primaryPicker.click()"></button>
+        <input #primaryPicker type="color" class="visually-hidden" tabindex="-1" aria-hidden="true" value="#3340ff"
+          (change)="pickPrimary(primaryPicker.value)" />
+      </div>
+    </header>
+
+    <div class="families">
+      @for (family of families(); track family.name) {
+        <section class="family-card" [attr.aria-label]="family.name + ' scale'">
+          <h2 class="family-title">{{family.name}}</h2>
+          <ul class="step-list" [attr.aria-label]="family.name + ' steps'">
+            @for (row of family.rows; track row.label) {
+              <li class="step">
+                <span class="swatch" [style.background-color]="row.hex">
+                  @for (badge of row.badges; track badge.label) {
+                    <span class="badge" [style.color]="badge.textColor">
+                      <span class="sample" aria-hidden="true">Aa</span>
+                      <span>{{badge.ratio}}</span>
+                      <span class="level">{{badge.level}}</span>
+                    </span>
+                  }
+                </span>
+                <span class="meta">
+                  <span class="step-name">{{row.label}}</span>
+                  <span class="step-value">{{row.hex | uppercase}}</span>
+                  <span class="step-value">{{row.rgbText}}</span>
+                </span>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <section class="export" aria-labelledby="export-title">
+      <h2 id="export-title" class="section-title">Export</h2>
+      <div class="export-actions" role="group" aria-label="Export">
+        @for (option of formats; track option.key) {
+          <button tuiButton type="button" appearance="outline" iconStart="@tui.download" [attr.aria-label]="'Download ' + option.label" (click)="download(option.key)">{{option.label}}</button>
+        }
+      </div>
+      <div class="format-tabs" role="group" aria-label="Preview format">
+        @for (option of formats; track option.key) {
+          <button type="button" class="format" [attr.aria-pressed]="option.key === format()" (click)="selectFormat(option.key)">
+            {{option.label}}
+          </button>
+        }
+      </div>
+      <div class="export-actions">
+        <button tuiButton type="button" appearance="outline" iconStart="@tui.copy" (click)="copy()">Copy {{exportFile().fileName}}</button>
+      </div>
+      <pre class="code" tabindex="0" aria-label="Export preview"><code>{{exportText()}}</code></pre>
+    </section>
+
+    <app-reference-palette />
+  </div>
+</div>

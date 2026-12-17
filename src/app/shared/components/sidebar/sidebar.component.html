@@ -1,0 +1,25 @@
+@if (desktop()) {
+  <aside [tuiNavigationAside]="expanded()" [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
+    <a tuiAsideItem routerLink="/" iconStart="@tui.layout-grid">
+      {{ 'MAIN.TABS.DASHBOARD' | translate }}
+    </a>
+
+    @for (tab of tabs(); track tab.href) {
+      <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
+        {{ tab.label | translate }}
+      </a>
+    }
+
+    <footer>
+      <button
+        tuiAsideItem
+        type="button"
+        [iconStart]="expanded() ? '@tui.chevron-left' : '@tui.chevron-right'"
+        [attr.aria-label]="(expanded() ? 'APP.HEADER.COLLAPSE' : 'APP.HEADER.EXPAND') | translate"
+        (click)="toggle()"
+      >
+        {{ (expanded() ? 'APP.HEADER.COLLAPSE' : 'APP.HEADER.EXPAND') | translate }}
+      </button>
+    </footer>
+  </aside>
+}

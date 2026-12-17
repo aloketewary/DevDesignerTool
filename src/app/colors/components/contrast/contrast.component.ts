@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
-import { MatError, MatFormField, MatInput, MatLabel } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TuiButton, TuiError, TuiIcon, TuiInput } from '@taiga-ui/core';
 import { parseColor, suggestForeground } from '../../utils/color-tools';
 import { apcaContrast, apcaGuidance, contrastRatio } from '../../utils/color-utils';
 
@@ -18,7 +16,7 @@ interface Check {
   selector: 'app-color-contrast',
   templateUrl: './contrast.component.html',
   styleUrls: ['./contrast.component.scss'],
-  imports: [FormsModule, MatFormField, MatLabel, MatInput, MatError, MatIcon, MatIconButton, MatButton]
+  imports: [FormsModule, TuiError, TuiInput, TuiIcon, TuiButton]
 })
 export class ContrastComponent {
   private router = inject(Router);

@@ -25,6 +25,8 @@ Material 3 tokens from `src/themes/dev-designer-tool.theme.scss` (teal accent, G
 
 - `/colors/inspector`: paste or pick any color (hex, rgb, hsl, oklch, CSS names, or the browser eyedropper) and copy it as HEX, RGB, HSL, OKLCH, CMYK, a CSS variable, Tailwind, Swift, Android XML or Compose.
 - `/colors/contrast`: WCAG 2 ratio with AA/AAA checks, APCA Lc, and the closest passing text color.
+- `/palette`: the palette from the `?p=` URL on mobile and desktop sample screens. A refresh keeps it.
+- `/colors/generator`: Shuffle or pick a primary color for random brand and semantic scales (50 to 900) with role tokens. Export as Android `colors.xml`, Flutter `MaterialColor` Dart, CSS variables or W3C design tokens, then open it with "Use in palette". Also shows the reference palette.
 - `/colors/material`: the Material palette with per-shade copy formats.
 
 The selected colors live in the URL (`?c=`, `?fg=&bg=`), so a link shares the exact state. Color math uses [culori](https://culorijs.org).

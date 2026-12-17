@@ -7,29 +7,27 @@
         <span class="swatch-name">{{name.exact ? name.name : 'Closest CSS name: ' + name.name}}</span>
       }
     </div>
-
     <div class="field-row">
-      <mat-form-field appearance="outline" class="color-field" [subscriptSizing]="'dynamic'">
-        <mat-label>Color</mat-label>
-        <input matInput type="text" autocomplete="off" spellcheck="false" [ngModel]="text()" (ngModelChange)="onText($event)"
-          [attr.aria-invalid]="invalid()" aria-describedby="color-help" placeholder="#9575CD, rgb(...), hsl(...), oklch(...), rebeccapurple">
+      <div class="color-field">
+        <tui-textfield [tuiTextfieldCleaner]="false" [invalid]="invalid()">
+          <label tuiLabel>Color</label>
+          <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="text()" (ngModelChange)="onText($event)"
+            [attr.aria-invalid]="invalid()" aria-describedby="color-help" placeholder="#9575CD, rgb(...), hsl(...), oklch(...), rebeccapurple">
+        </tui-textfield>
         @if (invalid()) {
-          <mat-error>Not a recognised color</mat-error>
+          <tui-error error="Not a recognised color" />
         } @else {
-          <mat-hint id="color-help">Hex, rgb(), hsl(), oklch() or a CSS name</mat-hint>
+          <span class="field-hint" id="color-help">Hex, rgb(), hsl(), oklch() or a CSS name</span>
         }
-      </mat-form-field>
+      </div>
       <label class="picker" title="Open the color picker">
         <span class="visually-hidden">Pick a color</span>
         <input type="color" [value]="hex().toLowerCase()" (input)="onPicker($any($event.target).value)">
       </label>
       @if (canPickFromScreen) {
-        <button mat-icon-button type="button" aria-label="Pick a color from the screen" (click)="pickFromScreen()">
-          <mat-icon>colorize</mat-icon>
-        </button>
+        <button tuiIconButton type="button" appearance="flat" iconStart="@tui.pipette" aria-label="Pick a color from the screen" (click)="pickFromScreen()"></button>
       }
     </div>
-
     <dl class="facts">
       @if (nearestMaterial(); as material) {
         <div>
@@ -38,10 +36,8 @@
         </div>
       }
     </dl>
-
-    <a matButton="tonal" routerLink="../contrast" [queryParams]="{ fg: hex().slice(1).toLowerCase() }">Check contrast with this color</a>
+    <a tuiButton appearance="primary" class="cta" routerLink="../contrast" [queryParams]="{ fg: hex().slice(1).toLowerCase() }">Check contrast with this color</a>
   </section>
-
   <section class="formats" aria-label="Formats">
     <h2 class="section-title">Formats</h2>
     <app-copy-rows [rows]="formats()" />

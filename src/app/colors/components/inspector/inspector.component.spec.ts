@@ -1,5 +1,5 @@
+import { provideTaiga } from '@taiga-ui/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -13,8 +13,9 @@ describe('InspectorComponent', () => {
 
   async function create(query: Record<string, string> = {}) {
     await TestBed.configureTestingModule({
-      imports: [InspectorComponent, MatIconTestingModule],
+      imports: [InspectorComponent],
       providers: [
+        provideTaiga(),
         provideRouter([]),
         provideTranslateService(),
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (name: string) => query[name] ?? null } } } },

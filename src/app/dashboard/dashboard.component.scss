@@ -1,0 +1,270 @@
+:host {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.hero {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tui-text-action);
+}
+
+.hero-copy [tuiTitle] {
+  color: var(--brand-heading);
+}
+
+.intro {
+  max-width: 42rem;
+  margin: 0.75rem 0 0;
+  color: var(--tui-text-secondary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.recent-label {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+.recent-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+article[tuiCardMedium] {
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+
+.kpi-label {
+  margin: 0 0 0.5rem;
+  font-family: var(--brand-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+.kpi-value {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-text-primary);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+/* Card: grid layout with a pointer-following glow behind the content */
+article[tuiCardLarge].card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  animation: app-rise var(--app-motion-enter) var(--app-ease-enter) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 80ms);
+}
+
+article[tuiCardLarge].card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    16rem circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgba(212, 161, 95, 0.16),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+article[tuiCardLarge].card:hover::before {
+  opacity: 1;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.card-head [tuiTitle] {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.index {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--tui-text-action);
+}
+
+.description {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  line-height: 1.5;
+}
+
+/* Specimen: a live preview built from real data */
+.specimen {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  min-block-size: 8.5rem;
+  align-content: space-between;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+}
+
+.specimen figcaption {
+  font-family: var(--brand-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+.glyphs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.material-icons {
+  font-size: 1.6rem;
+  color: var(--tui-text-primary);
+}
+
+.glyphs .material-icons:first-child {
+  color: var(--tui-text-action);
+}
+
+.aa {
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--tui-text-primary);
+}
+
+.families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.families li {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 999px;
+  font-family: var(--brand-mono);
+  font-size: 0.7rem;
+  color: var(--tui-text-secondary);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.swatch {
+  block-size: 2.5rem;
+}
+
+.version {
+  font-family: var(--brand-mono);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tui-text-primary);
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.shortcut,
+.hint kbd {
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 6px;
+  font-family: var(--brand-mono);
+  font-size: 0.7rem;
+  color: var(--tui-text-tertiary);
+}
+
+.hint {
+  margin: 1.25rem 0 0;
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--tui-text-tertiary);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  article[tuiCardLarge].card,
+  article[tuiCardLarge].card::before {
+    animation: none;
+    transition: none;
+  }
+}

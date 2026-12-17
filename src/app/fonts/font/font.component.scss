@@ -30,33 +30,7 @@
 }
 
 .filter-chip {
-  min-height: 34px;
-  padding: 6px 13px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-control);
-  background: var(--app-surface);
-  color: var(--app-text-muted);
-  font: inherit;
-  font-size: 12px;
   text-transform: capitalize;
-  cursor: pointer;
-  transition: background-color var(--app-motion-fast) ease, border-color var(--app-motion-fast) ease, color var(--app-motion-fast) ease;
-
-  &:hover {
-    border-color: var(--app-border-strong);
-    color: var(--app-text);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--app-focus-ring);
-    outline-offset: 2px;
-  }
-
-  &.active {
-    border-color: var(--mat-sys-primary);
-    background: var(--app-accent-soft);
-    color: var(--mat-sys-primary);
-  }
 }
 
 .count {
@@ -73,6 +47,7 @@
 }
 
 .font-row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(150px, 0.32fr) minmax(0, 1fr);
   align-items: center;
@@ -103,6 +78,17 @@
   color: var(--app-text);
   font-size: 13px;
   font-weight: 600;
+  text-decoration: none;
+  // Stretches the link over the whole row so a click anywhere on the row opens the preview.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 .font-category {
@@ -150,11 +136,5 @@
   .count {
     width: 100%;
     margin-left: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .filter-chip {
-    transition: none;
   }
 }
