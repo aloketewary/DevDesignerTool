@@ -32,6 +32,26 @@ export const routes: Routes = [
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
   {
+    path: 'prompt',
+    title: 'Prompt',
+    loadComponent: () => import('./prompt/components/prompt/prompt.component').then(m => m.PromptComponent)
+  },
+  {
+    path: 'about/terms',
+    title: 'Terms of use',
+    loadComponent: () => import('./about/components/terms/terms.component').then(m => m.TermsComponent)
+  },
+  {
+    path: 'about/privacy',
+    title: 'Privacy policy',
+    loadComponent: () => import('./about/components/privacy/privacy.component').then(m => m.PrivacyComponent)
+  },
+  {
+    path: 'about/licence',
+    title: 'Licences',
+    loadComponent: () => import('./about/components/licence/licence.component').then(m => m.LicenceComponent)
+  },
+  {
     path: 'colors',
     loadComponent: () => import('./colors/components/colors-shell/colors-shell.component').then(m => m.ColorsShellComponent),
     children: [

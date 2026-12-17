@@ -20,6 +20,11 @@
         "label": "MAIN.TABS.PALETTE"
     },
     {
+        "content": "PROMPT",
+        "href": "prompt",
+        "label": "MAIN.TABS.PROMPT"
+    },
+    {
         "content": "ABOUT",
         "href": "about",
         "label": "MAIN.TABS.ABOUT"

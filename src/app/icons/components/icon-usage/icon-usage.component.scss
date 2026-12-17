@@ -26,6 +26,11 @@
 }
 
 .usage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px 10px 16px;
   border-bottom: 1px solid var(--app-border);
 
   &:last-child {
@@ -45,6 +50,11 @@
   tui-icon {
     font-size: 20px;
   }
+}
+
+.svg-glyph ::ng-deep svg {
+  width: 22px;
+  height: 22px;
 }
 
 .usage-text {

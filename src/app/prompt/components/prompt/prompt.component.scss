@@ -1,0 +1,153 @@
+:host {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.inner-content {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.prompt-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 3vw, 40px) 48px;
+}
+
+.page-head {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--mat-sys-primary);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-title {
+  margin: 6px 0 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.page-meta {
+  margin: 8px 0 0;
+  color: var(--app-text-muted);
+  font-size: 14px;
+}
+
+.prompt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.task-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.field-label {
+  color: var(--app-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field-input {
+  display: block;
+  width: 100%;
+}
+
+/* Taiga reserves an empty icon row above multi-line fields. These fields have no icons, so the row is hidden. */
+.field-input ::ng-deep > .t-items {
+  display: none !important;
+}
+
+.field-input textarea[tuiTextarea] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+}
+
+.output-col {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.output-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.output-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.count {
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.output-head [tuiButton] {
+  margin-left: auto;
+}
+
+.prompt-output {
+  max-height: 70vh;
+  margin: 0;
+  padding: 16px 18px;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-surface-sunken);
+  color: var(--app-text);
+  font-family: var(--app-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prompt-output:focus-visible {
+  outline: 2px solid var(--app-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 899.98px) {
+  .prompt-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .output-col {
+    position: static;
+  }
+}

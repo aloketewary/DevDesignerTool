@@ -3,6 +3,7 @@ const ICON_BY_SECTION: Readonly<Record<string, string>> = {
   fonts: '@tui.type',
   colors: '@tui.palette',
   palette: '@tui.swatch-book',
+  prompt: '@tui.sparkles',
   about: '@tui.book-open',
 };
 

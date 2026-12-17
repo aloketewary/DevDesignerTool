@@ -1,23 +1,128 @@
 [
     {
         "name": "Google Material Icons",
-        "desc": "Official Google Material Design",
+        "desc": "Official Google Material Design, Filled style, Apache-2.0 license",
         "author": "Google",
         "icon": "",
-        "for":"material"
+        "for": "material-filled",
+        "format": "svg",
+        "data": "./assets/config/icons/material-filled.json"
+    },
+    {
+        "name": "Google Material Icons Outlined",
+        "desc": "Official Google Material Design, Outlined style, Apache-2.0 license",
+        "author": "Google",
+        "icon": "",
+        "for": "material-outlined",
+        "format": "svg",
+        "data": "./assets/config/icons/material-outlined.json"
+    },
+    {
+        "name": "Google Material Icons Round",
+        "desc": "Official Google Material Design, Round style, Apache-2.0 license",
+        "author": "Google",
+        "icon": "",
+        "for": "material-round",
+        "format": "svg",
+        "data": "./assets/config/icons/material-round.json"
+    },
+    {
+        "name": "Google Material Icons Sharp",
+        "desc": "Official Google Material Design, Sharp style, Apache-2.0 license",
+        "author": "Google",
+        "icon": "",
+        "for": "material-sharp",
+        "format": "svg",
+        "data": "./assets/config/icons/material-sharp.json"
     },
     {
         "name": "Material Design Icons",
-        "desc": "Community Based Material Design",
+        "desc": "Community Based Material Design, Apache-2.0 license",
         "author": "Austin Andrews",
         "icon": "",
-        "for": "mdi"
+        "for": "mdi",
+        "format": "svg",
+        "data": "./assets/config/icons/mdi.json"
     },
     {
-        "name": "Font Awesome Icons",
-        "desc": "Font Awesome 4.7.0 ·",
+        "name": "Font Awesome 4.7 Icons",
+        "desc": "Font Awesome 4.7.0, SIL OFL 1.1 license",
         "author": "Font Awesome",
         "icon": "",
-        "for": "fa"
+        "for": "fa",
+        "format": "fa",
+        "data": "./assets/config/font_awesome_icon_data.json"
+    },
+    {
+        "name": "Font Awesome 6 Solid",
+        "desc": "Font Awesome 6 Free, CC BY 4.0 license",
+        "author": "Fonticons, Inc.",
+        "icon": "",
+        "for": "fa6-solid",
+        "format": "svg",
+        "data": "./assets/config/icons/fa6-solid.json"
+    },
+    {
+        "name": "Font Awesome 6 Regular",
+        "desc": "Font Awesome 6 Free, CC BY 4.0 license",
+        "author": "Fonticons, Inc.",
+        "icon": "",
+        "for": "fa6-regular",
+        "format": "svg",
+        "data": "./assets/config/icons/fa6-regular.json"
+    },
+    {
+        "name": "Font Awesome 6 Brands",
+        "desc": "Font Awesome 6 Free, CC BY 4.0 license",
+        "author": "Fonticons, Inc.",
+        "icon": "",
+        "for": "fa6-brands",
+        "format": "svg",
+        "data": "./assets/config/icons/fa6-brands.json"
+    },
+    {
+        "name": "Lucide",
+        "desc": "Community fork of Feather icons, ISC license",
+        "author": "Lucide Contributors",
+        "icon": "",
+        "for": "lucide",
+        "format": "svg",
+        "data": "./assets/config/icons/lucide.json"
+    },
+    {
+        "name": "Tabler Icons",
+        "desc": "Outline icon set, MIT license",
+        "author": "Paweł Kuna",
+        "icon": "",
+        "for": "tabler",
+        "format": "svg",
+        "data": "./assets/config/icons/tabler.json"
+    },
+    {
+        "name": "Heroicons",
+        "desc": "Outline icons by the Tailwind CSS team, MIT license",
+        "author": "Tailwind Labs",
+        "icon": "",
+        "for": "heroicons",
+        "format": "svg",
+        "data": "./assets/config/icons/heroicons.json"
+    },
+    {
+        "name": "Phosphor Icons",
+        "desc": "Flexible icon family, regular weight, MIT license",
+        "author": "Phosphor Icons",
+        "icon": "",
+        "for": "phosphor",
+        "format": "svg",
+        "data": "./assets/config/icons/phosphor.json"
+    },
+    {
+        "name": "Bootstrap Icons",
+        "desc": "Official open source SVG icon library, MIT license",
+        "author": "The Bootstrap Authors",
+        "icon": "",
+        "for": "bootstrap",
+        "format": "svg",
+        "data": "./assets/config/icons/bootstrap.json"
     }
 ]

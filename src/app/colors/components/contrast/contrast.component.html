@@ -3,8 +3,8 @@
   <section class="controls" aria-label="Colors">
     <div class="field-row">
       <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="fgInvalid()">
-        <label tuiLabel>Text color</label>
-        <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)">
+        <label tuiLabel for="contrast-fg">Text color</label>
+        <input id="contrast-fg" tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)">
         @if (fgInvalid()) {
           <tui-error error="Not a recognised color" />
         }
@@ -14,8 +14,8 @@
     <button tuiIconButton type="button" appearance="flat" class="swap" iconStart="@tui.arrow-up-down" aria-label="Swap text and background colors" (click)="swap()"></button>
     <div class="field-row">
       <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="bgInvalid()">
-        <label tuiLabel>Background color</label>
-        <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)">
+        <label tuiLabel for="contrast-bg">Background color</label>
+        <input id="contrast-bg" tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)">
         @if (bgInvalid()) {
           <tui-error error="Not a recognised color" />
         }

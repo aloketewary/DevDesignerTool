@@ -2,28 +2,77 @@
   display: block;
 }
 
+.page-head {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 2.4vw, 36px) 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--mat-sys-primary);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-title {
+  margin: 6px 0 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.page-meta {
+  margin: 6px 0 0;
+  color: var(--app-text-muted);
+  font-size: 14px;
+}
+
 .icons-layout {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
+  gap: 28px;
   max-width: 1600px;
   margin: 0 auto;
-  padding: 20px clamp(16px, 2.4vw, 36px) 40px;
+  padding: 20px clamp(16px, 2.4vw, 36px) 48px;
 }
 
-.side-col {
+.side-col,
+.details-col {
   position: sticky;
   top: 16px;
-  flex: 0 0 300px;
   min-width: 0;
   align-self: flex-start;
 }
 
+.side-col {
+  flex: 0 0 232px;
+  /* Fourteen collections are taller than the screen, so the rail scrolls by itself while the page stays put. */
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+
+.details-col {
+  flex: 0 0 296px;
+}
+
+.rail-label {
+  margin: 0 0 10px 4px;
+  color: var(--app-text-muted);
+  font-family: var(--app-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .side-card {
-  position: sticky;
-  top: 16px;
   display: block;
   width: 100%;
+  height: auto;
+  max-height: none;
   overflow: hidden;
   padding: 0;
 }
@@ -31,28 +80,51 @@
 .collections {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px;
+  gap: 8px;
+  min-width: 0;
 }
 
 .collection-choice {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 72px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 84px;
   justify-content: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-surface);
   text-align: left;
   white-space: normal;
+  transition: border-color var(--app-motion-standard) ease, background-color var(--app-motion-standard) ease,
+    transform var(--app-motion-standard) ease;
+
+  &:hover {
+    border-color: var(--app-border-strong);
+    background: var(--app-surface-raised);
+    transform: translateY(-1px);
+  }
+
+  &.selected {
+    border-color: var(--mat-sys-primary);
+    background: var(--app-accent-soft);
+  }
 }
 
 .collection-title {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .collection-meta {
   color: var(--app-text-muted);
   font-size: 12px;
   font-weight: 400;
+  line-height: 1.45;
 }
 
 .details-head {
@@ -62,7 +134,6 @@
   min-height: 56px;
   padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--app-border);
-  background: var(--app-surface-raised);
 }
 
 .details-title {
@@ -75,16 +146,33 @@
   white-space: nowrap;
 }
 
+.details-preview {
+  display: grid;
+  place-items: center;
+  height: 132px;
+  background: radial-gradient(circle at 50% 0%, var(--app-accent-soft), transparent 70%);
+  color: var(--mat-sys-primary);
+
+  .material-icons,
+  .fa {
+    font-size: 56px;
+  }
+}
+
 .icons-main {
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .search-row {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 4px;
+  padding: 8px 0 12px;
+  background: var(--app-background);
 }
 
 .search-field {
@@ -94,46 +182,91 @@
 }
 
 .cat-block {
+  animation: app-rise var(--app-motion-enter) var(--app-ease-enter) backwards;
+}
+
+.cat-head {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: baseline;
+  gap: 10px;
+  margin: 26px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .cat-title {
-  display: block;
-  width: 100%;
-  margin: 20px 0 12px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--app-border);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.cat-count {
   color: var(--app-text-muted);
   font-family: var(--app-font-mono);
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .under-div {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 48px);
-  gap: 8px;
-  width: 100%;
+  grid-template-columns: repeat(auto-fill, 56px);
+  gap: 10px;
 }
 
 .icon-pack__icon {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   padding: 0;
-  font-size: 23px;
+  border-radius: 14px;
+  font-size: 24px;
+  transition: transform var(--app-motion-standard) ease, box-shadow var(--app-motion-standard) ease;
 
   .material-icons,
   .fa {
-    font-size: 23px;
+    font-size: 24px;
   }
+
+  &[aria-pressed='false'] {
+    background: var(--app-surface-sunken);
+    box-shadow: inset 0 0 0 1px var(--app-border);
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -10px var(--mat-sys-primary);
+  }
+}
+
+/* Injected SVG markup is outside this component's encapsulation, so sizing reaches it with ::ng-deep. */
+.svg-glyph {
+  display: inline-flex;
+  line-height: 0;
+  color: inherit;
+
+  ::ng-deep svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.details-preview .svg-glyph ::ng-deep svg {
+  width: 56px;
+  height: 56px;
 }
 
 .collection-menu {
   min-width: 220px;
+}
+
+@media (max-width: 1199.98px) {
+  .side-col {
+    flex-basis: 208px;
+  }
+
+  .details-col {
+    flex-basis: 264px;
+  }
 }
 
 @media (max-width: 959.98px) {
@@ -147,17 +280,29 @@
 }
 
 @media (max-width: 520px) {
+  .page-head {
+    padding-top: 20px;
+  }
+
   .icons-layout {
     padding-inline: 12px;
   }
 
   .under-div {
-    grid-template-columns: repeat(auto-fill, 44px);
-    gap: 7px;
+    grid-template-columns: repeat(auto-fill, 48px);
+    gap: 8px;
   }
 
   .icon-pack__icon {
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-pack__icon,
+  .collection-choice {
+    transform: none !important;
   }
 }

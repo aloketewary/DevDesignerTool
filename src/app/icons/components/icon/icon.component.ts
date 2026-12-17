@@ -9,12 +9,12 @@ import {
 } from '@taiga-ui/core';
 import { TuiCardMedium, TuiHeader } from '@taiga-ui/layout';
 import { map } from 'rxjs';
-import { ConfigLoaderService } from '../../../config-loader.service';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 import { UiService } from '../../../shared/services/ui.service';
 import { filterByTerm } from '../../../shared/utils/search';
 import { IconData, IconsList, IconsProperty } from '../../models/icon-data';
+import { SafeSvgPipe } from '../../safe-svg.pipe';
 import { IconUsageComponent } from '../icon-usage/icon-usage.component';
 
 @Component({
@@ -25,12 +25,11 @@ import { IconUsageComponent } from '../icon-usage/icon-usage.component';
   imports: [
     TuiCardMedium, TuiHeader, TuiTitle, TuiButton, TuiCell, TuiHint, TuiTextfield, TuiInput, FormsModule,
     TuiDropdown, TuiDropdownOpen, TuiDataList, TuiOption, TuiSheetDialog,
-    TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent
+    TranslatePipe, IconUsageComponent, SkeletonComponent, StateMessageComponent, SafeSvgPipe
   ]
 })
 export class IconComponent {
   private uiService = inject(UiService);
-  private config = inject(ConfigLoaderService).getConfigData();
 
   readonly isSmallDevice = toSignal(
     inject(BreakpointObserver).observe('(max-width: 959.98px)').pipe(map(state => state.matches)),
@@ -44,9 +43,7 @@ export class IconComponent {
 
   iconData = rxResource({
     params: () => this.collections().length ? this.selectedIconList() : undefined,
-    stream: ({ params }) => this.uiService.getIconsData(
-      params.for === this.config['ICONS_NAME_FA'] ? this.config['FA_ICONS_DATA_URL'] : this.config['ICONS_DATA_URL']
-    ),
+    stream: ({ params }) => this.uiService.getIconsData(params.data),
     defaultValue: [] as IconData[]
   });
 
@@ -58,8 +55,8 @@ export class IconComponent {
   readonly sheetOpen = signal(false);
   readonly sheetOptions = computed(() => ({ label: this.selectedIcon().name || this.selectedIcon().ligature }));
 
-  readonly isFontAwesomeList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_FA']);
-  readonly isMdiList = computed(() => this.selectedIconList().for === this.config['ICONS_NAME_MDI']);
+  readonly isFontAwesomeList = computed(() => this.selectedIconList().format === 'fa');
+  readonly isSvgList = computed(() => this.selectedIconList().format === 'svg');
 
   /** Categories narrowed to the icons matching the search term; empty categories are dropped. */
   readonly categories = computed(() => (this.iconData.hasValue() ? this.iconData.value() : [])
