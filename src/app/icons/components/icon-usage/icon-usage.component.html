@@ -1,7 +1,7 @@
-<mat-list>
+<mat-list class="icon-usage">
   <h3 matSubheader>Icons and usage</h3>
   @for (row of rows(); track $index) {
-    <mat-list-item>
+    <mat-list-item class="usage-row">
       @if (isFontAwesome()) {
         <span [innerHTML]="faMarkup()" matListItemIcon></span>
       } @else {
@@ -17,7 +17,7 @@
   }
   @if (!isFontAwesome()) {
     <h3 matSubheader>Assets</h3>
-    <mat-list-item>
+    <mat-list-item class="usage-row">
       <mat-icon matListItemIcon>note</mat-icon>
       <span matListItemTitle>Download .svg file</span>
       <span matListItemLine>svg are best for responsiveness</span>

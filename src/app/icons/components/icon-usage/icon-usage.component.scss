@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.icon-usage {
+  padding: 0;
+
+  h3[matSubheader] {
+    min-height: 36px;
+    padding: 8px 12px 0;
+    color: var(--app-text-muted);
+    font-family: var(--app-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+}
+
+.usage-row {
+  border-bottom: 1px solid var(--app-border);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  [matListItemTitle] {
+    overflow-wrap: anywhere;
+  }
+
+  [matListItemIcon] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mat-sys-primary);
+  }
+
+  button[mat-icon-button] {
+    color: var(--app-text-muted);
+
+    &:hover {
+      color: var(--mat-sys-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--app-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.usage-strong {
+  color: var(--app-text);
+  font-weight: 600;
+}

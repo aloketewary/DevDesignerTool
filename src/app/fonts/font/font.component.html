@@ -15,7 +15,7 @@
       <button type="button" class="filter-chip" [class.active]="category() === null" [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
       @for (cat of categories; track cat) {
         <button type="button" class="filter-chip" [class.active]="category() === cat"
-        [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
+          [attr.aria-pressed]="category() === cat" (click)="category.set(cat)">{{cat}}</button>
       }
       @if (fonts.hasValue() && fonts.value().length > 0) {
         <span class="count" aria-live="polite">{{filtered().length}} fonts</span>

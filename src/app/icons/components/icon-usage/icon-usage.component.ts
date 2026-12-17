@@ -25,6 +25,7 @@ export interface UsageRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-icon-usage',
   templateUrl: './icon-usage.component.html',
+  styleUrls: ['./icon-usage.component.scss'],
   imports: [
     MatList, MatListSubheaderCssMatStyler, MatListItem, MatListItemIcon, MatListItemTitle, MatListItemLine,
     MatListItemMeta, MatIcon, MatIconButton, MatTooltip, TranslatePipe

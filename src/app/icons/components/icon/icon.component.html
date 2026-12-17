@@ -27,11 +27,11 @@
                 </mat-card-content>
               </mat-card>
             } @else {
-              <mat-card class="details-card">
+              <mat-card class="details-card collections-card">
                 <mat-card-content>
                   <mat-action-list aria-label="Icon collections">
                     @for (list of collections(); track list.for) {
-                      <button mat-list-item type="button" (click)="selectList(list)" class="col-gradient"
+                      <button mat-list-item type="button" (click)="selectList(list)" class="collection-choice col-gradient"
                         [class.selected]="list === selectedIconList()" [class.always]="list !== selectedIconList()"
                         [attr.aria-current]="list === selectedIconList() ? 'true' : null">
                         <span matListItemTitle>{{list.name | translate}}</span>
@@ -69,7 +69,6 @@
               }
             </mat-menu>
           </div>
-
           @if (isMdiList()) {
             <app-state-message heading="This collection is not available yet" description="Choose another collection to browse icons." />
           } @else {
