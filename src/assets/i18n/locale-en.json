@@ -29,5 +29,13 @@
                 "BY": "by"
             }
         }
+    },
+    "ABOUT": {
+        "CHANGELOG": {
+            "CAPTION": "Changelog"
+        },
+        "SUBTITLE": {
+            "TEXT": "Created to help faster development in apps..."
+        }
     }
 }
