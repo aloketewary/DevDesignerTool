@@ -1,0 +1,8 @@
+<div class="inner-content">
+  <nav class="tool-nav" aria-label="Color tools">
+    @for (section of sections; track section.path) {
+      <a class="tool-link" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{section.label}}</a>
+    }
+  </nav>
+  <router-outlet />
+</div>

@@ -24,8 +24,25 @@ export const routes: Routes = [
   },
   {
     path: 'colors',
-    title: 'Colors',
-    loadComponent: () => import('./colors/components/colors/colors.component').then(m => m.ColorsComponent)
+    loadComponent: () => import('./colors/components/colors-shell/colors-shell.component').then(m => m.ColorsShellComponent),
+    children: [
+      { path: '', redirectTo: 'inspector', pathMatch: 'full' },
+      {
+        path: 'inspector',
+        title: 'Color inspector',
+        loadComponent: () => import('./colors/components/inspector/inspector.component').then(m => m.InspectorComponent)
+      },
+      {
+        path: 'contrast',
+        title: 'Contrast checker',
+        loadComponent: () => import('./colors/components/contrast/contrast.component').then(m => m.ContrastComponent)
+      },
+      {
+        path: 'material',
+        title: 'Material palette',
+        loadComponent: () => import('./colors/components/colors/colors.component').then(m => m.ColorsComponent)
+      }
+    ]
   },
   {
     path: 'templates',

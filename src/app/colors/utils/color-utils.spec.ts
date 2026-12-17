@@ -1,4 +1,4 @@
-import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from './color-utils';
+import { apcaContrast, apcaGuidance, contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from './color-utils';
 
 describe('color-utils', () => {
   it('parses 6 and 3 digit hex, with or without #', () => {
@@ -36,5 +36,17 @@ describe('color-utils', () => {
     expect(wcagLevel(4.5)).toBe('AA');
     expect(wcagLevel(3.2)).toBe('AA Large');
     expect(wcagLevel(2)).toBe('Fail');
+  });
+
+  it('computes APCA Lc with the expected sign and magnitude', () => {
+    expect(apcaContrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(106, 0);
+    expect(apcaContrast([255, 255, 255], [0, 0, 0])).toBeCloseTo(-107.9, 0);
+    expect(apcaContrast([128, 128, 128], [128, 128, 128])).toBe(0);
+  });
+
+  it('describes APCA values', () => {
+    expect(apcaGuidance(-100)).toContain('Excellent');
+    expect(apcaGuidance(76)).toContain('Good');
+    expect(apcaGuidance(10)).toContain('Too low');
   });
 });

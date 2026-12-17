@@ -1,18 +1,17 @@
 
-import { ChangeDetectionStrategy, Component, computed, HostListener, OnDestroy, signal, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, signal, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { CopyRowsComponent } from '../../../shared/components/copy-rows/copy-rows.component';
 import { SkeletonComponent } from '../../../shared/components/skeleton/skeleton.component';
 import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 
 import { UiService } from '../../../shared/services/ui.service';
-import { UtilService } from '../../../shared/services/util.service';
 import { ColorsModel, ColorVariation } from '../../models/colors.model';
 import { contrastRatio, hexToRgb, needsLightText, rgbToCmyk, wcagLevel } from '../../utils/color-utils';
 import { NgClass, UpperCasePipe, TitleCasePipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
-import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ColorCopyRow {
   label: string;
@@ -36,11 +35,10 @@ export interface ContrastInfo {
     selector: 'app-colors',
     templateUrl: './colors.component.html',
     styleUrls: ['./colors.component.scss'],
-    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, TranslatePipe, SkeletonComponent, StateMessageComponent]
+    imports: [NgClass, MatIcon, MatIconButton, UpperCasePipe, TitleCasePipe, SkeletonComponent, StateMessageComponent, CopyRowsComponent]
 })
-export class ColorsComponent implements OnDestroy {
+export class ColorsComponent {
   private uiService = inject(UiService);
-  utilService = inject(UtilService);
 
   colors = rxResource({
     stream: () => this.uiService.getColorsData().pipe(map(groups => annotateTextColors(groups))),
@@ -49,8 +47,6 @@ export class ColorsComponent implements OnDestroy {
   selection = signal<ColorSelection | null>(null);
   copyRows = computed(() => this.buildCopyRows(this.selection()));
   contrast = computed(() => this.buildContrast(this.selection()));
-  copiedLabel = signal<string | null>(null);
-  private copiedTimer: ReturnType<typeof setTimeout>;
 
   cardClicked(name: string, variation: ColorVariation) {
     this.selection.set({ name, variation });
@@ -59,17 +55,6 @@ export class ColorsComponent implements OnDestroy {
   @HostListener('document:keydown.escape')
   clearSelection() {
     this.selection.set(null);
-  }
-
-  copyToClipboard(row: ColorCopyRow) {
-    this.utilService.copyMessage(row.value);
-    this.copiedLabel.set(row.label);
-    clearTimeout(this.copiedTimer);
-    this.copiedTimer = setTimeout(() => this.copiedLabel.set(null), 1500);
-  }
-
-  ngOnDestroy() {
-    clearTimeout(this.copiedTimer);
   }
 
   trackByHex(_index: number, col: ColorVariation) {

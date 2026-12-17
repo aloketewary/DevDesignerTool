@@ -45,14 +45,7 @@
           </button>
         </header>
         <div class="detail-body">
-          @for (row of copyRows(); track row) {
-            <button type="button" class="copy-row" (click)="copyToClipboard(row)"
-              [attr.aria-label]="('APP.COPY.TEXT' | translate) + ': ' + row.label">
-              <span class="row-label">{{row.label}}</span>
-              <span class="row-value">{{row.value}}</span>
-              <mat-icon class="row-icon" aria-hidden="true">{{copiedLabel() === row.label ? 'check' : 'content_copy'}}</mat-icon>
-            </button>
-          }
+          <app-copy-rows [rows]="copyRows()" />
           <div class="contrast">
             <span class="row-label">WCAG contrast</span>
             <div class="contrast-chips">

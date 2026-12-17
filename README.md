@@ -21,6 +21,14 @@ App data (icons, fonts, colors, changelog, translations) is bundled under `src/a
 
 Material 3 tokens from `src/themes/dev-designer-tool.theme.scss` (teal accent, Geist). Light and dark mode is handled by `ThemeService`, which toggles a `dark-theme` class on `<html>` and stores the choice in `localStorage` (`devThemeMode`).
 
+## Color tools
+
+- `/colors/inspector`: paste or pick any color (hex, rgb, hsl, oklch, CSS names, or the browser eyedropper) and copy it as HEX, RGB, HSL, OKLCH, CMYK, a CSS variable, Tailwind, Swift, Android XML or Compose.
+- `/colors/contrast`: WCAG 2 ratio with AA/AAA checks, APCA Lc, and the closest passing text color.
+- `/colors/material`: the Material palette with per-shade copy formats.
+
+The selected colors live in the URL (`?c=`, `?fg=&bg=`), so a link shares the exact state. Color math uses [culori](https://culorijs.org).
+
 ## Notes
 
 - The Pallete and Templates pages are unfinished. Their tabs are hidden in `src/assets/config/main_tabs.json`; the routes still exist.

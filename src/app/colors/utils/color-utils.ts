@@ -58,3 +58,36 @@ export function wcagLevel(ratio: number): 'AAA' | 'AA' | 'AA Large' | 'Fail' {
 export function needsLightText(rgb: Rgb): boolean {
   return contrastRatio(rgb, [255, 255, 255]) > contrastRatio(rgb, [0, 0, 0]);
 }
+
+/**
+ * APCA lightness contrast (Lc), W3 0.0.98G-4g. Positive for dark text on a light background,
+ * negative for light text on a dark background. About 75 is the guideline for body text.
+ */
+export function apcaContrast(text: Rgb, background: Rgb): number {
+  const luminance = ([r, g, b]: Rgb) => {
+    const y = 0.2126729 * Math.pow(r / 255, 2.4) + 0.7151522 * Math.pow(g / 255, 2.4) + 0.072175 * Math.pow(b / 255, 2.4);
+    return y < 0.022 ? y + Math.pow(0.022 - y, 1.414) : y;
+  };
+  const yText = luminance(text);
+  const yBg = luminance(background);
+  if (Math.abs(yBg - yText) < 0.0005) {
+    return 0;
+  }
+  if (yBg > yText) {
+    const sapc = (Math.pow(yBg, 0.56) - Math.pow(yText, 0.57)) * 1.14;
+    return sapc < 0.1 ? 0 : (sapc - 0.027) * 100;
+  }
+  const sapc = (Math.pow(yBg, 0.65) - Math.pow(yText, 0.62)) * 1.14;
+  return sapc > -0.1 ? 0 : (sapc + 0.027) * 100;
+}
+
+/** Plain-language reading of an APCA Lc value. */
+export function apcaGuidance(lc: number): string {
+  const value = Math.abs(lc);
+  if (value >= 90) { return 'Excellent for body text'; }
+  if (value >= 75) { return 'Good for body text'; }
+  if (value >= 60) { return 'Large or bold text only'; }
+  if (value >= 45) { return 'Headlines only'; }
+  if (value >= 30) { return 'Decorative text only'; }
+  return 'Too low for text';
+}

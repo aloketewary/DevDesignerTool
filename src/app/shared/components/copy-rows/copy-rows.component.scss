@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.copy-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'label icon'
+    'value icon';
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--mat-sys-surface-container-high);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+.row-label {
+  grid-area: label;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.row-value {
+  grid-area: value;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-family: var(--app-font-mono);
+}
+
+.row-icon {
+  grid-area: icon;
+  color: var(--mat-sys-on-surface-variant);
+}
