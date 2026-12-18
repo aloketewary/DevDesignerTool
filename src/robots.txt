@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aloketewary.github.io/DevDesignerTool/sitemap.xml

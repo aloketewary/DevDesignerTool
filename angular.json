@@ -25,7 +25,7 @@
                 "output": "/assets"
               },
               {
-                "glob": "{favicon*,apple-touch-icon.png,android-chrome-*,mstile-*,safari-pinned-tab.svg,site.webmanifest,browserconfig.xml}",
+                "glob": "{favicon*,apple-touch-icon.png,android-chrome-*,mstile-*,safari-pinned-tab.svg,site.webmanifest,browserconfig.xml,robots.txt,sitemap.xml}",
                 "input": "src",
                 "output": "/"
               },

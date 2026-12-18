@@ -1,54 +1,78 @@
 import { Routes } from '@angular/router';
-
 export const routes: Routes = [
   {
     path: '',
-    title: 'Dashboard',
+    title: 'Icons, fonts and colors for app developers',
+    data: {
+      description: 'Free browser tools for app developers: browse icons and Google Fonts, inspect and generate colors, and copy them into code.'
+    },
     loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
   },
   {
     path: 'icons',
-    title: 'Icons',
+    title: 'Icon library',
+    data: {
+      description: 'Search icon sets for app development, including Material, Material Design Icons, Font Awesome and open-source collections.'
+    },
     loadComponent: () => import('./icons/components/icon/icon.component').then(m => m.IconComponent)
   },
   {
     path: 'fonts',
-    title: 'Fonts',
+    title: 'Google Fonts',
+    data: {
+      description: 'Browse Google Fonts with live previews and the styles available for each family.'
+    },
     loadComponent: () => import('./fonts/font/font.component').then(m => m.FontComponent)
   },
   {
     path: 'fonts/:fontId',
     title: 'Font preview',
+    data: {
+      description: 'Live preview of a Google Font and the styles it is available in.'
+    },
     loadComponent: () => import('./fonts/preview/font-preview.component').then(m => m.FontPreviewComponent)
   },
   {
     path: 'palletes',
     title: 'Palette',
+    // Unfinished screen, hidden from navigation. Keep it out of search results.
+    data: { noindex: true },
     loadComponent: () => import('./palletes/components/palletes/palletes.component').then(m => m.PalletesComponent)
   },
   {
     path: 'about',
     title: 'About',
+    data: {
+      description: 'About Dev Designer Tool: what it includes, its changelog and the licences of the open-source material it uses.'
+    },
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
   {
     path: 'prompt',
     title: 'Prompt',
+    data: {
+      description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.'
+    },
     loadComponent: () => import('./prompt/components/prompt/prompt.component').then(m => m.PromptComponent)
   },
   {
     path: 'about/terms',
     title: 'Terms of use',
+    data: { description: 'Terms of use for Dev Designer Tool.' },
     loadComponent: () => import('./about/components/terms/terms.component').then(m => m.TermsComponent)
   },
   {
     path: 'about/privacy',
     title: 'Privacy policy',
+    data: { description: 'Privacy policy for Dev Designer Tool.' },
     loadComponent: () => import('./about/components/privacy/privacy.component').then(m => m.PrivacyComponent)
   },
   {
     path: 'about/licence',
     title: 'Licences',
+    data: {
+      description: 'Licences for the icon sets, fonts and libraries used in Dev Designer Tool.'
+    },
     loadComponent: () => import('./about/components/licence/licence.component').then(m => m.LicenceComponent)
   },
   {
@@ -59,21 +83,33 @@ export const routes: Routes = [
       {
         path: 'inspector',
         title: 'Color inspector',
+        data: {
+          description: 'Convert any color between HEX, RGB, HSL, OKLCH and CMYK, and copy it as CSS variables, Tailwind, Swift, Android XML or Compose.'
+        },
         loadComponent: () => import('./colors/components/inspector/inspector.component').then(m => m.InspectorComponent)
       },
       {
         path: 'contrast',
         title: 'Contrast checker',
+        data: {
+          description: 'Check text and background contrast with WCAG 2 AA and AAA results, APCA Lc and the closest passing text color.'
+        },
         loadComponent: () => import('./colors/components/contrast/contrast.component').then(m => m.ContrastComponent)
       },
       {
         path: 'generator',
         title: 'Color generator',
+        data: {
+          description: 'Generate brand and semantic color scales from 50 to 900 and export them as Android colors.xml, Flutter, CSS variables or W3C design tokens.'
+        },
         loadComponent: () => import('./colors/components/generator/generator.component').then(m => m.GeneratorComponent)
       },
       {
         path: 'material',
         title: 'Material palette',
+        data: {
+          description: 'The Material Design color palette with copy formats for every shade.'
+        },
         loadComponent: () => import('./colors/components/colors/colors.component').then(m => m.ColorsComponent)
       }
     ]
@@ -81,16 +117,22 @@ export const routes: Routes = [
   {
     path: 'palette',
     title: 'Palette',
+    data: {
+      description: 'Preview a color palette on mobile and desktop sample screens. The palette is shared through the URL.'
+    },
     loadComponent: () => import('./colors/components/palette/palette.component').then(m => m.PaletteComponent)
   },
   {
     path: 'templates',
     title: 'Templates',
+    // Unfinished screen, hidden from navigation. Keep it out of search results.
+    data: { noindex: true },
     loadComponent: () => import('./templates/components/blog-posts/blog-posts.component').then(m => m.BlogPostsComponent)
   },
   {
     path: '**',
     title: 'Page not found',
+    data: { noindex: true },
     loadComponent: () => import('./shared/components/page-not-found/page-not-found.component').then(m => m.PageNotFoundComponent)
   }
 ];
