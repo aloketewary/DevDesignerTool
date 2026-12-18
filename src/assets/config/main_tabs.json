@@ -30,6 +30,16 @@
         "label": "MAIN.TABS.KIT"
     },
     {
+        "content": "JSON",
+        "href": "json",
+        "label": "MAIN.TABS.JSON"
+    },
+    {
+        "content": "TEXT",
+        "href": "text",
+        "label": "MAIN.TABS.TEXT"
+    },
+    {
         "content": "ABOUT",
         "href": "about",
         "label": "MAIN.TABS.ABOUT"

@@ -29,10 +29,11 @@ interface Kpi {
 
 /** What each card shows in its specimen area. Only the fields for its kind are set. */
 interface Preview {
-  readonly kind: 'icons' | 'fonts' | 'colors' | 'about' | 'palette' | 'prompt' | 'none';
+  readonly kind: 'icons' | 'fonts' | 'colors' | 'about' | 'palette' | 'prompt' | 'kit' | 'json' | 'text' | 'none';
   readonly caption?: string;
   readonly params?: Record<string, number | string>;
   readonly example?: string;
+  readonly chips?: readonly string[];
   readonly glyphs?: readonly string[];
   readonly families?: readonly string[];
   readonly swatches?: readonly { readonly name: string; readonly hex: string }[];
@@ -56,6 +57,8 @@ const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
   palette: { icon: '@tui.swatch-book', description: 'DASHBOARD.SCREENS.PALETTE' },
   prompt: { icon: '@tui.sparkles', description: 'DASHBOARD.SCREENS.PROMPT' },
   kit: { icon: '@tui.package', description: 'DASHBOARD.SCREENS.KIT' },
+  text: { icon: '@tui.text', description: 'DASHBOARD.SCREENS.TEXT' },
+  json: { icon: '@tui.braces', description: 'DASHBOARD.SCREENS.JSON' },
   about: { icon: '@tui.book-open', description: 'DASHBOARD.SCREENS.ABOUT' },
 };
 
@@ -265,6 +268,12 @@ export class DashboardComponent {
     if (href === 'prompt') {
       return { kind: 'prompt', caption: 'DASHBOARD.PREVIEW.PROMPT', example: 'DASHBOARD.PREVIEW.PROMPT_EXAMPLE' };
     }
+    if (href === 'json') {
+      return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };
+    }
+    if (href === 'text') {
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['Separator', 'Base64', 'URL', 'Lines', 'UUID', 'SHA-256'] };
+    }
     if (!s) {
       return NO_PREVIEW;
     }
@@ -298,6 +307,8 @@ export class DashboardComponent {
         };
       case 'about':
         return { kind: 'about', version: s.version, caption: 'DASHBOARD.PREVIEW.ABOUT' };
+      case 'kit':
+        return { kind: 'kit', swatches: s.colors.swatches.slice(0, 5), caption: 'DASHBOARD.PREVIEW.KIT' };
       default:
         return NO_PREVIEW;
     }

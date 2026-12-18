@@ -287,6 +287,16 @@ article[tuiCardLarge].card:focus-within::before {
   block-size: 2.5rem;
 }
 
+.specimen-json .code {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--tui-text-primary);
+  white-space: pre;
+  overflow: hidden;
+}
+
 .prompt-line {
   font-family: var(--brand-mono);
   font-size: 0.85rem;

@@ -115,6 +115,35 @@
               <figcaption>{{ card.preview.caption | translate }}</figcaption>
             </figure>
           }
+          @case ('kit') {
+            <figure class="specimen specimen-palette">
+              <span class="swatches">
+                @for (swatch of card.preview.swatches; track swatch.name) {
+                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+                }
+              </span>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('json') {
+            <figure class="specimen specimen-json">
+              <pre class="code"><code>{{ '{' }}
+  "name": "dev-designer",
+  "tags": ["icons", "fonts"]
+{{ '}' }}</code></pre>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('text') {
+            <figure class="specimen specimen-text">
+              <ul class="families">
+                @for (chip of card.preview.chips; track chip) {
+                  <li>{{ chip }}</li>
+                }
+              </ul>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
           @case ('about') {
             <figure class="specimen specimen-about">
               <span class="version">v{{ card.preview.version }}</span>

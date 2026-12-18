@@ -144,6 +144,28 @@ export const routes: Routes = [
     data: { noindex: true },
     loadComponent: () => import('./handoff/components/handoff/handoff.component').then(m => m.HandoffComponent)
   },
+  { path: 'json', redirectTo: 'json/format', pathMatch: 'full' },
+  {
+    path: 'json/:tool',
+    title: 'JSON tools',
+    data: {
+      base: 'json',
+      tools: ['format', 'compare'],
+      description: 'Free browser tools for JSON: format, minify and compare two documents, with the differences listed by path.'
+    },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
+  { path: 'text', redirectTo: 'text/separator', pathMatch: 'full' },
+  {
+    path: 'text/:tool',
+    title: 'Text tools',
+    data: {
+      base: 'text',
+      tools: ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'],
+      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs and SHA-256 hashes.'
+    },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
   {
     path: '**',
     title: 'Page not found',
