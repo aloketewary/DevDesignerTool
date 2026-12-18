@@ -130,6 +130,21 @@ export const routes: Routes = [
     loadComponent: () => import('./templates/components/blog-posts/blog-posts.component').then(m => m.BlogPostsComponent)
   },
   {
+    path: 'kit',
+    title: 'Project kit',
+    data: {
+      description: 'Generate colors, a font and a Tailwind config for your project, and download them as one kit.'
+    },
+    loadComponent: () => import('./kit/components/kit/kit.component').then(m => m.KitComponent)
+  },
+  {
+    path: 'handoff',
+    title: 'Design handoff',
+    // Shared links carry the palette in the query. They are for people, not search results.
+    data: { noindex: true },
+    loadComponent: () => import('./handoff/components/handoff/handoff.component').then(m => m.HandoffComponent)
+  },
+  {
     path: '**',
     title: 'Page not found',
     data: { noindex: true },

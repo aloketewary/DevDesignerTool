@@ -10,7 +10,7 @@
 
 .eyebrow {
   margin: 0;
-  color: var(--mat-sys-primary);
+  color: var(--sys-primary);
   font-family: var(--app-font-mono);
   font-size: 12px;
   letter-spacing: 0.12em;
@@ -107,7 +107,7 @@
   }
 
   &.selected {
-    border-color: var(--mat-sys-primary);
+    border-color: var(--sys-primary);
     background: var(--app-accent-soft);
   }
 }
@@ -151,7 +151,7 @@
   place-items: center;
   height: 132px;
   background: radial-gradient(circle at 50% 0%, var(--app-accent-soft), transparent 70%);
-  color: var(--mat-sys-primary);
+  color: var(--sys-primary);
 
   .material-icons,
   .fa {
@@ -234,7 +234,7 @@
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px -10px var(--mat-sys-primary);
+    box-shadow: 0 8px 18px -10px var(--sys-primary);
   }
 }
 

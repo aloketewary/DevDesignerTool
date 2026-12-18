@@ -1,38 +1,40 @@
-@use '@angular/material' as mat;
 @use 'theme-colors';
 
+// Color roles (Material 3 names, kept so existing styles stay readable). Each value is the
+// light and dark pair the former Angular Material theme produced for a teal primary and an
+// orange tertiary. `light-dark()` picks the pair from `color-scheme`, set on <html> below.
 html {
-  @include mat.theme((
-    color: (
-      theme-type: color-scheme,
-      primary: mat.$cyan-palette,
-      tertiary: mat.$orange-palette,
-    ),
-    typography: (
-      plain-family: (Geist, system-ui, -apple-system, 'Segoe UI', sans-serif),
-      brand-family: (Geist, system-ui, -apple-system, 'Segoe UI', sans-serif),
-      bold-weight: 600,
-      medium-weight: 500,
-      regular-weight: 400,
-    ),
-    density: 0,
-  ));
+  --sys-primary: light-dark(#006a6a, #00dddd);
+  --sys-on-primary: light-dark(#ffffff, #003737);
+  --sys-tertiary: light-dark(#964900, #ffb787);
+  --sys-error: light-dark(#ba1a1a, #ffb4ab);
+  --sys-surface: light-dark(#f7faf9, #101414);
+  --sys-surface-container-lowest: light-dark(#ffffff, #0b0f0e);
+  --sys-surface-container-low: light-dark(#f1f4f3, #191c1c);
+  --sys-surface-container: light-dark(#ebefed, #1c2020);
+  --sys-surface-container-high: light-dark(#e6e9e7, #272b2a);
+  --sys-on-surface: light-dark(#191c1c, #e0e3e2);
+  --sys-on-surface-variant: light-dark(#3f4948, #dae5e4);
+  --sys-outline: light-dark(#6f7979, #889392);
+  --sys-outline-variant: light-dark(#bec9c8, #3f4948);
+  --sys-secondary-container: light-dark(#cce8e7, #324b4b);
+  --sys-on-secondary-container: light-dark(#324b4b, #cce8e7);
 
-  // mat.theme() emits `color-scheme: light dark`; pin it so the saved choice wins over the OS setting.
+  // Pin the scheme so the saved choice wins over the OS setting.
   color-scheme: light;
 
   --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --app-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --app-background: color-mix(in srgb, var(--mat-sys-surface-container-lowest) 94%, var(--mat-sys-primary) 6%);
-  --app-surface: var(--mat-sys-surface);
-  --app-surface-raised: var(--mat-sys-surface-container);
-  --app-surface-sunken: var(--mat-sys-surface-container-low);
-  --app-text: var(--mat-sys-on-surface);
-  --app-text-muted: var(--mat-sys-on-surface-variant);
-  --app-accent: var(--mat-sys-primary);
+  --app-background: color-mix(in srgb, var(--sys-surface-container-lowest) 94%, var(--sys-primary) 6%);
+  --app-surface: var(--sys-surface);
+  --app-surface-raised: var(--sys-surface-container);
+  --app-surface-sunken: var(--sys-surface-container-low);
+  --app-text: var(--sys-on-surface);
+  --app-text-muted: var(--sys-on-surface-variant);
+  --app-accent: var(--sys-primary);
   --app-accent-soft: color-mix(in srgb, var(--app-accent) 12%, transparent);
-  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 70%, transparent);
-  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 52%, transparent);
+  --app-border: color-mix(in srgb, var(--sys-outline-variant) 70%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--sys-outline) 52%, transparent);
   --app-focus-ring: var(--app-accent);
   --app-motion-fast: 120ms;
   --app-motion-standard: 180ms;
@@ -44,17 +46,16 @@ html {
 
 html.dark-theme {
   color-scheme: dark;
-
-  --app-background: color-mix(in srgb, var(--mat-sys-surface) 94%, #071014);
-  --app-surface: var(--mat-sys-surface);
-  --app-surface-raised: var(--mat-sys-surface-container);
-  --app-surface-sunken: var(--mat-sys-surface-container-low);
-  --app-text: var(--mat-sys-on-surface);
-  --app-text-muted: var(--mat-sys-on-surface-variant);
-  --app-accent: var(--mat-sys-primary);
+  --app-background: color-mix(in srgb, var(--sys-surface) 94%, #071014);
+  --app-surface: var(--sys-surface);
+  --app-surface-raised: var(--sys-surface-container);
+  --app-surface-sunken: var(--sys-surface-container-low);
+  --app-text: var(--sys-on-surface);
+  --app-text-muted: var(--sys-on-surface-variant);
+  --app-accent: var(--sys-primary);
   --app-accent-soft: color-mix(in srgb, var(--app-accent) 16%, transparent);
-  --app-border: color-mix(in srgb, var(--mat-sys-outline-variant) 56%, transparent);
-  --app-border-strong: color-mix(in srgb, var(--mat-sys-outline) 64%, transparent);
+  --app-border: color-mix(in srgb, var(--sys-outline-variant) 56%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--sys-outline) 64%, transparent);
 }
 
 html,

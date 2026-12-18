@@ -1,18 +1,19 @@
 <tui-app-bar size="m">
-  @if (small()) {
-    <button
-      tuiIconButton
-      type="button"
-      appearance="flat"
-      iconStart="@tui.menu"
-      tuiSlot="start"
-      [attr.aria-label]="'APP.HEADER.MENU' | translate"
-      [title]="'APP.HEADER.MENU' | translate"
-      (click)="open.set(true)"
-    ></button>
-  }
-
-  <span tuiSlot="start" tuiTitle class="brand">{{ 'APP.NAME' | translate }}</span>
+  <div tuiSlot="start" class="start">
+    @if (small()) {
+      <button
+        tuiIconButton
+        type="button"
+        appearance="flat"
+        size="s"
+        iconStart="@tui.menu"
+        [attr.aria-label]="'APP.HEADER.MENU' | translate"
+        [title]="'APP.HEADER.MENU' | translate"
+        (click)="open.set(true)"
+      ></button>
+    }
+    <span tuiTitle class="brand">{{ 'APP.NAME' | translate }}</span>
+  </div>
 
   <span tuiBadge appearance="neutral" size="s" tuiSlot="end">v{{ appVersion }}</span>
 

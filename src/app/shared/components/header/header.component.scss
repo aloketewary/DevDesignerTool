@@ -1,8 +1,16 @@
-/* Top bar title, at the start of the bar. */
+/* Start slot: menu button (phones) and title share one row, so the title stays inside the bar. */
+.start {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* Top bar title, next to the menu button on phones. */
 .brand {
   margin-inline-start: 1rem;
   font-weight: 700;
   color: var(--tui-text-primary);
+  white-space: nowrap;
 }
 
 /* Drawer navigation: a vertical list of full-width links. */

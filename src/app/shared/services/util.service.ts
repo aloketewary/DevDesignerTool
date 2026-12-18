@@ -1,19 +1,16 @@
 import { TranslateService } from '@ngx-translate/core';
-
 import { Injectable, inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
-
+import { TuiNotificationService } from '@taiga-ui/core';
 @Injectable({
   providedIn: 'root'
 })
 export class UtilService {
-  private snackBar = inject(MatSnackBar);
+  private notifications = inject(TuiNotificationService);
   private transService = inject(TranslateService);
-
 
   copyMessage(val: string) {
     const copyText = this.transService.instant('APP.COPY.SUCCESSFULL_MSG');
-    const done = () => this.openSnackBar(val + ' ' + copyText);
+    const done = () => this.showMessage(val + ' ' + copyText);
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(val).then(done, () => this.legacyCopy(val) && done());
     } else if (this.legacyCopy(val)) {
@@ -38,9 +35,8 @@ export class UtilService {
     }
   }
 
-  openSnackBar(message: string, action?: string) {
-    this.snackBar.open(message, action, {
-      duration: 2000,
-    });
+  /** Short toast that closes on its own after two seconds. */
+  showMessage(message: string) {
+    this.notifications.open(message, { autoClose: 2000 }).subscribe();
   }
 }

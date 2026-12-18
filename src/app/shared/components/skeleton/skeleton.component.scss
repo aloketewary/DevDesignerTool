@@ -39,9 +39,9 @@
   display: block;
   background: linear-gradient(
     90deg,
-    var(--mat-sys-surface-container) 0%,
-    var(--mat-sys-surface-container-high) 50%,
-    var(--mat-sys-surface-container) 100%
+    var(--sys-surface-container) 0%,
+    var(--sys-surface-container-high) 50%,
+    var(--sys-surface-container) 100%
   );
   background-size: 200% 100%;
 }

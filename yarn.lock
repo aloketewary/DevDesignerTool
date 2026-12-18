@@ -215,13 +215,6 @@
   resolved "https://registry.yarnpkg.com/@angular/language-service/-/language-service-22.3.3.tgz#49a594ca815e444e31563b1fc5350334feeafe9b"
   integrity sha512-O+aNP3WB3PoVx1mNOw1lOlgIvJO/yq1XF9iM7/xNM6Od69TII8LuJEFDm2FFtVI28vg6Y00BOF0/Apiaw+DYaQ==
 
-"@angular/material@^22.3.3":
-  version "22.3.4"
-  resolved "https://registry.yarnpkg.com/@angular/material/-/material-22.3.4.tgz#820a891d39e3286796a3a7fc12b67151338e2b81"
-  integrity sha512-eqk3M0MRavCPNEqMMW8GODutJhMfjVGYx1JssV+aNoSbz1764+Dep0M0peiPP/OWe99bdv0pN0F9Nf6ralkOIg==
-  dependencies:
-    tslib "^2.3.0"
-
 "@angular/platform-browser@^22.3.3":
   version "22.3.3"
   resolved "https://registry.yarnpkg.com/@angular/platform-browser/-/platform-browser-22.3.3.tgz#8dddec4cc49641aa5d9ba0b0933a26601c0e10aa"

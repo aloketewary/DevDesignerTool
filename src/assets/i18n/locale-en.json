@@ -30,13 +30,23 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press a tool's number key to open it, or use the arrow keys to move between tools",
+        "HINT": "Press / to search, a tool's number to open it, or the arrow keys to move between tools",
         "RECENT": "Recently opened",
         "PREVIEW": {
             "ICONS": "{{count}} icons across {{libraries}} libraries",
             "FONTS": "{{count}} font families",
             "COLORS": "{{count}} palettes, sample swatches",
+            "PALETTE": "Sample swatches for mobile and desktop screens",
+            "PROMPT": "Structured prompt from a short request",
+            "PROMPT_EXAMPLE": "Settings screen with a dark mode toggle",
             "ABOUT": "Latest release"
+        },
+        "SEARCH": "Search tools",
+        "RESULTS": "{{shown}} of {{total}} tools",
+        "NO_RESULTS": {
+            "HEADING": "No tools match your search",
+            "TEXT": "Try a shorter word, such as icon, font, color or prompt.",
+            "CLEAR": "Clear search"
         },
         "KPI": {
             "SECTION": "Key figures",
@@ -58,7 +68,9 @@
             "FONTS": "Preview font families before you choose one.",
             "COLORS": "Inspect colors and check contrast between text and background.",
             "PALETTE": "Preview a palette on sample mobile and desktop screens.",
-            "ABOUT": "Read the changelog and project details."
+            "ABOUT": "Read the changelog and project details.",
+            "PROMPT": "Turn a short request into a structured prompt for any AI assistant.",
+            "KIT": "Generate colors, a font and a Tailwind config for your project, and download them as one kit."
         }
     },
     "COLORS": {
@@ -66,6 +78,89 @@
             "PRIMARY": "Primary",
             "ACCENT": "Accent"
         }
+    },
+    "KIT": {
+        "EYEBROW": "Project / Kit",
+        "TITLE": "Project kit",
+        "INTRO": "Pick a primary color and a font. Download one kit with CSS variables, design tokens, a Tailwind config and the font setup.",
+        "OPTIONS": "Options",
+        "HEX_LABEL": "Primary color",
+        "HEX_ERROR": "Enter a six-digit hex color, such as #3340FF.",
+        "APPLY": "Apply",
+        "SHUFFLE": "Shuffle colors",
+        "FONT": "Font",
+        "PREVIEW": "Preview",
+        "SWATCHES": "Color families",
+        "SPECIMEN": "The quick brown fox jumps over the lazy dog 0123456789",
+        "DOWNLOAD": "Download kit (.zip)",
+        "COPY_CSS": "Copy colors.css",
+        "HANDOFF": "Handoff sheet",
+        "FILES": "Files in the kit",
+        "CSS_PREVIEW": "colors.css preview",
+        "LIVE_PREVIEW": "Live preview",
+        "PREVIEW_MODE": "Preview mode",
+        "LIGHT": "Light",
+        "DARK": "Dark",
+        "SAMPLE": {
+            "HEADING": "Sample heading",
+            "BODY": "Body text uses the primary text color.",
+            "SECONDARY": "Supporting text uses the secondary color.",
+            "DISABLED": "Disabled label",
+            "INPUT_LABEL": "Email",
+            "INPUT_PLACEHOLDER": "name@example.com",
+            "ALERT": "Something went wrong. Try again.",
+            "PRIMARY": "Save",
+            "OUTLINE": "Cancel",
+            "DANGER": "Delete",
+            "LINK": "Read the docs",
+            "LABELS": "Color family labels"
+        }
+    },
+    "HANDOFF": {
+        "EYEBROW": "Handoff",
+        "TITLE": "Design handoff sheet",
+        "INTRO": "Colors, roles and typography for one palette and font. Share the link, or send the page to a developer.",
+        "COPY_LINK": "Copy link",
+        "BACK_TO_KIT": "Edit in kit",
+        "LINK_COPIED": "Link copied",
+        "COLORS": "Color families",
+        "ROLES": "Roles",
+        "TABLE": {
+            "SWATCH": "Swatch",
+            "ROLE": "Role",
+            "HEX": "Hex",
+            "USE": "Use",
+            "PAIR": "Pair",
+            "RATIO": "Ratio",
+            "LEVEL": "Level",
+            "EXEMPT": "Exempt (inactive text)"
+        },
+        "TYPOGRAPHY": "Typography",
+        "SYSTEM_FONT": "System font",
+        "WEIGHTS": "Available weights",
+        "SAMPLE": "The quick brown fox jumps over the lazy dog",
+        "COPY_STACK": "Copy font stack",
+        "FOOTNOTE": "Values come from the link in the address bar. Changing colors or the font in the kit creates a new link.",
+        "EMPTY": {
+            "HEADING": "No palette in this link",
+            "TEXT": "Open the project kit, choose colors and a font, then create a handoff sheet.",
+            "ACTION": "Open project kit"
+        },
+        "USE": {
+            "background": "Page background",
+            "surface": "Cards, panels and raised surfaces",
+            "border": "Dividers and input outlines",
+            "text-disabled": "Disabled labels and icons",
+            "text-secondary": "Supporting text and captions",
+            "text-primary": "Headings and body text",
+            "primary-hover": "Primary button on hover",
+            "primary-pressed": "Primary button while pressed",
+            "danger": "Errors and destructive actions",
+            "danger-hover": "Destructive action on hover",
+            "ON_FAMILY": "Text and icons on {{family}} backgrounds"
+        },
+        "CONTRAST": "Contrast",
+        "CONTRAST_NOTE": "Ratios use WCAG 2 relative luminance. Body text needs 4.5:1 for AA and large text needs 3:1."
     },
     "MAIN": {
         "TABS": {
@@ -77,6 +172,7 @@
             "PROMPT": "Prompt",
             "TEMPLATES": "Templates",
             "ABOUT": "About",
+            "KIT": "Kit",
             "DASHBOARD": "Dashboard"
         }
     },

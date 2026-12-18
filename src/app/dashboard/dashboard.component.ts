@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
-import { TuiButton, TuiTitle } from '@taiga-ui/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TuiButton, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
 import { TuiCardLarge, TuiCardMedium, TuiHeader } from '@taiga-ui/layout';
 import { catchError, of } from 'rxjs';
+import { StateMessageComponent } from '../shared/components/state-message/state-message.component';
 import { AppStats } from '../shared/model/app-stats';
 import { MainTabs } from '../shared/model/main-tabs';
 import { RecentSectionsService } from '../shared/services/recent-sections.service';
@@ -28,13 +29,24 @@ interface Kpi {
 
 /** What each card shows in its specimen area. Only the fields for its kind are set. */
 interface Preview {
-  readonly kind: 'icons' | 'fonts' | 'colors' | 'about' | 'none';
+  readonly kind: 'icons' | 'fonts' | 'colors' | 'about' | 'palette' | 'prompt' | 'none';
   readonly caption?: string;
   readonly params?: Record<string, number | string>;
+  readonly example?: string;
   readonly glyphs?: readonly string[];
   readonly families?: readonly string[];
   readonly swatches?: readonly { readonly name: string; readonly hex: string }[];
   readonly version?: string;
+}
+
+interface DashboardCard {
+  readonly tab: MainTabs;
+  readonly index: number;
+  readonly shortcut: string;
+  readonly icon: string;
+  readonly description: string;
+  readonly pill: StatusPill;
+  readonly preview: Preview;
 }
 
 const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
@@ -42,6 +54,8 @@ const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
   fonts: { icon: '@tui.type', description: 'DASHBOARD.SCREENS.FONTS' },
   colors: { icon: '@tui.palette', description: 'DASHBOARD.SCREENS.COLORS' },
   palette: { icon: '@tui.swatch-book', description: 'DASHBOARD.SCREENS.PALETTE' },
+  prompt: { icon: '@tui.sparkles', description: 'DASHBOARD.SCREENS.PROMPT' },
+  kit: { icon: '@tui.package', description: 'DASHBOARD.SCREENS.KIT' },
   about: { icon: '@tui.book-open', description: 'DASHBOARD.SCREENS.ABOUT' },
 };
 
@@ -49,6 +63,7 @@ const FALLBACK_META: ScreenMeta = { icon: '@tui.layout-grid', description: '' };
 const READY: StatusPill = { key: 'DASHBOARD.PILL.READY', tone: 'positive' };
 const NO_PREVIEW: Preview = { kind: 'none' };
 const ARROW_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+const TYPING_TAGS = ['INPUT', 'TEXTAREA', 'SELECT'];
 
 const format = (value: number): string => value.toLocaleString('en-US');
 
@@ -57,13 +72,27 @@ const format = (value: number): string => value.toLocaleString('en-US');
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
-  imports: [RouterLink, TranslatePipe, TuiBadge, TuiButton, TuiCardLarge, TuiCardMedium, TuiHeader, TuiTitle]
+  imports: [
+    RouterLink,
+    StateMessageComponent,
+    TranslatePipe,
+    TuiBadge,
+    TuiButton,
+    TuiCardLarge,
+    TuiCardMedium,
+    TuiHeader,
+    TuiInput,
+    TuiTextfield,
+    TuiTitle
+  ]
 })
 export class DashboardComponent {
   private readonly uiService = inject(UiService);
   private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
   private readonly recentSections = inject(RecentSectionsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly tabs = toSignal(
     this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),
@@ -75,6 +104,9 @@ export class DashboardComponent {
     this.uiService.getAppStats().pipe(catchError(() => of(null))),
     { initialValue: null as AppStats | null }
   );
+
+  /** Raw search text as typed. Cards are filtered against its trimmed, lowercase form. */
+  protected readonly query = signal('');
 
   protected readonly kpis = computed<Kpi[]>(() => {
     const s = this.stats();
@@ -89,7 +121,7 @@ export class DashboardComponent {
     ];
   });
 
-  protected readonly cards = computed(() => {
+  protected readonly cards = computed<DashboardCard[]>(() => {
     const s = this.stats();
     return this.tabs().map((tab, index) => {
       const meta = SCREEN_META[tab.href] ?? FALLBACK_META;
@@ -105,6 +137,18 @@ export class DashboardComponent {
     });
   });
 
+  /** Cards whose translated label or description contains the search text. Shortcuts keep their original numbers. */
+  protected readonly visibleCards = computed<DashboardCard[]>(() => {
+    const needle = this.query().trim().toLowerCase();
+    const all = this.cards();
+    if (!needle) {
+      return all;
+    }
+    return all.filter(card => this.searchText(card).includes(needle));
+  });
+
+  protected readonly total = computed(() => this.cards().length);
+
   /** Most recently opened sections that exist as cards, most recent first. */
   protected readonly recent = computed(() => {
     const cards = this.cards();
@@ -119,7 +163,14 @@ export class DashboardComponent {
       return;
     }
     const target = event.target as HTMLElement | null;
-    if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) {
+    const typing = !!target && (target.isContentEditable || TYPING_TAGS.includes(target.tagName));
+
+    if (event.key === '/' && !typing) {
+      event.preventDefault();
+      this.searchInput().nativeElement.focus();
+      return;
+    }
+    if (typing) {
       return;
     }
     if (ARROW_KEYS.includes(event.key)) {
@@ -136,12 +187,35 @@ export class DashboardComponent {
     }
   }
 
+  protected onQuery(value: string): void {
+    this.query.set(value);
+  }
+
+  /** Enter in the search field opens the first visible tool. */
+  protected openFirst(): void {
+    const first = this.visibleCards()[0];
+    if (first) {
+      void this.router.navigateByUrl(`/${first.tab.href}`);
+    }
+  }
+
+  protected clearQuery(): void {
+    this.query.set('');
+    this.searchInput().nativeElement.focus();
+  }
+
   /** Moves the card's light spot to the pointer. CSS draws the glow from these two variables. */
   protected spotlight(event: PointerEvent): void {
     const card = event.currentTarget as HTMLElement;
     const rect = card.getBoundingClientRect();
     card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
     card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+  }
+
+  private searchText(card: DashboardCard): string {
+    const label = this.translate.instant(card.tab.label);
+    const description = card.description ? this.translate.instant(card.description) : '';
+    return `${label} ${description} ${card.tab.href}`.toLowerCase();
   }
 
   /**
@@ -188,6 +262,9 @@ export class DashboardComponent {
   }
 
   private previewFor(href: string, s: AppStats | null): Preview {
+    if (href === 'prompt') {
+      return { kind: 'prompt', caption: 'DASHBOARD.PREVIEW.PROMPT', example: 'DASHBOARD.PREVIEW.PROMPT_EXAMPLE' };
+    }
     if (!s) {
       return NO_PREVIEW;
     }
@@ -212,6 +289,12 @@ export class DashboardComponent {
           swatches: s.colors.swatches,
           caption: 'DASHBOARD.PREVIEW.COLORS',
           params: { count: s.colors.palettes },
+        };
+      case 'palette':
+        return {
+          kind: 'palette',
+          swatches: s.colors.swatches.slice(0, 5),
+          caption: 'DASHBOARD.PREVIEW.PALETTE',
         };
       case 'about':
         return { kind: 'about', version: s.version, caption: 'DASHBOARD.PREVIEW.ABOUT' };

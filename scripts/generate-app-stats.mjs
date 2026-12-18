@@ -10,17 +10,27 @@ const read = (relative) => JSON.parse(readFileSync(join(root, relative), 'utf8')
 
 const countIcons = (data) => data.categories.reduce((sum, category) => sum + category.icons.length, 0);
 
-// Collections that have bundled icon data. Keep in sync with IconComponent (MDI is still unavailable).
-const COLLECTIONS_WITH_DATA = ['material', 'fa'];
 const SAMPLE_ICONS = ['home', 'search', 'settings', 'favorite', 'notifications', 'shopping_cart', 'star', 'lock', 'folder', 'check_circle'];
 const SAMPLE_FONTS = ['Inter', 'Roboto', 'Lora', 'Playfair Display', 'JetBrains Mono', 'Geist'];
 const SAMPLE_SWATCH_COUNT = 8;
 
+/** Loads a collection's JSON from its `data` path in icons_list.json. Returns null when the file is missing or broken. */
+function loadCollection(dataPath) {
+  try {
+    return JSON.parse(readFileSync(join(root, 'src', dataPath.replace(/^\.\//, '')), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
 const listed = read('src/assets/config/icons_list.json');
-const available = listed.filter(entry => COLLECTIONS_WITH_DATA.includes(entry.for));
+// Every listed collection counts as available when its data loads. The icon browser reads the same files.
+const collections = listed
+  .map(entry => ({ entry, data: loadCollection(entry.data) }))
+  .filter(item => item.data !== null);
+const available = collections.map(item => item.entry);
 
 const materialData = read('src/assets/config/icon_data.json');
-const faData = read('src/assets/config/font_awesome_icon_data.json');
 const fonts = read('src/assets/config/fonts_data.json');
 const palettes = read('src/assets/config/color_data.json');
 
@@ -49,7 +59,7 @@ const stats = {
   ],
   version: packageVersion,
   icons: {
-    total: countIcons(materialData) + countIcons(faData),
+    total: collections.reduce((sum, item) => sum + countIcons(item.data), 0),
     libraries: available.length,
     listed: listed.length,
     sample: sampleIcons,

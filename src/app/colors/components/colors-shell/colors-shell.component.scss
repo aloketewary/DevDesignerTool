@@ -13,17 +13,17 @@
   padding: 6px 14px;
   border: 1px solid var(--app-border);
   border-radius: 999px;
-  color: var(--mat-sys-on-surface);
+  color: var(--sys-on-surface);
   font-size: 14px;
   text-decoration: none;
 
   &:hover {
-    background: var(--mat-sys-surface-container-high);
+    background: var(--sys-surface-container-high);
   }
 
   &.active {
     border-color: transparent;
-    background: var(--mat-sys-secondary-container);
-    color: var(--mat-sys-on-secondary-container);
+    background: var(--sys-secondary-container);
+    color: var(--sys-on-secondary-container);
   }
 }

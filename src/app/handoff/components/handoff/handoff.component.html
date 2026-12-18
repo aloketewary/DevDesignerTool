@@ -1,0 +1,139 @@
+<div class="sheet">
+  <section class="hero" aria-labelledby="handoff-title">
+    <p class="eyebrow">{{ 'HANDOFF.EYEBROW' | translate }}</p>
+    <header tuiHeader="h2" class="hero-copy">
+      <h1 tuiTitle id="handoff-title">{{ 'HANDOFF.TITLE' | translate }}</h1>
+    </header>
+    <p class="intro">{{ 'HANDOFF.INTRO' | translate }}</p>
+    @if (scheme()) {
+      <div class="actions">
+        <button tuiButton type="button" appearance="primary" (click)="copyLink()">{{ 'HANDOFF.COPY_LINK' | translate }}</button>
+        <button tuiButton type="button" appearance="outline" (click)="openKit()">{{ 'HANDOFF.BACK_TO_KIT' | translate }}</button>
+      </div>
+    }
+  </section>
+
+  @if (scheme(); as current) {
+    <section class="block" aria-labelledby="handoff-colors">
+      <h2 tuiTitle id="handoff-colors">{{ 'HANDOFF.COLORS' | translate }}</h2>
+      <div class="families">
+        @for (family of current.families; track family.name) {
+          <div class="family">
+            <h3 class="family-name">{{ family.name }}</h3>
+            <ul class="shades" [attr.aria-label]="family.name + ' shades'">
+              @for (shade of family.shades; track shade.step) {
+                <li class="shade">
+                  <button
+                    type="button"
+                    class="chip"
+                    [style.background]="shade.hex"
+                    [attr.aria-label]="family.name + ' ' + shade.step + ', ' + shade.hex + '. Copy hex'"
+                    (click)="copyHex(shade.hex)"
+                  ></button>
+                  <span class="step">{{ shade.step }}</span>
+                  <span class="hex">{{ shade.hex }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="handoff-roles">
+      <h2 tuiTitle id="handoff-roles">{{ 'HANDOFF.ROLES' | translate }}</h2>
+      <div class="table-wrap">
+        <table class="roles role-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'HANDOFF.TABLE.SWATCH' | translate }}</th>
+              <th scope="col">{{ 'HANDOFF.TABLE.ROLE' | translate }}</th>
+              <th scope="col">{{ 'HANDOFF.TABLE.HEX' | translate }}</th>
+              <th scope="col">{{ 'HANDOFF.TABLE.USE' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (role of roles(); track role.name) {
+              <tr>
+                <td><span class="role-swatch" [style.background]="role.hex" aria-hidden="true"></span></td>
+                <td><code>{{ role.name }}</code></td>
+                <td>
+                  <button type="button" class="hex-button" [attr.aria-label]="role.name + ' ' + role.hex + '. Copy hex'" (click)="copyHex(role.hex)">{{ role.hex }}</button>
+                </td>
+                <td>{{ role.usageKey | translate: role.usageParams }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="handoff-contrast">
+      <h2 tuiTitle id="handoff-contrast">{{ 'HANDOFF.CONTRAST' | translate }}</h2>
+      <p class="note">{{ 'HANDOFF.CONTRAST_NOTE' | translate }}</p>
+      <div class="table-wrap">
+        <table class="roles">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'HANDOFF.TABLE.PAIR' | translate }}</th>
+              <th scope="col">{{ 'HANDOFF.TABLE.RATIO' | translate }}</th>
+              <th scope="col">{{ 'HANDOFF.TABLE.LEVEL' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pair of contrast(); track pair.foreground + '-' + pair.background) {
+              <tr>
+                <td class="pair">
+                  <span class="pair-sample" aria-hidden="true" [style.background]="pair.backgroundHex" [style.color]="pair.foregroundHex">Aa</span>
+                  <code>{{ pair.foreground }}</code> on <code>{{ pair.background }}</code>
+                </td>
+                <td class="num">{{ pair.ratio.toFixed(2) }}:1</td>
+                <td>
+                  @if (pair.exempt) {
+                    {{ 'HANDOFF.TABLE.EXEMPT' | translate }}
+                  } @else {
+                    {{ pair.level }}
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="handoff-type">
+      <h2 tuiTitle id="handoff-type">{{ 'HANDOFF.TYPOGRAPHY' | translate }}</h2>
+      <p class="font-name" [style.font-family]="fontStack()">{{ familyName() || ('HANDOFF.SYSTEM_FONT' | translate) }}</p>
+
+      <div class="weights" [attr.aria-label]="'HANDOFF.WEIGHTS' | translate">
+        @for (weight of weights(); track weight) {
+          <span class="weight" [style.font-weight]="weight" [style.font-family]="fontStack()">{{ weight }}</span>
+        }
+      </div>
+
+      <div class="specimens">
+        @for (size of sizes; track size) {
+          <p class="specimen" [style.font-size.px]="size" [style.font-family]="fontStack()">
+            {{ 'HANDOFF.SAMPLE' | translate }} <span class="size">{{ size }}px</span>
+          </p>
+        }
+      </div>
+
+      <div class="stack">
+        <pre class="code"><code>font-family: {{ fontStack() }};</code></pre>
+        <button tuiButton type="button" appearance="outline" size="s" (click)="copyFontStack()">{{ 'HANDOFF.COPY_STACK' | translate }}</button>
+      </div>
+    </section>
+
+    <p class="footnote">{{ 'HANDOFF.FOOTNOTE' | translate }}</p>
+  } @else {
+    <app-state-message
+      kind="empty"
+      [heading]="'HANDOFF.EMPTY.HEADING' | translate"
+      [description]="'HANDOFF.EMPTY.TEXT' | translate"
+      [actionLabel]="'HANDOFF.EMPTY.ACTION' | translate"
+      (action)="openKit()"
+    />
+  }
+</div>

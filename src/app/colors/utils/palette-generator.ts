@@ -119,12 +119,12 @@ export function buildRoles(families: GeneratedScale[]): RoleToken[] {
     { name: 'surface', hex: hexAt(neutral, 100) },
     { name: 'border', hex: hexAt(neutral, 200) },
     { name: 'text-disabled', hex: hexAt(neutral, 400) },
-    { name: 'text-secondary', hex: hexAt(neutral, 600) },
+    { name: 'text-secondary', hex: hexAt(neutral, 700) },
     { name: 'text-primary', hex: hexAt(neutral, 900) },
     { name: 'primary-hover', hex: hexAt(primary, 600) },
     { name: 'primary-pressed', hex: hexAt(primary, 700) },
-    { name: 'danger', hex: hexAt(error, 500) },
-    { name: 'danger-hover', hex: hexAt(error, 600) }
+    { name: 'danger', hex: hexAt(error, 600) },
+    { name: 'danger-hover', hex: hexAt(error, 700) }
   ];
   for (const scale of families) {
     const base = hexAt(scale, 500);
