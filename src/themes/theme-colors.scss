@@ -1,17 +1,17 @@
 .col-primary {
-  color: var(--mat-sys-primary) !important;
+  color: var(--sys-primary) !important;
 }
 
 .col-accent {
-  color: var(--mat-sys-tertiary) !important;
+  color: var(--sys-tertiary) !important;
 }
 
 .bg-primary {
-  background-color: var(--mat-sys-primary) !important;
+  background-color: var(--sys-primary) !important;
 }
 
 .bg-accent {
-  background-color: var(--mat-sys-tertiary) !important;
+  background-color: var(--sys-tertiary) !important;
 }
 
 // Text colors for content drawn on arbitrary swatch backgrounds.
@@ -44,8 +44,8 @@
   }
 
   &.selected {
-    background-color: var(--mat-sys-secondary-container);
-    color: var(--mat-sys-on-secondary-container);
+    background-color: var(--sys-secondary-container);
+    color: var(--sys-on-secondary-container);
   }
 }
 
@@ -73,7 +73,7 @@
 
 // One consistent keyboard focus ring for custom controls.
 :where(a, button, [role='button'], input, [tabindex]):focus-visible {
-  outline: 2px solid var(--mat-sys-primary);
+  outline: 2px solid var(--sys-primary);
   outline-offset: 2px;
 }
 

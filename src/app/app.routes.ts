@@ -130,6 +130,43 @@ export const routes: Routes = [
     loadComponent: () => import('./templates/components/blog-posts/blog-posts.component').then(m => m.BlogPostsComponent)
   },
   {
+    path: 'kit',
+    title: 'Project kit',
+    data: {
+      description: 'Generate colors, a font and a Tailwind config for your project, and download them as one kit.'
+    },
+    loadComponent: () => import('./kit/components/kit/kit.component').then(m => m.KitComponent)
+  },
+  {
+    path: 'handoff',
+    title: 'Design handoff',
+    // Shared links carry the palette in the query. They are for people, not search results.
+    data: { noindex: true },
+    loadComponent: () => import('./handoff/components/handoff/handoff.component').then(m => m.HandoffComponent)
+  },
+  { path: 'json', redirectTo: 'json/format', pathMatch: 'full' },
+  {
+    path: 'json/:tool',
+    title: 'JSON tools',
+    data: {
+      base: 'json',
+      tools: ['format', 'compare'],
+      description: 'Free browser tools for JSON: format, minify and compare two documents, with the differences listed by path.'
+    },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
+  { path: 'text', redirectTo: 'text/separator', pathMatch: 'full' },
+  {
+    path: 'text/:tool',
+    title: 'Text tools',
+    data: {
+      base: 'text',
+      tools: ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'],
+      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs and SHA-256 hashes.'
+    },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
+  {
     path: '**',
     title: 'Page not found',
     data: { noindex: true },

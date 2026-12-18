@@ -65,7 +65,7 @@ export class IconUsageComponent {
     }
     this.uiService.downloadIcon(name).subscribe({
       next: data => downloadBlob(data, `${name}.svg`),
-      error: () => this.util.openSnackBar(`Could not download ${name}.svg`)
+      error: () => this.util.showMessage(`Could not download ${name}.svg`)
     });
   }
 }

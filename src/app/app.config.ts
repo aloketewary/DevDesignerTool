@@ -4,8 +4,6 @@ import {
   ApplicationConfig, inject, isDevMode, provideAppInitializer, provideZonelessChangeDetection
 } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
-import { MatIconRegistry } from '@angular/material/icon';
-import { DomSanitizer } from '@angular/platform-browser';
 import { provideRouter, TitleStrategy, withViewTransitions } from '@angular/router';
 import { provideTranslateLoader, provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { catchError, firstValueFrom, of } from 'rxjs';
@@ -37,11 +35,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAppInitializer(() => {
       inject(UpdateService).watch();
-    }),
-    provideAppInitializer(() => {
-      inject(MatIconRegistry).addSvgIconSet(
-        inject(DomSanitizer).bypassSecurityTrustResourceUrl('./assets/icons/mdi.svg')
-      );
     }),
         provideTaiga()
     ]

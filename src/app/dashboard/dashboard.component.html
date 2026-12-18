@@ -1,23 +1,44 @@
-<section class="hero">
+<section class="hero" aria-labelledby="dashboard-title">
   <p class="eyebrow">{{ 'DASHBOARD.EYEBROW' | translate }}</p>
   <header tuiHeader="h2" class="hero-copy">
-    <h1 tuiTitle>{{ 'DASHBOARD.TITLE' | translate }}</h1>
+    <h1 tuiTitle id="dashboard-title">{{ 'DASHBOARD.TITLE' | translate }}</h1>
   </header>
   <p class="intro">{{ 'DASHBOARD.INTRO' | translate }}</p>
+
+  <div class="finder" role="search">
+    <tui-textfield class="search">
+      <input
+        #searchInput
+        tuiInput
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        [attr.aria-label]="'DASHBOARD.SEARCH' | translate"
+        [placeholder]="'DASHBOARD.SEARCH' | translate"
+        [value]="query()"
+        (input)="onQuery($any($event.target).value)"
+        (keydown.enter)="openFirst(); $event.preventDefault()"
+        (keydown.escape)="clearQuery()"
+      />
+    </tui-textfield>
+    <p class="results" aria-live="polite">
+      {{ 'DASHBOARD.RESULTS' | translate: { shown: visibleCards().length, total: total() } }}
+    </p>
+  </div>
 </section>
 
 @if (kpis().length) {
-  <section class="kpis" [attr.aria-label]="'DASHBOARD.KPI.SECTION' | translate">
+  <dl class="kpis" [attr.aria-label]="'DASHBOARD.KPI.SECTION' | translate">
     @for (kpi of kpis(); track kpi.label) {
-      <article tuiCardMedium>
-        <p class="kpi-label">{{ kpi.label | translate }}</p>
-        <p class="kpi-value">{{ kpi.value }}</p>
-      </article>
+      <div class="kpi" tuiCardMedium>
+        <dt class="kpi-label">{{ kpi.label | translate }}</dt>
+        <dd class="kpi-value">{{ kpi.value }}</dd>
+      </div>
     }
-  </section>
+  </dl>
 }
 
-@if (recent().length) {
+@if (recent().length && !query()) {
   <section class="recent" [attr.aria-label]="'DASHBOARD.RECENT' | translate">
     <p class="recent-label">{{ 'DASHBOARD.RECENT' | translate }}</p>
     <ul class="recent-list">
@@ -32,75 +53,132 @@
   </section>
 }
 
-<section class="cards" [attr.aria-label]="'DASHBOARD.SECTIONS' | translate">
-  @for (card of cards(); track card.tab.href) {
-    <article tuiCardLarge class="card" [style.--i]="card.index" (pointermove)="spotlight($event)">
-      <header tuiHeader class="card-head">
-        <p class="index">{{ '0' + (card.index + 1) }}</p>
-        <div tuiTitle>{{ card.tab.label | translate }}</div>
-        <span tuiBadge size="s" [appearance]="card.pill.tone">
-          {{ card.pill.key | translate }}
-        </span>
-      </header>
+@if (visibleCards().length) {
+  <section class="cards" [attr.aria-label]="'DASHBOARD.SECTIONS' | translate">
+    @for (card of visibleCards(); track card.tab.href) {
+      <article tuiCardLarge class="card" [style.--i]="card.index" (pointermove)="spotlight($event)">
+        <header tuiHeader class="card-head">
+          <p class="index">{{ '0' + (card.index + 1) }}</p>
+          <h2 tuiTitle class="card-title">{{ card.tab.label | translate }}</h2>
+          @if (card.pill.tone === 'warning') {
+            <span tuiBadge size="s" appearance="warning">{{ card.pill.key | translate }}</span>
+          } @else {
+            <span class="ready"><span class="dot" aria-hidden="true"></span>{{ card.pill.key | translate }}</span>
+          }
+        </header>
 
-      @switch (card.preview.kind) {
-        @case ('icons') {
-          <figure class="specimen specimen-icons">
-            <span class="glyphs">
-              @for (glyph of card.preview.glyphs; track glyph) {
-                <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
-              }
-            </span>
-            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-          </figure>
+        @switch (card.preview.kind) {
+          @case ('icons') {
+            <figure class="specimen specimen-icons">
+              <span class="glyphs">
+                @for (glyph of card.preview.glyphs; track glyph) {
+                  <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
+                }
+              </span>
+              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+            </figure>
+          }
+          @case ('fonts') {
+            <figure class="specimen specimen-fonts">
+              <span class="aa" aria-hidden="true">Aa</span>
+              <ul class="families">
+                @for (family of card.preview.families; track family) {
+                  <li>{{ family }}</li>
+                }
+              </ul>
+              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+            </figure>
+          }
+          @case ('colors') {
+            <figure class="specimen specimen-colors">
+              <span class="swatches">
+                @for (swatch of card.preview.swatches; track swatch.name) {
+                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+                }
+              </span>
+              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+            </figure>
+          }
+          @case ('palette') {
+            <figure class="specimen specimen-palette">
+              <span class="swatches">
+                @for (swatch of card.preview.swatches; track swatch.name) {
+                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+                }
+              </span>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('prompt') {
+            <figure class="specimen specimen-prompt">
+              <span class="prompt-line"><span class="prompt-mark" aria-hidden="true">&gt;</span>{{ card.preview.example | translate }}</span>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('kit') {
+            <figure class="specimen specimen-palette">
+              <span class="swatches">
+                @for (swatch of card.preview.swatches; track swatch.name) {
+                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+                }
+              </span>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('json') {
+            <figure class="specimen specimen-json">
+              <pre class="code"><code>{{ '{' }}
+  "name": "dev-designer",
+  "tags": ["icons", "fonts"]
+{{ '}' }}</code></pre>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('text') {
+            <figure class="specimen specimen-text">
+              <ul class="families">
+                @for (chip of card.preview.chips; track chip) {
+                  <li>{{ chip }}</li>
+                }
+              </ul>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
+          @case ('about') {
+            <figure class="specimen specimen-about">
+              <span class="version">v{{ card.preview.version }}</span>
+              <figcaption>{{ card.preview.caption | translate }}</figcaption>
+            </figure>
+          }
         }
-        @case ('fonts') {
-          <figure class="specimen specimen-fonts">
-            <span class="aa" aria-hidden="true">Aa</span>
-            <ul class="families">
-              @for (family of card.preview.families; track family) {
-                <li>{{ family }}</li>
-              }
-            </ul>
-            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-          </figure>
-        }
-        @case ('colors') {
-          <figure class="specimen specimen-colors">
-            <span class="swatches">
-              @for (swatch of card.preview.swatches; track swatch.name) {
-                <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
-              }
-            </span>
-            <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-          </figure>
-        }
-        @case ('about') {
-          <figure class="specimen specimen-about">
-            <span class="version">v{{ card.preview.version }}</span>
-            <figcaption>{{ card.preview.caption | translate }}</figcaption>
-          </figure>
-        }
-      }
 
-      <p class="description">{{ card.description | translate }}</p>
+        <p class="description">{{ card.description | translate }}</p>
 
-      <footer class="card-foot">
-        <a
-          tuiButton
-          class="open"
-          appearance="primary"
-          size="m"
-          [iconStart]="card.icon"
-          [routerLink]="'/' + card.tab.href"
-          [attr.aria-label]="'DASHBOARD.OPEN_NAMED' | translate: { name: card.tab.label | translate }"
-        >
-          {{ 'DASHBOARD.OPEN' | translate }}
-        </a>
-        <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
-      </footer>
-    </article>
-  }
-</section>
+        <footer class="card-foot">
+          <a
+            tuiButton
+            class="open"
+            appearance="primary"
+            size="m"
+            [iconStart]="card.icon"
+            [routerLink]="'/' + card.tab.href"
+            [attr.aria-label]="'DASHBOARD.OPEN_NAMED' | translate: { name: card.tab.label | translate }"
+          >
+            {{ 'DASHBOARD.OPEN' | translate }}
+          </a>
+          <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
+        </footer>
+      </article>
+    }
+  </section>
+} @else {
+  <app-state-message
+    kind="empty"
+    [heading]="'DASHBOARD.NO_RESULTS.HEADING' | translate"
+    [description]="'DASHBOARD.NO_RESULTS.TEXT' | translate"
+    [actionLabel]="'DASHBOARD.NO_RESULTS.CLEAR' | translate"
+    (action)="clearQuery()"
+  />
+}
 
 <p class="hint">{{ 'DASHBOARD.HINT' | translate }}</p>

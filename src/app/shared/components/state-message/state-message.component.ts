@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { MatButton } from '@angular/material/button';
-import { MatIcon } from '@angular/material/icon';
+import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
 /** Error or empty state with an optional action such as Retry. */
 @Component({
@@ -8,7 +7,7 @@ import { MatIcon } from '@angular/material/icon';
   selector: 'app-state-message',
   templateUrl: './state-message.component.html',
   styleUrls: ['./state-message.component.scss'],
-  imports: [MatIcon, MatButton],
+  imports: [TuiIcon, TuiButton],
   host: { '[attr.role]': 'kind() === "error" ? "alert" : null' }
 })
 export class StateMessageComponent {

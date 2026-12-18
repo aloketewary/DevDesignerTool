@@ -39,9 +39,9 @@ export class PromptComponent {
   async copy() {
     try {
       await navigator.clipboard.writeText(this.prompt());
-      this.util.openSnackBar('Prompt copied');
+      this.util.showMessage('Prompt copied');
     } catch {
-      this.util.openSnackBar('Could not copy. Select the prompt text and copy it manually.');
+      this.util.showMessage('Could not copy. Select the prompt text and copy it manually.');
     }
   }
 }

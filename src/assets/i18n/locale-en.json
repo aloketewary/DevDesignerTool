@@ -30,13 +30,26 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press a tool's number key to open it, or use the arrow keys to move between tools",
+        "HINT": "Press / to search, a tool's number to open it, or the arrow keys to move between tools",
         "RECENT": "Recently opened",
         "PREVIEW": {
             "ICONS": "{{count}} icons across {{libraries}} libraries",
             "FONTS": "{{count}} font families",
             "COLORS": "{{count}} palettes, sample swatches",
-            "ABOUT": "Latest release"
+            "PALETTE": "Sample swatches for mobile and desktop screens",
+            "PROMPT": "Structured prompt from a short request",
+            "PROMPT_EXAMPLE": "Settings screen with a dark mode toggle",
+            "ABOUT": "Latest release",
+            "KIT": "Colors, a font and a Tailwind config in one download",
+            "JSON": "Format, minify and compare two documents",
+            "TEXT": "Separate, encode, clean and hash text"
+        },
+        "SEARCH": "Search tools",
+        "RESULTS": "{{shown}} of {{total}} tools",
+        "NO_RESULTS": {
+            "HEADING": "No tools match your search",
+            "TEXT": "Try a shorter word, such as icon, font, color or prompt.",
+            "CLEAR": "Clear search"
         },
         "KPI": {
             "SECTION": "Key figures",
@@ -58,7 +71,11 @@
             "FONTS": "Preview font families before you choose one.",
             "COLORS": "Inspect colors and check contrast between text and background.",
             "PALETTE": "Preview a palette on sample mobile and desktop screens.",
-            "ABOUT": "Read the changelog and project details."
+            "ABOUT": "Read the changelog and project details.",
+            "PROMPT": "Turn a short request into a structured prompt for any AI assistant.",
+            "KIT": "Generate colors, a font and a Tailwind config for your project, and download them as one kit.",
+            "TEXT": "Separate lists, encode and decode text, format JSON, clean lines, generate UUIDs and hash text.",
+            "JSON": "Format and minify JSON, and compare two documents to list every difference by path."
         }
     },
     "COLORS": {
@@ -66,6 +83,89 @@
             "PRIMARY": "Primary",
             "ACCENT": "Accent"
         }
+    },
+    "KIT": {
+        "EYEBROW": "Project / Kit",
+        "TITLE": "Project kit",
+        "INTRO": "Pick a primary color and a font. Download one kit with CSS variables, design tokens, a Tailwind config and the font setup.",
+        "OPTIONS": "Options",
+        "HEX_LABEL": "Primary color",
+        "HEX_ERROR": "Enter a six-digit hex color, such as #3340FF.",
+        "APPLY": "Apply",
+        "SHUFFLE": "Shuffle colors",
+        "FONT": "Font",
+        "PREVIEW": "Preview",
+        "SWATCHES": "Color families",
+        "SPECIMEN": "The quick brown fox jumps over the lazy dog 0123456789",
+        "DOWNLOAD": "Download kit (.zip)",
+        "COPY_CSS": "Copy colors.css",
+        "HANDOFF": "Handoff sheet",
+        "FILES": "Files in the kit",
+        "CSS_PREVIEW": "colors.css preview",
+        "LIVE_PREVIEW": "Live preview",
+        "PREVIEW_MODE": "Preview mode",
+        "LIGHT": "Light",
+        "DARK": "Dark",
+        "SAMPLE": {
+            "HEADING": "Sample heading",
+            "BODY": "Body text uses the primary text color.",
+            "SECONDARY": "Supporting text uses the secondary color.",
+            "DISABLED": "Disabled label",
+            "INPUT_LABEL": "Email",
+            "INPUT_PLACEHOLDER": "name@example.com",
+            "ALERT": "Something went wrong. Try again.",
+            "PRIMARY": "Save",
+            "OUTLINE": "Cancel",
+            "DANGER": "Delete",
+            "LINK": "Read the docs",
+            "LABELS": "Color family labels"
+        }
+    },
+    "HANDOFF": {
+        "EYEBROW": "Handoff",
+        "TITLE": "Design handoff sheet",
+        "INTRO": "Colors, roles and typography for one palette and font. Share the link, or send the page to a developer.",
+        "COPY_LINK": "Copy link",
+        "BACK_TO_KIT": "Edit in kit",
+        "LINK_COPIED": "Link copied",
+        "COLORS": "Color families",
+        "ROLES": "Roles",
+        "TABLE": {
+            "SWATCH": "Swatch",
+            "ROLE": "Role",
+            "HEX": "Hex",
+            "USE": "Use",
+            "PAIR": "Pair",
+            "RATIO": "Ratio",
+            "LEVEL": "Level",
+            "EXEMPT": "Exempt (inactive text)"
+        },
+        "TYPOGRAPHY": "Typography",
+        "SYSTEM_FONT": "System font",
+        "WEIGHTS": "Available weights",
+        "SAMPLE": "The quick brown fox jumps over the lazy dog",
+        "COPY_STACK": "Copy font stack",
+        "FOOTNOTE": "Values come from the link in the address bar. Changing colors or the font in the kit creates a new link.",
+        "EMPTY": {
+            "HEADING": "No palette in this link",
+            "TEXT": "Open the project kit, choose colors and a font, then create a handoff sheet.",
+            "ACTION": "Open project kit"
+        },
+        "USE": {
+            "background": "Page background",
+            "surface": "Cards, panels and raised surfaces",
+            "border": "Dividers and input outlines",
+            "text-disabled": "Disabled labels and icons",
+            "text-secondary": "Supporting text and captions",
+            "text-primary": "Headings and body text",
+            "primary-hover": "Primary button on hover",
+            "primary-pressed": "Primary button while pressed",
+            "danger": "Errors and destructive actions",
+            "danger-hover": "Destructive action on hover",
+            "ON_FAMILY": "Text and icons on {{family}} backgrounds"
+        },
+        "CONTRAST": "Contrast",
+        "CONTRAST_NOTE": "Ratios use WCAG 2 relative luminance. Body text needs 4.5:1 for AA and large text needs 3:1."
     },
     "MAIN": {
         "TABS": {
@@ -77,7 +177,10 @@
             "PROMPT": "Prompt",
             "TEMPLATES": "Templates",
             "ABOUT": "About",
-            "DASHBOARD": "Dashboard"
+            "KIT": "Kit",
+            "DASHBOARD": "Dashboard",
+            "TEXT": "Text",
+            "JSON": "JSON"
         }
     },
     "ICONS": {
@@ -159,6 +262,121 @@
             "HEADING": "Font not found",
             "DESCRIPTION": "No font in the list matches this link. Choose a font from the Fonts screen.",
             "ACTION": "Back to fonts"
+        }
+    },
+    "TEXT": {
+        "EYEBROW": "Text",
+        "TITLE": "Text tools",
+        "INTRO": "Convert and check text for backend work. Everything runs in your browser, and nothing is sent anywhere.",
+        "TOOLS": "Text tools",
+        "YES": "Yes",
+        "NO": "No",
+        "ENCODE": "Encode",
+        "DECODE": "Decode",
+        "DIRECTION": "Direction",
+        "INPUT": "Input",
+        "OUTPUT": "Output",
+        "COPY": "Copy",
+        "USE_OUTPUT": "Use output as input",
+        "CLEAR": "Clear",
+        "JSON_MODE": "JSON mode",
+        "JSON": {
+            "FORMAT": "Format",
+            "MINIFY": "Minify"
+        },
+        "SEP": {
+            "TIDY": "Tidy up",
+            "UNIQUE": "Remove duplicates",
+            "EXPLODE": "Explode",
+            "QUOTES": "Quotes",
+            "DELIMITER": "Delimiter",
+            "OPEN_TAG": "Open tag",
+            "CLOSE_TAG": "Close tag",
+            "INTERVAL": "Interval (records per line, 0 is off)",
+            "INTERVAL_OPEN": "Interval open tag",
+            "INTERVAL_CLOSE": "Interval close tag"
+        },
+        "EXPLODE": {
+            "newlines": "New lines",
+            "spaces": "Spaces",
+            "commas": "Commas",
+            "semicolons": "Semicolons"
+        },
+        "QUOTE": {
+            "none": "None",
+            "double": "Double",
+            "single": "Single"
+        },
+        "LINES": {
+            "TRIM": "Trim lines",
+            "REMOVE_EMPTY": "Remove empty lines",
+            "UNIQUE": "Remove duplicate lines",
+            "SORT": "Sort"
+        },
+        "SORT": {
+            "none": "None",
+            "asc": "A to Z",
+            "desc": "Z to A"
+        },
+        "UUID": {
+            "COUNT": "Count (1 to 100)",
+            "REGENERATE": "Generate again",
+            "VERSION": "Version"
+        },
+        "TOOL": {
+            "separator": "Separator",
+            "base64": "Base64",
+            "url": "URL",
+            "lines": "Lines",
+            "uuid": "UUID",
+            "hash": "SHA-256",
+            "jwt": "JWT",
+            "time": "Timestamp",
+            "format": "Format & minify",
+            "compare": "JSON compare"
+        },
+        "HINT": {
+            "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
+            "base64": "Encode or decode text as Base64 (UTF-8).",
+            "url": "Encode or decode URL components.",
+            "lines": "Trim, filter, de-duplicate and sort lines.",
+            "uuid": "Random UUIDs. v4 is fully random, v7 starts with a timestamp so ids sort by creation time, and v8 is random bits with the version set.",
+            "hash": "SHA-256 hash of the input text.",
+            "compare": "Compare two JSON documents. Output lists added, removed and changed values by path.",
+            "jwt": "Decode a JWT header and payload, and convert its dates. The signature is not verified.",
+            "time": "Convert Unix seconds or milliseconds, or a date string, to ISO, UTC and local time.",
+            "format": "Format or minify JSON. Errors show the parser message."
+        },
+        "PLACEHOLDER": {
+            "separator": "One record per line, for example alpha, beta, gamma",
+            "base64": "Text to encode, or Base64 to decode",
+            "url": "Text to encode, or an encoded value to decode",
+            "lines": "One item per line",
+            "uuid": "",
+            "hash": "Text to hash",
+            "compare": "{\"name\": \"old\"}",
+            "jwt": "eyJhbGciOiJIUzI1NiJ9...",
+            "time": "1700000000, 1700000000123, or 2023-11-14T22:13:20Z",
+            "format": "Paste JSON here"
+        },
+        "ERROR": {
+            "BASE64": "Not valid Base64 text.",
+            "URL": "Malformed percent escape.",
+            "JSON": "Invalid JSON.",
+            "JWT": "Not a valid JWT.",
+            "TIME": "Not a recognized time."
+        },
+        "COMPARE": {
+            "LEFT": "Left (original)",
+            "RIGHT": "Right (changed)",
+            "SAME": "No differences."
+        },
+        "JWT": {
+            "EXPIRED": "expired",
+            "NOT_EXPIRED": "not expired"
+        },
+        "TIME": {
+            "NOW": "Now"
         }
     }
 }

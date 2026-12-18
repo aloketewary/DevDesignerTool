@@ -5,6 +5,9 @@ const ICON_BY_SECTION: Readonly<Record<string, string>> = {
   palette: '@tui.swatch-book',
   prompt: '@tui.sparkles',
   about: '@tui.book-open',
+  kit: '@tui.package',
+  text: '@tui.text',
+  json: '@tui.braces',
 };
 
 const DEFAULT_ICON = '@tui.layout-grid';

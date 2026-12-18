@@ -1,6 +1,6 @@
 # Dev Designer Tool
 
-Icons, fonts and colors for faster app development. Angular 22, Angular Material 3, standalone components, signals and zoneless change detection.
+Icons, fonts and colors for faster app development. Angular 22, Taiga UI, standalone components, signals and zoneless change detection.
 
 ## Scripts
 

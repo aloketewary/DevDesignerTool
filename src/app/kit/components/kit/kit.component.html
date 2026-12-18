@@ -1,0 +1,89 @@
+<div class="kit">
+  <section class="hero" aria-labelledby="kit-title">
+    <p class="eyebrow">{{ 'KIT.EYEBROW' | translate }}</p>
+    <header tuiHeader="h2" class="hero-copy">
+      <h1 tuiTitle id="kit-title">{{ 'KIT.TITLE' | translate }}</h1>
+    </header>
+    <p class="intro">{{ 'KIT.INTRO' | translate }}</p>
+  </section>
+
+  <div class="layout">
+    <section class="panel options" aria-labelledby="kit-options-title">
+      <h2 tuiTitle id="kit-options-title">{{ 'KIT.OPTIONS' | translate }}</h2>
+
+      <div class="field">
+        <label class="label" for="kit-hex">{{ 'KIT.HEX_LABEL' | translate }}</label>
+        <div class="row">
+          <tui-textfield class="grow">
+            <input
+              #hexInput
+              id="kit-hex"
+              tuiInput
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="#3340FF"
+              [attr.aria-invalid]="hexInvalid()"
+              [attr.aria-describedby]="hexInvalid() ? 'kit-hex-error' : null"
+              (keydown.enter)="applyHex(hexInput.value); $event.preventDefault()"
+            />
+          </tui-textfield>
+          <button tuiButton type="button" appearance="secondary" (click)="applyHex(hexInput.value)">
+            {{ 'KIT.APPLY' | translate }}
+          </button>
+        </div>
+        @if (hexInvalid()) {
+          <p id="kit-hex-error" class="error" role="alert">{{ 'KIT.HEX_ERROR' | translate }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <button tuiButton type="button" appearance="outline" (click)="shuffle()">{{ 'KIT.SHUFFLE' | translate }}</button>
+      </div>
+
+      <div class="field">
+        <label class="label" for="kit-font">{{ 'KIT.FONT' | translate }}</label>
+        <select id="kit-font" class="select" (change)="onFamily($any($event.target).value)">
+          @for (font of fontOptions(); track font.family) {
+            <option [value]="font.family" [selected]="font.family === family()">{{ font.family }}</option>
+          }
+        </select>
+      </div>
+    </section>
+
+    <section class="panel preview" aria-labelledby="kit-preview-title">
+      <h2 tuiTitle id="kit-preview-title">{{ 'KIT.PREVIEW' | translate }}</h2>
+
+      <ul class="swatches" [attr.aria-label]="'KIT.SWATCHES' | translate">
+        @for (swatch of swatches(); track swatch.name) {
+          <li class="swatch-item">
+            <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+            <span class="swatch-name">{{ swatch.name }}</span>
+          </li>
+        }
+      </ul>
+
+      <p class="specimen" [style.font-family]="fontStack()">{{ 'KIT.SPECIMEN' | translate }}</p>
+
+      <div class="actions">
+        <button tuiButton type="button" appearance="primary" (click)="download()">{{ 'KIT.DOWNLOAD' | translate }}</button>
+        <button tuiButton type="button" appearance="outline" (click)="copyCss()">{{ 'KIT.COPY_CSS' | translate }}</button>
+        <a tuiButton appearance="outline" routerLink="/handoff" [queryParams]="handoffParams()">{{ 'KIT.HANDOFF' | translate }}</a>
+      </div>
+
+      <h3 class="files-title">{{ 'KIT.FILES' | translate }}</h3>
+      <ul class="files">
+        @for (file of files(); track file.path) {
+          <li><code>{{ file.path }}</code></li>
+        }
+      </ul>
+
+      <pre class="code" [attr.aria-label]="'KIT.CSS_PREVIEW' | translate" tabindex="0"><code>{{ cssText() }}</code></pre>
+    </section>
+  </div>
+
+  <section class="panel wide" aria-labelledby="kit-preview-live-title">
+    <h2 tuiTitle id="kit-preview-live-title" class="visually-hidden">{{ 'KIT.LIVE_PREVIEW' | translate }}</h2>
+    <app-kit-preview [scheme]="scheme()" [fontFamily]="family()" />
+  </section>
+</div>

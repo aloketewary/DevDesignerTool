@@ -2,11 +2,10 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { CdkDragDrop, moveItemInArray, CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 
+import { TuiButton, TuiHint } from '@taiga-ui/core';
+
 import { DialogService } from '../../../shared/services/dialog.service';
 import { PopColorsModel, PopupColorVariation } from '../../model/popup-color.model';
-import { MatIconButton, MatFabButton } from '@angular/material/button';
-import { MatTooltip } from '@angular/material/tooltip';
-import { MatIcon } from '@angular/material/icon';
 
 // WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
  
@@ -17,7 +16,7 @@ import { MatIcon } from '@angular/material/icon';
     selector: 'app-palletes',
     templateUrl: './palletes.component.html',
     styleUrls: ['./palletes.component.scss'],
-    imports: [CdkDrag, MatIconButton, MatTooltip, MatIcon, CdkDropList, MatFabButton]
+    imports: [CdkDrag, CdkDropList, TuiButton, TuiHint]
 })
 export class PalletesComponent implements OnInit {
   private dialogService = inject(DialogService);

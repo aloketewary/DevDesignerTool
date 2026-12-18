@@ -1,0 +1,169 @@
+.tools {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.hero {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--brand-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tui-text-action);
+}
+
+.title {
+  margin: 0;
+  color: var(--brand-heading);
+}
+
+.intro {
+  max-width: 42rem;
+  margin: 0.25rem 0 0;
+  color: var(--tui-text-secondary);
+  line-height: 1.6;
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 12px;
+  background: var(--tui-background-elevation-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--brand-heading);
+}
+
+.panel-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--tui-text-secondary);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.option {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.pair > label {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 8rem;
+}
+
+.option-label,
+.io-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.io {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+/* Native text areas: Taiga's auto-sized text area placed the text at the bottom of the box. */
+.text-area {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 10rem;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font-family: var(--brand-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.text-area::placeholder {
+  color: var(--tui-text-tertiary);
+}
+
+/* Text fields fill their cell. Without this they shrink to the width of one character. */
+.io tui-textfield,
+.option tui-textfield {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.option tui-textfield {
+  min-inline-size: 7rem;
+}
+
+/* Taiga reserves about 108px at the end of a field for a clear button. These fields have none,
+   so the reserve would leave the typed text no room. */
+/* Taiga reserves about 108px at the end of a text field for a clear button. These fields have none. */
+.option tui-textfield input {
+  padding-inline-end: 1rem !important;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-status-negative);
+}
+
+@media (max-width: 599.98px) {
+  .tools {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+}

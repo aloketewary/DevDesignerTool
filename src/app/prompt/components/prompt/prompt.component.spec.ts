@@ -15,7 +15,7 @@ describe('PromptComponent', () => {
       providers: [
         provideTaiga(),
         provideTranslateService(),
-        { provide: UtilService, useValue: { openSnackBar: () => undefined } }
+        { provide: UtilService, useValue: { showMessage: () => undefined } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(PromptComponent);

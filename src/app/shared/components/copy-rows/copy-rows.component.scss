@@ -21,7 +21,7 @@
   cursor: pointer;
 
   &:hover {
-    background: var(--mat-sys-surface-container-high);
+    background: var(--sys-surface-container-high);
   }
 
   &:focus-visible {
@@ -35,7 +35,7 @@
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--sys-on-surface-variant);
 }
 
 .row-value {
@@ -47,5 +47,5 @@
 
 .row-icon {
   grid-area: icon;
-  color: var(--mat-sys-on-surface-variant);
+  color: var(--sys-on-surface-variant);
 }

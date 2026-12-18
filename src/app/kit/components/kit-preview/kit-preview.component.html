@@ -1,0 +1,39 @@
+<div class="toolbar">
+  <h3 class="title">{{ 'KIT.LIVE_PREVIEW' | translate }}</h3>
+  <div class="modes" role="group" [attr.aria-label]="'KIT.PREVIEW_MODE' | translate">
+    <button tuiButton type="button" size="s" [appearance]="mode() === 'light' ? 'primary' : 'outline'"
+      [attr.aria-pressed]="mode() === 'light'" (click)="setMode('light')">{{ 'KIT.LIGHT' | translate }}</button>
+    <button tuiButton type="button" size="s" [appearance]="mode() === 'dark' ? 'primary' : 'outline'"
+      [attr.aria-pressed]="mode() === 'dark'" (click)="setMode('dark')">{{ 'KIT.DARK' | translate }}</button>
+  </div>
+</div>
+
+<div class="surface" [attr.data-mode]="mode()" [style]="variables()" [style.font-family]="fontStack()">
+  <article class="sample-card">
+    <h4 class="sample-title">{{ 'KIT.SAMPLE.HEADING' | translate }}</h4>
+    <p class="sample-body">
+      {{ 'KIT.SAMPLE.BODY' | translate }}
+      <span class="muted">{{ 'KIT.SAMPLE.SECONDARY' | translate }}</span>
+    </p>
+    <p class="disabled" aria-disabled="true">{{ 'KIT.SAMPLE.DISABLED' | translate }}</p>
+
+    <label class="field-label" for="kit-sample-input">{{ 'KIT.SAMPLE.INPUT_LABEL' | translate }}</label>
+    <input id="kit-sample-input" class="field-input" type="text" [placeholder]="'KIT.SAMPLE.INPUT_PLACEHOLDER' | translate" />
+
+    <p class="alert" role="status">{{ 'KIT.SAMPLE.ALERT' | translate }}</p>
+
+    <div class="buttons">
+      <button type="button" class="btn btn-primary">{{ 'KIT.SAMPLE.PRIMARY' | translate }}</button>
+      <button type="button" class="btn btn-outline">{{ 'KIT.SAMPLE.OUTLINE' | translate }}</button>
+      <button type="button" class="btn btn-danger">{{ 'KIT.SAMPLE.DANGER' | translate }}</button>
+    </div>
+
+    <a class="link" href="#" (click)="$event.preventDefault()">{{ 'KIT.SAMPLE.LINK' | translate }}</a>
+
+    <ul class="labels" [attr.aria-label]="'KIT.SAMPLE.LABELS' | translate">
+      @for (family of labelFamilies; track family) {
+        <li class="label" [style.background]="'var(--c-' + family + '-500)'" [style.color]="'var(--c-on-' + family + ')'">{{ family }}</li>
+      }
+    </ul>
+  </article>
+</div>

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
+import { POLYMORPHEUS_CONTEXT } from '@taiga-ui/polymorpheus';
 import { of } from 'rxjs';
 import { ConfigLoaderService } from '../../../config-loader.service';
 import { UiService } from '../../services/ui.service';
@@ -12,14 +12,14 @@ describe('ColorPopupsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [ColorPopupsComponent],
-    providers: [
+      imports: [ColorPopupsComponent],
+      providers: [
         provideTranslateService(),
-        { provide: MatDialogRef, useValue: { updateSize: () => undefined, close: () => undefined } },
+        { provide: POLYMORPHEUS_CONTEXT, useValue: { data: true, completeWith: () => undefined } },
         { provide: ConfigLoaderService, useValue: { getConfigData: () => ({}) } },
         { provide: UiService, useValue: { getPopupColorsData: () => of([]) } }
-    ]
-}).compileComponents();
+      ]
+    }).compileComponents();
   });
 
   beforeEach(() => {

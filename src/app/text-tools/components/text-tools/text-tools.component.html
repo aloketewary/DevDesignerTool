@@ -1,0 +1,189 @@
+<div class="tools">
+  <section class="hero" aria-labelledby="text-title">
+    <p class="eyebrow">{{ 'TEXT.EYEBROW' | translate }}</p>
+    <h1 tuiTitle id="text-title" class="title">{{ 'TEXT.TITLE' | translate }}</h1>
+    <p class="intro">{{ 'TEXT.INTRO' | translate }}</p>
+  </section>
+
+  <nav class="switcher" [attr.aria-label]="'TEXT.TOOLS' | translate">
+    @for (id of tools(); track id) {
+      <a tuiButton size="s" routerLink="/{{ base() }}/{{ id }}" routerLinkActive #active="routerLinkActive"
+        [appearance]="active.isActive ? 'primary' : 'flat'" ariaCurrentWhenActive="page">
+        {{ 'TEXT.TOOL.' + id | translate }}
+      </a>
+    }
+  </nav>
+
+  <section class="panel" [attr.aria-labelledby]="'text-tool-' + tool()">
+    <h2 tuiTitle [id]="'text-tool-' + tool()" class="panel-title">{{ 'TEXT.TOOL.' + tool() | translate }}</h2>
+    <p class="panel-hint">{{ 'TEXT.HINT.' + tool() | translate }}</p>
+
+    @switch (tool()) {
+      @case ('separator') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SEP.TIDY' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SEP.TIDY' | translate">
+              <button tuiButton type="button" size="s" [appearance]="separatorOptions().tidy ? 'primary' : 'outline'" [attr.aria-pressed]="separatorOptions().tidy" (click)="patchSeparator('tidy', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!separatorOptions().tidy ? 'primary' : 'outline'" [attr.aria-pressed]="!separatorOptions().tidy" (click)="patchSeparator('tidy', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SEP.UNIQUE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SEP.UNIQUE' | translate">
+              <button tuiButton type="button" size="s" [appearance]="separatorOptions().unique ? 'primary' : 'outline'" [attr.aria-pressed]="separatorOptions().unique" (click)="patchSeparator('unique', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!separatorOptions().unique ? 'primary' : 'outline'" [attr.aria-pressed]="!separatorOptions().unique" (click)="patchSeparator('unique', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SEP.EXPLODE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SEP.EXPLODE' | translate">
+              @for (mode of ['newlines', 'spaces', 'commas', 'semicolons']; track mode) {
+                <button tuiButton type="button" size="s" [appearance]="separatorOptions().explode === mode ? 'primary' : 'outline'" [attr.aria-pressed]="separatorOptions().explode === mode" (click)="patchSeparator('explode', $any(mode))">{{ 'TEXT.EXPLODE.' + mode | translate }}</button>
+              }
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SEP.QUOTES' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SEP.QUOTES' | translate">
+              @for (mode of ['none', 'double', 'single']; track mode) {
+                <button tuiButton type="button" size="s" [appearance]="separatorOptions().quotes === mode ? 'primary' : 'outline'" [attr.aria-pressed]="separatorOptions().quotes === mode" (click)="patchSeparator('quotes', $any(mode))">{{ 'TEXT.QUOTE.' + mode | translate }}</button>
+              }
+            </div>
+          </div>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.SEP.DELIMITER' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="separatorOptions().delimiter" (ngModelChange)="patchSeparator('delimiter', $event)" /></tui-textfield>
+          </label>
+          <div class="option pair">
+            <label class="option-label">{{ 'TEXT.SEP.OPEN_TAG' | translate }}
+              <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="separatorOptions().openTag" (ngModelChange)="patchSeparator('openTag', $event)" /></tui-textfield>
+            </label>
+            <label class="option-label">{{ 'TEXT.SEP.CLOSE_TAG' | translate }}
+              <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="separatorOptions().closeTag" (ngModelChange)="patchSeparator('closeTag', $event)" /></tui-textfield>
+            </label>
+          </div>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.SEP.INTERVAL' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="0" [ngModel]="separatorOptions().interval" (ngModelChange)="patchSeparator('interval', +$event || 0)" /></tui-textfield>
+          </label>
+          <div class="option pair">
+            <label class="option-label">{{ 'TEXT.SEP.INTERVAL_OPEN' | translate }}
+              <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="separatorOptions().intervalOpen" (ngModelChange)="patchSeparator('intervalOpen', $event)" /></tui-textfield>
+            </label>
+            <label class="option-label">{{ 'TEXT.SEP.INTERVAL_CLOSE' | translate }}
+              <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="separatorOptions().intervalClose" (ngModelChange)="patchSeparator('intervalClose', $event)" /></tui-textfield>
+            </label>
+          </div>
+        </div>
+      }
+      @case ('base64') {
+        <div class="options">
+          <div class="segments" role="group" [attr.aria-label]="'TEXT.DIRECTION' | translate">
+            <button tuiButton type="button" size="s" [appearance]="direction() === 'encode' ? 'primary' : 'outline'" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">{{ 'TEXT.ENCODE' | translate }}</button>
+            <button tuiButton type="button" size="s" [appearance]="direction() === 'decode' ? 'primary' : 'outline'" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">{{ 'TEXT.DECODE' | translate }}</button>
+          </div>
+        </div>
+      }
+      @case ('url') {
+        <div class="options">
+          <div class="segments" role="group" [attr.aria-label]="'TEXT.DIRECTION' | translate">
+            <button tuiButton type="button" size="s" [appearance]="direction() === 'encode' ? 'primary' : 'outline'" [attr.aria-pressed]="direction() === 'encode'" (click)="direction.set('encode')">{{ 'TEXT.ENCODE' | translate }}</button>
+            <button tuiButton type="button" size="s" [appearance]="direction() === 'decode' ? 'primary' : 'outline'" [attr.aria-pressed]="direction() === 'decode'" (click)="direction.set('decode')">{{ 'TEXT.DECODE' | translate }}</button>
+          </div>
+        </div>
+      }
+      @case ('format') {
+        <div class="options">
+          <div class="segments" role="group" [attr.aria-label]="'TEXT.JSON_MODE' | translate">
+            <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'format' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'format'" (click)="jsonMode.set('format')">{{ 'TEXT.JSON.FORMAT' | translate }}</button>
+            <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'minify' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'minify'" (click)="jsonMode.set('minify')">{{ 'TEXT.JSON.MINIFY' | translate }}</button>
+          </div>
+        </div>
+      }
+      @case ('lines') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.LINES.TRIM' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.LINES.TRIM' | translate">
+              <button tuiButton type="button" size="s" [appearance]="lineOptions().trim ? 'primary' : 'outline'" [attr.aria-pressed]="lineOptions().trim" (click)="patchLines('trim', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!lineOptions().trim ? 'primary' : 'outline'" [attr.aria-pressed]="!lineOptions().trim" (click)="patchLines('trim', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.LINES.REMOVE_EMPTY' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.LINES.REMOVE_EMPTY' | translate">
+              <button tuiButton type="button" size="s" [appearance]="lineOptions().removeEmpty ? 'primary' : 'outline'" [attr.aria-pressed]="lineOptions().removeEmpty" (click)="patchLines('removeEmpty', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!lineOptions().removeEmpty ? 'primary' : 'outline'" [attr.aria-pressed]="!lineOptions().removeEmpty" (click)="patchLines('removeEmpty', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.LINES.UNIQUE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.LINES.UNIQUE' | translate">
+              <button tuiButton type="button" size="s" [appearance]="lineOptions().unique ? 'primary' : 'outline'" [attr.aria-pressed]="lineOptions().unique" (click)="patchLines('unique', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!lineOptions().unique ? 'primary' : 'outline'" [attr.aria-pressed]="!lineOptions().unique" (click)="patchLines('unique', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.LINES.SORT' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.LINES.SORT' | translate">
+              @for (mode of ['none', 'asc', 'desc']; track mode) {
+                <button tuiButton type="button" size="s" [appearance]="lineOptions().sort === mode ? 'primary' : 'outline'" [attr.aria-pressed]="lineOptions().sort === mode" (click)="patchLines('sort', $any(mode))">{{ 'TEXT.SORT.' + mode | translate }}</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      @case ('time') {
+        <div class="options">
+          <button tuiButton type="button" appearance="outline" size="s" (click)="useNow()">{{ 'TEXT.TIME.NOW' | translate }}</button>
+        </div>
+      }
+      @case ('uuid') {
+        <div class="options">
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.UUID.COUNT' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="1" max="100" [ngModel]="uuidCount()" (ngModelChange)="uuidCount.set(+$event || 1)" /></tui-textfield>
+          </label>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.UUID.VERSION' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.UUID.VERSION' | translate">
+              @for (version of uuidVersions; track version) {
+                <button tuiButton type="button" size="s" [appearance]="uuidVersion() === version ? 'primary' : 'outline'" [attr.aria-pressed]="uuidVersion() === version" (click)="uuidVersion.set(version)">{{ version }}</button>
+              }
+            </div>
+          </div>
+          <button tuiButton type="button" appearance="outline" size="s" (click)="regenerateUuids()">{{ 'TEXT.UUID.REGENERATE' | translate }}</button>
+        </div>
+      }
+    }
+
+    @if (tool() !== 'uuid') {
+      <div class="io">
+        <label class="io-label" for="text-input">{{ (tool() === 'compare' ? 'TEXT.COMPARE.LEFT' : 'TEXT.INPUT') | translate }}</label>
+        <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+          [attr.placeholder]="'TEXT.PLACEHOLDER.' + tool() | translate"></textarea>
+      </div>
+    }
+    @if (tool() === 'compare') {
+      <div class="io">
+        <label class="io-label" for="text-right">{{ 'TEXT.COMPARE.RIGHT' | translate }}</label>
+        <textarea id="text-right" class="text-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
+          [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+      </div>
+    }
+
+    <div class="io">
+      <label class="io-label" for="text-output">{{ 'TEXT.OUTPUT' | translate }}</label>
+      <textarea id="text-output" class="text-area" readonly [value]="result().text"></textarea>
+      @if (result().error; as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+      <div class="actions">
+        <button tuiButton type="button" appearance="primary" size="s" [disabled]="!result().text" (click)="copy()">{{ 'TEXT.COPY' | translate }}</button>
+        <button tuiButton type="button" appearance="outline" size="s" [disabled]="!result().text" (click)="useOutput()">{{ 'TEXT.USE_OUTPUT' | translate }}</button>
+        <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+      </div>
+    </div>
+  </section>
+</div>

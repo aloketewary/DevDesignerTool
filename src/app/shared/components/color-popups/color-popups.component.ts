@@ -1,16 +1,12 @@
 import { ConfigLoaderService } from 'src/app/config-loader.service';
-
 import { ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation, inject } from '@angular/core';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatDialogRef } from '@angular/material/dialog';
-
+import { TuiDialogContext } from '@taiga-ui/core';
+import { injectContext } from '@taiga-ui/polymorpheus';
 import { Config } from '../../../models/config';
 import { PopColorsModel } from '../../../palletes/model/popup-color.model';
 import { UiService } from '../../services/ui.service';
 
-
 // WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
- 
 @Component({
     // WIP feature (hidden tab): state is still plain fields, so it stays on Eager change detection.
     // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -22,18 +18,17 @@ import { UiService } from '../../services/ui.service';
     imports: []
 })
 export class ColorPopupsComponent implements OnInit {
-  dialogRef = inject<MatDialogRef<ColorPopupsComponent>>(MatDialogRef);
+  // Dialog context: `data` is true for the primary picker, false for the accent picker.
+  private readonly context = injectContext<TuiDialogContext<PopColorsModel, boolean>>();
   private uiService = inject(UiService);
-  private breakpoints = inject(BreakpointObserver);
-
-
   isPrimaryColors: boolean;
   config: Config;
   popupColorsList: Array<PopColorsModel>;
+
   constructor() {
     const configLoader = inject(ConfigLoaderService);
-
     this.config = configLoader.getConfigData();
+    this.isPrimaryColors = this.context.data;
     this.popupColorsList = new Array<PopColorsModel>(0);
   }
 
@@ -48,21 +43,11 @@ export class ColorPopupsComponent implements OnInit {
             this.popupColorsList.push(dataObj);
           }
         });
-
       });
-      this.updateSize();
     });
   }
 
-  updateSize() {
-    if (this.breakpoints.isMatched('(max-width: 959.98px)')) {
-      this.dialogRef.updateSize('100vw', '100vh');
-    } else {
-      this.dialogRef.updateSize('60vw', '80vh');
-    }
-  }
-
   selectedColor(selectedColor) {
-    this.dialogRef.close(selectedColor);
+    this.context.completeWith(selectedColor);
   }
 }
