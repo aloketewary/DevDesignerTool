@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { TuiRoot } from '@taiga-ui/core';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
+import { SeoService } from './shared/services/seo.service';
 import { ThemeService } from './shared/services/theme.service';
 
 @Component({
@@ -20,4 +21,6 @@ export class AppComponent {
 
   // Injected so the saved theme is applied on startup.
   private readonly theme = inject(ThemeService);
+  // Injected so per-route meta tags follow navigation from the first page on.
+  private readonly seo = inject(SeoService);
 }
