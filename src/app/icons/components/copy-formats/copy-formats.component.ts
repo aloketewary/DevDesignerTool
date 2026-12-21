@@ -1,16 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, OnDestroy, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TuiButton, TuiIcon, TuiTitle } from '@taiga-ui/core';
+import { TuiSegmented } from '@taiga-ui/kit';
 import { downloadBlob } from '../../../shared/utils/download';
 import { CatalogEntry, CopyFormat } from '../../models/catalog';
+import { buildExportFormats } from '../../utils/icon-export';
 
 type CopyOutcome = 'copied' | 'failed';
 
 const OUTCOME_RESET_MS = 2500;
+const EXPORT_SIZES = [16, 24, 32, 48] as const;
+const DEFAULT_SIZE_INDEX = 1;
 
 /**
  * Lists the Copy Formats of one selected entry. Clipboard formats get a copy control; download formats
  * (only present when the adapter allowed them) save their own value using the format's MIME type and file name.
+ * Inline-SVG entries also get generated code snippets (React, Android, Flutter) with a size and color option.
  * A copy result is shown inline and announced through a polite live region. When the clipboard write fails,
  * the text appears in a read-only field so the user can copy it by hand.
  */
@@ -19,7 +24,7 @@ const OUTCOME_RESET_MS = 2500;
   selector: 'app-copy-formats',
   templateUrl: './copy-formats.component.html',
   styleUrl: './copy-formats.component.scss',
-  imports: [TuiButton, TuiIcon, TuiTitle, TranslatePipe]
+  imports: [TuiButton, TuiIcon, TuiSegmented, TuiTitle, TranslatePipe]
 })
 export class CopyFormatsComponent implements OnDestroy {
   private readonly translate = inject(TranslateService);
@@ -33,7 +38,18 @@ export class CopyFormatsComponent implements OnDestroy {
     computation: () => ({})
   });
 
-  protected readonly formats = computed(() => this.entry().copyFormats);
+  protected readonly sizes = EXPORT_SIZES;
+  protected readonly sizeIndex = signal(DEFAULT_SIZE_INDEX);
+  /** `#rrggbb` chosen for the snippets, or null to keep the icon's own color handling. */
+  protected readonly color = signal<string | null>(null);
+  private readonly generated = computed(() => {
+    const { sourceSvg, ligature } = this.entry();
+    return sourceSvg
+      ? buildExportFormats(sourceSvg, ligature, { size: EXPORT_SIZES[this.sizeIndex()], color: this.color() })
+      : [];
+  });
+  protected readonly hasSnippets = computed(() => this.generated().length > 0);
+  protected readonly formats = computed(() => [...this.entry().copyFormats, ...this.generated()]);
 
   /** Text for the live region. Updated only after a copy attempt, so screen readers announce results, not renders. */
   protected readonly announcement = computed(() => {
@@ -49,6 +65,9 @@ export class CopyFormatsComponent implements OnDestroy {
     this.timers.forEach(timer => clearTimeout(timer));
   }
 
+  protected setColor(event: Event): void {
+    this.color.set((event.target as HTMLInputElement).value);
+  }
   protected canDownload(format: CopyFormat): boolean {
     return format.action === 'download' && !!format.mimeType && !!format.fileName && !!format.value;
   }

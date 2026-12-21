@@ -454,5 +454,21 @@
             "secondText": "PROJECT CREATED"
         },
         "description": "Initial import of the Material Color Tool Angular project."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 00:45:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "ICON CODE SNIPPETS"
+        },
+        "description": "Copy any SVG icon as a React component, an Android vector drawable or a Flutter widget, at 16, 24, 32 or 48 and in any color."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 01:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "HEADING FONTS AND IMAGE COLORS"
+        },
+        "description": "The Kit suggests heading fonts for your body font and ships them in typography.css and the Tailwind config. The color generator can take its brand color from an image, read in your browser."
     }
 ]

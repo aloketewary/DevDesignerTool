@@ -19,7 +19,7 @@
           </ul>
         }
         @if (project.project().font; as font) {
-          <p class="project-font"><span class="project-font-label">{{ 'DASHBOARD.PROJECT.FONT' | translate }}</span> {{ font }}</p>
+          <p class="project-font"><span class="project-font-label">{{ 'DASHBOARD.PROJECT.FONT' | translate }}</span> {{ font }}@if (project.project().headingFont; as heading) { <span class="project-font-label">{{ 'DASHBOARD.PROJECT.HEADINGS' | translate }}</span> {{ heading }}}</p>
         }
       </div>
       <div class="project-actions">

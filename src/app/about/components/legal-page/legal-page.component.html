@@ -1,7 +1,38 @@
-<div class="inner-content">
-  <article class="legal">
-    <a tuiLink routerLink="/about" class="back">Back to About</a>
-    <h1>{{heading()}}</h1>
+<app-page-header [eyebrow]="'Legal'" [heading]="heading()" [intro]="intro()">
+  <p class="updated">
+    @if (updated()) {
+      <span>Last updated <time [attr.datetime]="updated()">{{ updated() | date: 'd MMMM y' }}</time></span>
+    }
+  </p>
+  <a pageActions tuiButton appearance="flat" size="s" iconStart="@tui.chevron-left" routerLink="/about">Back to About</a>
+</app-page-header>
+
+<div class="legal-grid">
+  <article #body class="legal app-glass">
     <ng-content />
   </article>
+
+  <aside class="legal-side" aria-label="Page navigation">
+    @if (sections().length > 1) {
+      <nav class="toc app-glass" aria-labelledby="toc-title">
+        <h2 id="toc-title" class="side-title">On this page</h2>
+        <ol>
+          @for (section of sections(); track section.id) {
+            <li>
+              <a [href]="'#' + section.id" [class.active]="section.id === activeId()"
+                [attr.aria-current]="section.id === activeId() ? 'location' : null" (click)="goTo(section.id, $event)">{{ section.title }}</a>
+            </li>
+          }
+        </ol>
+      </nav>
+    }
+    <nav class="others app-glass" aria-labelledby="others-title">
+      <h2 id="others-title" class="side-title">Legal pages</h2>
+      <ul>
+        @for (page of otherPages; track page.path) {
+          <li><a tuiLink [routerLink]="page.path" routerLinkActive="current" ariaCurrentWhenActive="page">{{ page.label }}</a></li>
+        }
+      </ul>
+    </nav>
+  </aside>
 </div>

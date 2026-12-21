@@ -14,7 +14,7 @@ export interface CollectionDefinition {
 }
 
 export interface CopyFormat {
-  id: 'html' | 'name' | 'svg';
+  id: 'html' | 'name' | 'svg' | 'react' | 'android' | 'flutter';
   action: 'copy' | 'download';
   label: string;
   value: string;

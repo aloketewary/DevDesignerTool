@@ -78,4 +78,27 @@ describe('project kit', () => {
     const lightLine = buildProjectKit(scheme, font).find(file => file.path === 'tokens/colors.css')?.text ?? '';
     expect(lightLine).toContain('.dark-theme {');
   });
+  describe('heading font', () => {
+    const heading = { family: 'Playfair Display', category: 'serif', variants: ['regular', '700'] };
+    it('loads both fonts and applies the heading font to h1 to h6', () => {
+      const css = typographyCss(font, heading);
+      expect(css).toContain('family=Open+Sans');
+      expect(css).toContain('family=Playfair+Display');
+      expect(css).toContain("--font-family-heading: 'Playfair Display', serif;");
+      expect(css).toContain('h1, h2, h3, h4, h5, h6 {\n  font-family: var(--font-family-heading);');
+    });
+    it('writes no heading rules without a heading font', () => {
+      expect(typographyCss(font)).not.toContain('heading');
+    });
+    it('adds a font-heading family to the Tailwind config next to sans', () => {
+      const config = tailwindConfig(scheme, font, heading);
+      expect(config).toContain('"heading": [\n          "Playfair Display",\n          "serif"');
+      expect(config).toContain('"sans"');
+    });
+    it('mentions the heading font in the README and ships it in the kit', () => {
+      expect(kitReadme(scheme, font, heading)).toContain('Headings use Playfair Display');
+      const files = buildProjectKit(scheme, font, heading);
+      expect(files.find(file => file.path === 'styles/typography.css')?.text).toContain('--font-family-heading');
+    });
+  });
 });

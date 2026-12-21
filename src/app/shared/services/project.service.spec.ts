@@ -19,9 +19,20 @@ describe('ProjectService', () => {
     service.setPalette(palette);
     service.setFont('Lora');
     expect(service.scheme()?.families.length).toBe(8);
-    expect(JSON.parse(localStorage.getItem('project')!)).toEqual({ palette, font: 'Lora' });
+    expect(JSON.parse(localStorage.getItem('project')!)).toEqual({ palette, font: 'Lora', headingFont: null });
   });
 
+  it('keeps a heading font and restores it in a new session', () => {
+    TestBed.inject(ProjectService).setHeadingFont('Playfair Display');
+    expect(JSON.parse(localStorage.getItem('project')!).headingFont).toBe('Playfair Display');
+    TestBed.resetTestingModule();
+    expect(TestBed.inject(ProjectService).project().headingFont).toBe('Playfair Display');
+    expect(TestBed.inject(ProjectService).isEmpty()).toBeFalse();
+  });
+  it('reads a project saved before heading fonts existed', () => {
+    localStorage.setItem('project', JSON.stringify({ palette, font: 'Inter' }));
+    expect(TestBed.inject(ProjectService).project().headingFont).toBeNull();
+  });
   it('ignores a palette that does not decode', () => {
     const service = TestBed.inject(ProjectService);
     service.setPalette('not-a-palette');

@@ -10,6 +10,7 @@ import { ContrastBadge } from '../../models/colors.model';
 import { EXPORT_FORMATS, encodeScheme, ExportFormat, GeneratedScale, generateScheme, RoleToken } from '../../utils/palette-generator';
 import { hexToRgb } from '../../utils/color-utils';
 import { parseColor, pastedColor } from '../../utils/color-tools';
+import { extractPalette, readImagePixels } from '../../utils/image-palette';
 import { ReferencePaletteComponent } from '../reference-palette/reference-palette.component';
 import { swatchBadges } from '../../utils/swatch-badges';
 
@@ -64,6 +65,32 @@ export class GeneratorComponent {
 
   /** Last brand color the scheme was built from, so a blur without an edit does not reshuffle the other families. */
   private appliedBrand: string | null = null;
+
+  /** Dominant colors of the image the user chose. They are read in this browser and the file is never uploaded. */
+  imageColors = signal<string[]>([]);
+  imageError = signal(false);
+
+  /** Reads the chosen image, offers its dominant colors and builds the scheme around the first one. */
+  async onImage(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    try {
+      const colors = extractPalette(await readImagePixels(file));
+      if (colors.length === 0) {
+        throw new Error('No visible pixels');
+      }
+      this.imageError.set(false);
+      this.imageColors.set(colors);
+      this.applyBrand(colors[0]);
+    } catch {
+      this.imageColors.set([]);
+      this.imageError.set(true);
+    }
+  }
 
   shuffle() {
     this.appliedBrand = null;

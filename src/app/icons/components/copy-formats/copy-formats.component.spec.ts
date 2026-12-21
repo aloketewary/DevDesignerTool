@@ -43,6 +43,8 @@ describe('CopyFormatsComponent', () => {
       APP: { COPY: { SUCCESSFULL_MSG: 'copied to clipboard' } },
       ICONS: { COPY: {
         HEADING: 'Copy and export', HTML: 'HTML', NAME: 'Icon name', SVG: 'SVG file',
+        REACT: 'React component', ANDROID: 'Android vector drawable', FLUTTER: 'Flutter widget',
+        SIZE: 'Size', COLOR: 'Color', COLOR_AUTO: 'Inherited', COLOR_RESET: 'Use the inherited color',
         COPIED: '{{label}} copied to clipboard', FAILED: 'Could not copy {{label}}.',
         COPY_ACTION: 'Copy {{label}}', DOWNLOAD_ACTION: 'Download {{label}}', MANUAL_LABEL: '{{label}} text'
       } }
@@ -117,5 +119,41 @@ describe('CopyFormatsComponent', () => {
     fixture.detectChanges();
     expect(live()).toBe('');
     expect(host().querySelector('.format-status')).toBeNull();
+  });
+  describe('code snippets', () => {
+    const sourceSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M0 0h24v24H0z"/></svg>';
+    const svgEntry = (): CatalogEntry => ({
+      ...entryWith([html, name]), renderer: { kind: 'inline-svg', value: sourceSvg }, sourceSvg
+    });
+    it('adds React, Android and Flutter rows for an inline-svg entry', async () => {
+      await render(svgEntry());
+      expect(rows().map(row => row.dataset['format'])).toEqual(['html', 'name', 'react', 'android', 'flutter']);
+    });
+    it('adds no snippets or options for a font entry', async () => {
+      await render(entryWith([html, name]));
+      expect(rows().map(row => row.dataset['format'])).toEqual(['html', 'name']);
+      expect(host().querySelector('.snippet-options')).toBeNull();
+    });
+    it('copies a snippet at the chosen size', async () => {
+      await render(svgEntry());
+      host().querySelectorAll<HTMLButtonElement>('tui-segmented button')[2].click();
+      fixture.detectChanges();
+      host().querySelector<HTMLButtonElement>('button[aria-label="Copy Android vector drawable"]')!.click();
+      await fixture.whenStable();
+      expect(writeText.calls.mostRecent().args[0]).toContain('android:width="32dp"');
+    });
+    it('applies a chosen color and can reset it', async () => {
+      await render(svgEntry());
+      const input = host().querySelector<HTMLInputElement>('#snippet-color')!;
+      input.value = '#ff0000';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      host().querySelector<HTMLButtonElement>('button[aria-label="Copy Android vector drawable"]')!.click();
+      await fixture.whenStable();
+      expect(writeText.calls.mostRecent().args[0]).toContain('android:fillColor="#FF0000"');
+      host().querySelector<HTMLButtonElement>('button[aria-label="Use the inherited color"]')!.click();
+      fixture.detectChanges();
+      expect(host().querySelector('button[aria-label="Use the inherited color"]')).toBeNull();
+    });
   });
 });

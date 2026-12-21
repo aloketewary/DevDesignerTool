@@ -140,4 +140,42 @@ describe('GeneratorComponent', () => {
     expect(copyMessage).toHaveBeenCalledWith(fixture.componentInstance.exportText());
     expect(fixture.componentInstance.exportText()).toContain(':root {');
   });
+
+  describe('colors from an image', () => {
+    async function choose(file: File): Promise<void> {
+      const input = document.createElement('input');
+      input.type = 'file';
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      await fixture.componentInstance.onImage({ target: input } as unknown as Event);
+      fixture.detectChanges();
+    }
+    async function png(color: string): Promise<File> {
+      const canvas = document.createElement('canvas');
+      canvas.width = 8;
+      canvas.height = 8;
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = color;
+      context.fillRect(0, 0, 8, 8);
+      const blob = await new Promise<Blob>(resolve => canvas.toBlob(result => resolve(result!), 'image/png'));
+      return new File([blob], 'brand.png', { type: 'image/png' });
+    }
+
+    it('offers the image colors and builds the scheme around the first one', async () => {
+      await choose(await png('#e62814'));
+      const swatches = host().querySelectorAll<HTMLButtonElement>('.image-swatch');
+      expect(swatches.length).toBe(1);
+      expect(swatches[0].getAttribute('aria-label')).toBe('Use #E62814 as the brand color');
+      expect(swatches[0].getAttribute('aria-pressed')).toBe('true');
+      expect(fixture.componentInstance.brandText()).toBe('#E62814');
+      expect(host().querySelector('.image-error')).toBeNull();
+    });
+
+    it('shows an error and no swatches for a file that is not an image', async () => {
+      await choose(new File(['not an image'], 'notes.png', { type: 'image/png' }));
+      expect(host().querySelector('.image-swatch')).toBeNull();
+      expect(host().querySelector('.image-error')?.getAttribute('role')).toBe('alert');
+    });
+  });
 });

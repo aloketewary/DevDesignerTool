@@ -25,10 +25,31 @@
           </tui-textfield>
         </div>
         <button tuiButton type="button" appearance="secondary" iconStart="@tui.shuffle" (click)="shuffle()">Shuffle</button>
+        <button tuiButton type="button" appearance="secondary" iconStart="@tui.image" (click)="imageInput.click()">From image</button>
+        <input #imageInput id="generator-image" class="image-input" type="file" accept="image/*" tabindex="-1" aria-label="Choose an image to take colors from" (change)="onImage($event)" />
         <button tuiButton type="button" appearance="primary" iconStart="@tui.palette" (click)="useInPalette()">Use in palette</button>
       </div>
     </header>
 
+    @if (imageColors().length) {
+      <section class="image-colors" aria-labelledby="image-colors-title">
+        <h2 id="image-colors-title" class="image-colors-title">Colors from your image</h2>
+        <ul class="image-swatches">
+          @for (hex of imageColors(); track hex) {
+            <li>
+              <button type="button" class="image-swatch" [style.background-color]="hex"
+                [attr.aria-label]="'Use ' + hex + ' as the brand color'" [attr.aria-pressed]="brandText().toUpperCase() === hex"
+                (click)="applyBrand(hex)"></button>
+              <span class="image-hex">{{hex}}</span>
+            </li>
+          }
+        </ul>
+        <p class="image-note">Read in your browser. The image is not uploaded.</p>
+      </section>
+    }
+    @if (imageError()) {
+      <p class="image-error" role="alert">This image could not be read. Try a PNG, JPEG or WebP file.</p>
+    }
     <div class="families">
       @for (family of families(); track family.name) {
         <section class="family-card" [attr.aria-label]="family.name + ' scale'">

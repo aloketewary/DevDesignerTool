@@ -23,6 +23,8 @@ export class KitPreviewComponent {
   /** Family name from the kit's font picker. Null or empty uses system fonts. */
   readonly fontFamily = input<string | null>(null);
 
+  /** Optional heading family. Null or empty keeps headings in the body font. */
+  readonly headingFamily = input<string | null>(null);
   protected readonly mode = signal<ThemeMode>('light');
   protected readonly labelFamilies = LABEL_FAMILIES;
   protected readonly variables = computed(() => themeStyle(this.scheme(), this.mode()));
@@ -31,6 +33,10 @@ export class KitPreviewComponent {
     return family ? `"${family}", sans-serif` : 'system-ui, sans-serif';
   });
 
+  protected readonly headingStack = computed(() => {
+    const family = (this.headingFamily() ?? '').replace(/"/g, '');
+    return family ? `"${family}", sans-serif` : this.fontStack();
+  });
   setMode(mode: ThemeMode): void {
     this.mode.set(mode);
   }
