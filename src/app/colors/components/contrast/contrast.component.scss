@@ -8,9 +8,6 @@
 .contrast-page {
   display: grid;
   gap: 24px;
-  padding: 16px;
-  max-width: 1040px;
-  margin: 0 auto;
   color: var(--cb-ink);
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
@@ -35,9 +32,9 @@
   flex-direction: column;
   gap: 4px;
   padding: 20px;
-  border-radius: 20px;
-  background: var(--cb-surface);
-  box-shadow: 0 0 0 1px var(--cb-line), var(--cb-shadow);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: 0 0 0 1px var(--cb-line), var(--app-glass-edge), var(--cb-shadow);
 }
 .field-row {
   display: flex;
@@ -46,16 +43,6 @@
 }
 .color-field {
   flex: 1 1 auto;
-}
-.picker {
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  margin-top: 4px;
-  border: 1px solid var(--cb-line);
-  border-radius: 12px;
-  background: transparent;
-  cursor: pointer;
 }
 .swap {
   align-self: center;
@@ -96,9 +83,9 @@
   flex-direction: column;
   gap: 20px;
   padding: 24px;
-  border-radius: 20px;
-  background: var(--cb-surface);
-  box-shadow: 0 0 0 1px var(--cb-line), var(--cb-shadow);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: 0 0 0 1px var(--cb-line), var(--app-glass-edge), var(--cb-shadow);
 }
 .score {
   p {

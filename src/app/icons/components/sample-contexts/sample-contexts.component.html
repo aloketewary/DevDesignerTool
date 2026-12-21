@@ -1,0 +1,38 @@
+<section class="sample-contexts" [attr.aria-label]="'ICONS.SAMPLE_CONTEXTS.ARIA' | translate: { name: entry().name }">
+  <h3 class="sample-heading">{{ 'ICONS.SAMPLE_CONTEXTS.HEADING' | translate }}</h3>
+
+  <div class="sample" data-context="button">
+    <span class="sample-caption">{{ 'ICONS.SAMPLE_CONTEXTS.BUTTON' | translate }}</span>
+    <div class="sample-stage" aria-hidden="true">
+      <span class="sample-button">
+        <app-icon-glyph [entry]="entry()" [size]="18" />
+        <span class="sample-text">{{ entry().name }}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="sample" data-context="navigation">
+    <span class="sample-caption">{{ 'ICONS.SAMPLE_CONTEXTS.NAVIGATION' | translate }}</span>
+    <div class="sample-stage" aria-hidden="true">
+      <span class="sample-nav">
+        <app-icon-glyph [entry]="entry()" [size]="20" />
+        <span class="sample-text">{{ entry().name }}</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="sample" data-context="list-row">
+    <span class="sample-caption">{{ 'ICONS.SAMPLE_CONTEXTS.LIST_ROW' | translate }}</span>
+    <div class="sample-stage" aria-hidden="true">
+      <span class="sample-row">
+        <app-icon-glyph [entry]="entry()" [size]="24" />
+        <span class="sample-row-text">
+          <span class="sample-text">{{ entry().name }}</span>
+          <span class="sample-secondary">{{ 'ICONS.SAMPLE_CONTEXTS.SECONDARY' | translate }}</span>
+        </span>
+      </span>
+    </div>
+  </div>
+
+  <p class="sample-note">{{ 'ICONS.SAMPLE_CONTEXTS.NOTE' | translate }}</p>
+</section>

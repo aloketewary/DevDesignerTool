@@ -1,0 +1,323 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { catchError, of } from 'rxjs';
+import { parseColor } from '../colors/utils/color-tools';
+import { fontId } from '../fonts/font-id';
+import { FontsData } from '../fonts/models/fonts-data';
+import { MainTabs } from '../shared/model/main-tabs';
+import { sectionOf } from '../shared/services/recent-sections.service';
+import { ThemeService } from '../shared/services/theme.service';
+import { UiService } from '../shared/services/ui.service';
+import { sectionIcon } from '../shared/utils/section-icons';
+import { rankMatches } from './search-ranking';
+import { IconSearchIndex, SearchGroup, SearchResult, SearchScope } from './search.model';
+
+interface Destination {
+  readonly id: string;
+  readonly labelKey: string;
+  readonly url: string;
+  readonly icon: string;
+  readonly section: string;
+  readonly keywords: string;
+}
+
+/** Pages inside a section that are worth jumping to directly. Main sections come from `main_tabs.json`. */
+const SUB_DESTINATIONS: readonly Destination[] = [
+  { id: 'colors-inspector', labelKey: 'SEARCH.DEST.INSPECTOR', url: '/colors/inspector', icon: '@tui.pipette', section: 'colors', keywords: 'color picker hex rgb hsl oklch' },
+  { id: 'colors-contrast', labelKey: 'SEARCH.DEST.CONTRAST', url: '/colors/contrast', icon: '@tui.contrast', section: 'colors', keywords: 'wcag accessibility ratio apca' },
+  { id: 'colors-generator', labelKey: 'SEARCH.DEST.GENERATOR', url: '/colors/generator', icon: '@tui.wand-sparkles', section: 'colors', keywords: 'scale shades tints random brand' },
+  { id: 'colors-material', labelKey: 'SEARCH.DEST.MATERIAL', url: '/colors/material', icon: '@tui.swatch-book', section: 'colors', keywords: 'google palettes' },
+  { id: 'json-format', labelKey: 'SEARCH.DEST.JSON_FORMAT', url: '/json/format', icon: '@tui.braces', section: 'json', keywords: 'prettify minify beautify' },
+  { id: 'json-compare', labelKey: 'SEARCH.DEST.JSON_COMPARE', url: '/json/compare', icon: '@tui.git-compare', section: 'json', keywords: 'diff' },
+  { id: 'text-base64', labelKey: 'SEARCH.DEST.BASE64', url: '/text/base64', icon: '@tui.text', section: 'text', keywords: 'encode decode' },
+  { id: 'text-hash', labelKey: 'SEARCH.DEST.HASH', url: '/text/hash', icon: '@tui.text', section: 'text', keywords: 'sha256 checksum' },
+  { id: 'text-uuid', labelKey: 'SEARCH.DEST.UUID', url: '/text/uuid', icon: '@tui.text', section: 'text', keywords: 'guid random id' },
+  { id: 'text-jwt', labelKey: 'SEARCH.DEST.JWT', url: '/text/jwt', icon: '@tui.text', section: 'text', keywords: 'token decode' },
+];
+
+/** Results shown per group while searching everything, and when a single screen is the scope. */
+const LIMIT_ALL = 5;
+const LIMIT_SCOPED = 30;
+const NAMED_COLOR = /^[a-z]+$/i;
+const BARE_HEX = /^[0-9a-f]{3,8}$/i;
+const COLOR_FUNCTION = /^(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(.+\)$/i;
+
+/**
+ * Search shared by the Cmd/Ctrl+K overlay and the Dashboard box. The overlay starts scoped to the
+ * screen it was opened from. The icon index and font list load the first time `warm()` is called.
+ */
+@Injectable({ providedIn: 'root' })
+export class GlobalSearchService {
+  private readonly ui = inject(UiService);
+  private readonly router = inject(Router);
+  private readonly translate = inject(TranslateService);
+  private readonly theme = inject(ThemeService);
+
+  readonly isOpen = signal(false);
+  readonly scope = signal<SearchScope>('all');
+  readonly query = signal('');
+
+  private readonly wanted = signal(false);
+  private readonly tabs = toSignal(
+    this.ui.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),
+    { initialValue: [] as MainTabs[] }
+  );
+  private readonly fonts = rxResource({
+    params: () => this.wanted() || undefined,
+    stream: () => this.ui.getFontsData(),
+    defaultValue: [] as FontsData[]
+  });
+  private readonly iconIndex = rxResource({
+    params: () => this.wanted() || undefined,
+    stream: () => this.ui.getIconSearchIndex(),
+    defaultValue: { sets: [], names: {} } as IconSearchIndex
+  });
+  private readonly iconNames = computed(() => {
+    const index = this.iconIndex.hasValue() ? this.iconIndex.value() : { sets: [], names: {} };
+    return Object.entries(index.names).map(([name, sets]) => ({ name, sets }));
+  });
+
+  /** True while the data a search needs is still downloading. */
+  readonly loading = computed(() => this.wanted() && (this.fonts.isLoading() || this.iconIndex.isLoading()));
+
+  /** Starts loading the icon index and font list. Safe to call again. */
+  warm(): void {
+    this.wanted.set(true);
+  }
+
+  /** Opens the overlay, scoped to the screen the user is on unless a scope is given. */
+  open(scope?: SearchScope): void {
+    this.scope.set(scope ?? scopeForUrl(this.router.url));
+    this.query.set('');
+    this.warm();
+    this.isOpen.set(true);
+  }
+
+  close(): void {
+    this.isOpen.set(false);
+  }
+
+  toggle(): void {
+    if (this.isOpen()) {
+      this.close();
+    } else {
+      this.open();
+    }
+  }
+
+  /** Runs a result: closes the overlay, then navigates or performs its action. */
+  activate(result: SearchResult): void {
+    this.close();
+    if (result.action === 'toggle-theme') {
+      this.theme.toggle();
+    } else if (result.url) {
+      void this.router.navigate([result.url], {
+        queryParams: result.queryParams,
+        queryParamsHandling: result.merge ? 'merge' : undefined
+      });
+    }
+  }
+
+  /**
+   * Grouped results for a query. Reads signals, so call it inside `computed()` and the result
+   * updates when the data finishes loading. An empty query lists where to go instead.
+   */
+  search(scope: SearchScope, query: string): SearchGroup[] {
+    const term = query.trim();
+    const groups = term ? this.matchGroups(scope, term) : this.idleGroups(scope);
+    return groups.filter(group => group.results.length > 0);
+  }
+
+  private matchGroups(scope: SearchScope, term: string): SearchGroup[] {
+    const limit = scope === 'all' ? LIMIT_ALL : LIMIT_SCOPED;
+    const groups: SearchGroup[] = [];
+    if (scope === 'all' || scope === 'colors') {
+      groups.push({ id: 'colors', label: 'SEARCH.GROUP.COLORS', results: this.colorResults(term, scope === 'colors') });
+      groups.push({ id: 'tools', label: 'SEARCH.GROUP.TOOLS', results: this.destinationResults(scope, term, limit) });
+    }
+    if (scope === 'all') {
+      groups.push({ id: 'actions', label: 'SEARCH.GROUP.ACTIONS', results: this.actionResults(term) });
+    }
+    if (scope === 'all' || scope === 'icons') {
+      groups.push({ id: 'icons', label: 'SEARCH.GROUP.ICONS', results: this.iconResults(scope, term, limit) });
+    }
+    if (scope === 'all' || scope === 'fonts') {
+      groups.push({ id: 'fonts', label: 'SEARCH.GROUP.FONTS', results: this.fontResults(scope, term, limit) });
+    }
+    return groups;
+  }
+
+  private idleGroups(scope: SearchScope): SearchGroup[] {
+    if (scope === 'icons' || scope === 'fonts') {
+      return [];
+    }
+    const destinations = scope === 'all' ? this.mainDestinations() : SUB_DESTINATIONS.filter(item => item.section === 'colors');
+    const groups: SearchGroup[] = [{
+      id: 'tools',
+      label: 'SEARCH.GROUP.TOOLS',
+      results: destinations.map(item => this.toResult(item))
+    }];
+    if (scope === 'all') {
+      groups.push({ id: 'actions', label: 'SEARCH.GROUP.ACTIONS', results: this.actions() });
+    }
+    return groups;
+  }
+
+  private mainDestinations(): Destination[] {
+    return this.tabs().map<Destination>(tab => ({
+      id: tab.href,
+      labelKey: tab.label,
+      url: `/${tab.href}`,
+      icon: sectionIcon(tab.href),
+      section: tab.href,
+      keywords: ''
+    }));
+  }
+
+  private toResult(item: Destination): SearchResult {
+    return { id: `tools:${item.id}`, group: 'tools', title: this.translate.instant(item.labelKey), icon: item.icon, url: item.url };
+  }
+
+  private destinationResults(scope: SearchScope, term: string, limit: number): SearchResult[] {
+    const pool = [...(scope === 'all' ? this.mainDestinations() : []), ...SUB_DESTINATIONS].filter(item => scope === 'all' || item.section === 'colors');
+    const labelled = pool.map(item => ({ item, text: `${this.translate.instant(item.labelKey)} ${item.keywords}` }));
+    return rankMatches(labelled, term, entry => entry.text, limit).items.map(entry => this.toResult(entry.item));
+  }
+
+  private actions(): SearchResult[] {
+    const toDark = this.theme.mode() === 'light';
+    return [{
+      id: 'actions:theme',
+      group: 'actions',
+      title: this.translate.instant(toDark ? 'SEARCH.ACTION.DARK' : 'SEARCH.ACTION.LIGHT'),
+      icon: toDark ? '@tui.moon' : '@tui.sun',
+      action: 'toggle-theme'
+    }];
+  }
+
+  private actionResults(term: string): SearchResult[] {
+    const keywords = 'theme appearance dark light mode switch';
+    return this.actions().filter(action => rankMatches([action], term, item => `${item.title} ${keywords}`, 1).total > 0);
+  }
+
+  private colorResults(term: string, scoped: boolean): SearchResult[] {
+    if (!scoped && !looksLikeColor(term)) {
+      return [];
+    }
+    const color = parseColor(term);
+    if (!color) {
+      return [];
+    }
+    const bare = color.hex.slice(1).toLowerCase();
+    return [
+      {
+        id: 'colors:inspect',
+        group: 'colors',
+        title: this.translate.instant('SEARCH.COLOR.INSPECT', { color: color.hex }),
+        detail: this.translate.instant('SEARCH.COLOR.INSPECT_DETAIL'),
+        icon: '@tui.pipette',
+        swatch: color.hex,
+        url: '/colors/inspector',
+        queryParams: { c: bare }
+      },
+      {
+        id: 'colors:contrast',
+        group: 'colors',
+        title: this.translate.instant('SEARCH.COLOR.CONTRAST', { color: color.hex }),
+        detail: this.translate.instant('SEARCH.COLOR.CONTRAST_DETAIL'),
+        icon: '@tui.contrast',
+        swatch: color.hex,
+        url: '/colors/contrast',
+        queryParams: { fg: bare }
+      }
+    ];
+  }
+
+  /**
+   * Adds the row that filters the whole Icons or Fonts screen by the query. Inside that screen's scope it
+   * comes first, so Enter applies the filter the way an in-page search box would. Under "everything" it
+   * closes the group, and only when more matches exist than are listed.
+   */
+  private withShowAll(results: SearchResult[], hasMore: boolean, row: SearchResult, scope: SearchScope): SearchResult[] {
+    if (results.length === 0) {
+      return results;
+    }
+    if (scope === 'all') {
+      return hasMore ? [...results, row] : results;
+    }
+    return [row, ...results];
+  }
+
+  private iconResults(scope: SearchScope, term: string, limit: number): SearchResult[] {
+    const index = this.iconIndex.hasValue() ? this.iconIndex.value() : null;
+    if (!index) {
+      return [];
+    }
+    const ranked = rankMatches(this.iconNames(), term, entry => entry.name, limit, entry => entry.sets.length);
+    const results = ranked.items.map<SearchResult>(entry => ({
+      id: `icons:${entry.name}`,
+      group: 'icons',
+      title: entry.name,
+      detail: entry.sets.length === 1
+        ? index.sets[entry.sets[0]]?.[1]
+        : this.translate.instant('SEARCH.ICON.LIBRARIES', { count: entry.sets.length }),
+      icon: '@tui.shapes',
+      url: '/icons',
+      queryParams: { q: entry.name.replace(/-/g, ' '), set: index.sets[entry.sets[0]]?.[0] ?? '' }
+    }));
+    return this.withShowAll(results, ranked.total > ranked.items.length, {
+      id: 'icons:more',
+      group: 'icons',
+      title: this.translate.instant('SEARCH.ICON.MORE', { count: ranked.total }),
+      icon: '@tui.list-filter',
+      url: '/icons',
+      queryParams: { q: term },
+      merge: true
+    }, scope);
+  }
+
+  private fontResults(scope: SearchScope, term: string, limit: number): SearchResult[] {
+    const fonts = this.fonts.hasValue() ? this.fonts.value() : [];
+    const ranked = rankMatches(fonts, term, font => font.family, limit);
+    const results = ranked.items.map<SearchResult>(font => ({
+      id: `fonts:${font.family}`,
+      group: 'fonts',
+      title: font.family,
+      detail: font.category,
+      icon: '@tui.type',
+      url: `/fonts/${fontId(font.family)}`
+    }));
+    return this.withShowAll(results, ranked.total > ranked.items.length, {
+      id: 'fonts:more',
+      group: 'fonts',
+      title: this.translate.instant('SEARCH.FONT.MORE', { count: ranked.total }),
+      icon: '@tui.list-filter',
+      url: '/fonts',
+      queryParams: { q: term },
+      merge: true
+    }, scope);
+  }
+}
+
+/** The search scope that matches a URL: the Icons, Fonts and Colors screens narrow it, everything else searches all. */
+export function scopeForUrl(url: string): SearchScope {
+  const section = sectionOf(url);
+  return section === 'icons' || section === 'fonts' || section === 'colors' ? section : 'all';
+}
+
+/**
+ * Whether a term is clearly a color. Plain short hex such as "add" or "bad" is also a valid color,
+ * so when searching everything only `#hex`, six or more hex digits, color functions and CSS names count.
+ */
+export function looksLikeColor(term: string): boolean {
+  const text = term.trim();
+  if (text.startsWith('#') || COLOR_FUNCTION.test(text)) {
+    return true;
+  }
+  if (BARE_HEX.test(text)) {
+    return text.length >= 6;
+  }
+  return NAMED_COLOR.test(text);
+}

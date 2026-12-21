@@ -1,0 +1,37 @@
+<span id="concept-results-hint" class="visually-hidden">{{'ICONS.CONCEPT_RESULTS.SELECT_HINT' | translate}}</span>
+<div
+  #resultsGrid
+  class="concept-results"
+  role="group"
+  aria-describedby="concept-results-hint"
+  [attr.aria-label]="'ICONS.CONCEPT_RESULTS.ARIA' | translate">
+  @for (match of matches(); track match.key; let index = $index) {
+    <button
+      class="concept-card"
+      [class.selected]="match.key === selectedKey()"
+      [class.compared]="isCompared(match.key)"
+      [attr.data-key]="match.key"
+      [attr.aria-label]="(match.isCrossCollection ? 'ICONS.CONCEPT_RESULTS.CARD_NAME_MATCH' : 'ICONS.CONCEPT_RESULTS.CARD') | translate: { name: match.key, libraries: cardLibraries(match) }"
+      [attr.aria-current]="match.key === selectedKey() ? 'true' : null"
+      [attr.aria-pressed]="isCompared(match.key)"
+      [tabIndex]="isFocused(index) ? 0 : -1"
+      type="button"
+      (click)="selection.emit(match)"
+      (focus)="onCardFocus(match)"
+      (keydown)="onCardKeydown($event, match)"
+      (keyup)="onCardKeyup($event)">
+      <span class="concept-name">{{match.key}}</span>
+      @if (match.isCrossCollection) {
+        <span class="name-match">{{'ICONS.CONCEPT_RESULTS.NAME_MATCH' | translate}}</span>
+      }
+      <span class="glyph-entries" aria-hidden="true">
+        @for (entry of match.entries; track entry.id) {
+          <span class="glyph-entry">
+            <app-icon-glyph [entry]="entry" />
+            <span class="library-abbreviation">{{libraryAbbreviation(entry)}}</span>
+          </span>
+        }
+      </span>
+    </button>
+  }
+</div>

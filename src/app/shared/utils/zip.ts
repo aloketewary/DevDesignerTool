@@ -1,7 +1,9 @@
 export interface ZipEntry {
   /** Path inside the archive, for example `tokens/colors.css`. Forward slashes only. */
   readonly path: string;
-  readonly text: string;
+  /** File content as text. Use `bytes` for binary files such as fonts. */
+  readonly text?: string;
+  readonly bytes?: Uint8Array<ArrayBuffer>;
 }
 
 const CRC_TABLE: Uint32Array = (() => {
@@ -46,7 +48,7 @@ export function createZip(entries: readonly ZipEntry[]): Blob {
 
   for (const entry of entries) {
     const name = toBytes(entry.path);
-    const data = toBytes(entry.text);
+    const data = entry.bytes ?? toBytes(entry.text ?? '');
     const crc = crc32(data);
 
     const local = new DataView(new ArrayBuffer(30));

@@ -3,7 +3,6 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TuiButton, TuiTitle } from '@taiga-ui/core';
-import { TuiHeader } from '@taiga-ui/layout';
 import { decodeScheme } from '../../../colors/utils/palette-generator';
 import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 import { FontLoaderService } from '../../../fonts/font/font-loader.service';
@@ -12,6 +11,7 @@ import { uprightWeights } from '../../../kit/utils/project-kit';
 import { contrastPairs } from '../../utils/contrast-pairs';
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 /** Sizes shown in the typography specimen, in pixels. */
 const SAMPLE_SIZES = [12, 14, 16, 20, 28, 40] as const;
@@ -23,9 +23,10 @@ const FIXED_ROLE_KEYS = new Set([
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-handoff',
+  host: { class: 'page' },
   templateUrl: './handoff.component.html',
   styleUrls: ['./handoff.component.scss'],
-  imports: [StateMessageComponent, TranslatePipe, TuiButton, TuiHeader, TuiTitle]
+  imports: [PageHeaderComponent, StateMessageComponent, TranslatePipe, TuiButton, TuiTitle]
 })
 export class HandoffComponent {
   private readonly route = inject(ActivatedRoute);

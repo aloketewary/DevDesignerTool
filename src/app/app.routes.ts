@@ -18,9 +18,9 @@ export const routes: Routes = [
   },
   {
     path: 'fonts',
-    title: 'Google Fonts',
+    title: 'Fonts',
     data: {
-      description: 'Browse Google Fonts with live previews and the styles available for each family.'
+      description: 'Browse Google Fonts, Fontsource and Fontshare families with live previews and the styles available for each.'
     },
     loadComponent: () => import('./fonts/font/font.component').then(m => m.FontComponent)
   },
@@ -28,7 +28,7 @@ export const routes: Routes = [
     path: 'fonts/:fontId',
     title: 'Font preview',
     data: {
-      description: 'Live preview of a Google Font and the styles it is available in.'
+      description: 'Live preview of a font and the styles it is available in.'
     },
     loadComponent: () => import('./fonts/preview/font-preview.component').then(m => m.FontPreviewComponent)
   },

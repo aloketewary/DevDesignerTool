@@ -49,8 +49,10 @@ describe('UiService', () => {
   });
 
   it('uses the font catalog shape consumed by FontComponent', () => {
-    expect(packagedFonts[0].family).toBe('ABeeZee');
-    expect(packagedFonts[0].files.regular).toBeTruthy();
+    const abeezee = packagedFonts.find(font => font.family === 'ABeeZee');
+    expect(abeezee?.files.regular).toBeTruthy();
+    expect(packagedFonts.every(font => font.files.regular.startsWith('https://'))).toBeTrue();
+    expect(new Set(packagedFonts.map(font => font.source))).toEqual(new Set(['google', 'fontsource', 'fontshare']));
   });
 
   it('returns empty lists for datasets unavailable in the repository', () => {

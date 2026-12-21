@@ -4,7 +4,6 @@
 
 .generator {
   display: flex;
-  padding: clamp(12px, 2vw, 24px);
   flex-direction: column;
   gap: 24px;
 }
@@ -25,11 +24,74 @@
   gap: 12px;
 }
 
-.fabs {
+.brand {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
+.brand-field {
+  inline-size: 13rem;
+}
 
+.image-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.image-colors {
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
+}
+.image-colors-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.image-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.image-swatches li {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.image-swatch {
+  inline-size: 56px;
+  block-size: 56px;
+  padding: 0;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.image-swatch[aria-pressed='true'] {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+.image-hex {
+  font-family: var(--brand-mono);
+  font-size: 11px;
+  color: var(--app-text-muted);
+}
+.image-note {
+  margin: 12px 0 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+.image-error {
+  margin: 0;
+  color: var(--tui-status-negative);
+  font-size: 14px;
+}
 .page-title {
   margin: 0 0 4px;
   font-size: 22px;
@@ -54,7 +116,8 @@
   padding: 16px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-panel);
-  background: var(--app-surface-raised);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
 }
 
 .family-title {
@@ -143,34 +206,8 @@
 }
 
 .format-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.format {
-  padding: 6px 14px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--app-text);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--app-surface-sunken);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--app-focus-ring);
-    outline-offset: 2px;
-  }
-
-  &[aria-pressed='true'] {
-    border-color: var(--app-accent);
-    background: var(--app-accent-soft);
-  }
+  align-self: flex-start;
+  max-inline-size: 100%;
 }
 
 .export-actions {

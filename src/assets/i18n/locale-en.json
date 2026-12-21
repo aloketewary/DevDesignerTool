@@ -30,53 +30,61 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press / to search, a tool's number to open it, or the arrow keys to move between tools",
-        "RECENT": "Recently opened",
+        "HINT": "Press / or Ctrl or ⌘ K to search, a tool's number to open it, the arrow keys to move between tools, or the star to pin one",
+        "RECENT": "Continue where you left off",
+        "PROJECT": {
+            "LABEL": "Project",
+            "COLORS": "Project colors",
+            "FONT": "Font",
+            "HEADINGS": "Headings",
+            "PALETTE": "Palette",
+            "KIT": "Kit",
+            "HANDOFF": "Handoff",
+            "CLEAR": "Clear"
+        },
         "PREVIEW": {
-            "ICONS": "{{count}} icons across {{libraries}} libraries",
+            "ICONS": "{{count}} icons, {{libraries}} libraries",
             "FONTS": "{{count}} font families",
-            "COLORS": "{{count}} palettes, sample swatches",
-            "PALETTE": "Sample swatches for mobile and desktop screens",
-            "PROMPT": "Structured prompt from a short request",
+            "COLORS": "{{count}} palettes",
+            "PALETTE": "Mobile and desktop samples",
+            "PROMPT": "Structured prompt",
             "PROMPT_EXAMPLE": "Settings screen with a dark mode toggle",
             "ABOUT": "Latest release",
-            "KIT": "Colors, a font and a Tailwind config in one download",
-            "JSON": "Format, minify and compare two documents",
-            "TEXT": "Separate, encode, clean and hash text"
-        },
-        "SEARCH": "Search tools",
-        "RESULTS": "{{shown}} of {{total}} tools",
-        "NO_RESULTS": {
-            "HEADING": "No tools match your search",
-            "TEXT": "Try a shorter word, such as icon, font, color or prompt.",
-            "CLEAR": "Clear search"
-        },
-        "KPI": {
-            "SECTION": "Key figures",
-            "ICONS": "Icons",
-            "LIBRARIES": "Icon libraries",
-            "FONTS": "Font families",
-            "COLORS": "Color palettes"
+            "KIT": "Colors, font, Tailwind",
+            "JSON": "Format, minify, compare",
+            "TEXT": "Encode, clean, hash",
+            "LAST_SEARCH": "Last search: {{term}}",
+            "LAST_COLOR": "Last color {{hex}}",
+            "LAST_PALETTE": "Your last palette",
+            "LAST_FONT": "Last font: {{font}}"
         },
         "PILL": {
             "READY": "Ready",
             "PENDING": "Pending"
         },
         "TITLE": "Choose a tool",
-        "INTRO": "Find icons, fonts, and colors for your interface, check contrast, and copy what you need into your project.",
+        "INTRO": "Find icons, fonts and colors, check contrast, and copy what you need.",
         "OPEN": "Open",
         "OPEN_NAMED": "Open {{name}}",
         "SCREENS": {
-            "ICONS": "Search icons across libraries and copy the ones you need.",
-            "FONTS": "Preview font families before you choose one.",
-            "COLORS": "Inspect colors and check contrast between text and background.",
-            "PALETTE": "Preview a palette on sample mobile and desktop screens.",
+            "ICONS": "Search icons across 14 libraries and copy what you need.",
+            "FONTS": "Preview Google, Fontsource and Fontshare fonts before you choose one.",
+            "COLORS": "Inspect colors and check text contrast.",
+            "PALETTE": "See a palette on sample mobile and desktop screens.",
             "ABOUT": "Read the changelog and project details.",
-            "PROMPT": "Turn a short request into a structured prompt for any AI assistant.",
-            "KIT": "Generate colors, a font and a Tailwind config for your project, and download them as one kit.",
-            "TEXT": "Separate lists, encode and decode text, format JSON, clean lines, generate UUIDs and hash text.",
-            "JSON": "Format and minify JSON, and compare two documents to list every difference by path."
-        }
+            "PROMPT": "Turn a short request into a structured AI prompt.",
+            "KIT": "Get colors, a font and a Tailwind config in one download.",
+            "TEXT": "Encode, decode, clean and hash text and lists.",
+            "JSON": "Format, minify and compare JSON documents."
+        },
+        "NO_TOOLS": {
+            "HEADING": "No tools to show",
+            "TEXT": "The list of tools could not be loaded. Reload the page to try again."
+        },
+        "CONTINUE": "Continue",
+        "PINNED": "Pinned",
+        "PIN": "Pin {{name}}",
+        "UNPIN": "Unpin {{name}}"
     },
     "COLORS": {
         "TEXT": {
@@ -94,8 +102,13 @@
         "APPLY": "Apply",
         "SHUFFLE": "Shuffle colors",
         "FONT": "Font",
+        "HEADING_FONT": "Heading font",
+        "HEADING_PLACEHOLDER": "Same as the font",
+        "PAIRS": "Suggested heading fonts",
+        "PAIRS_WITH": "Pairs with {{family}}",
         "PREVIEW": "Preview",
         "SWATCHES": "Color families",
+        "SPECIMEN_HEADING": "Headings use this font",
         "SPECIMEN": "The quick brown fox jumps over the lazy dog 0123456789",
         "DOWNLOAD": "Download kit (.zip)",
         "COPY_CSS": "Copy colors.css",
@@ -184,15 +197,217 @@
         }
     },
     "ICONS": {
+        "CONCEPT_RESULTS": {
+            "ARIA": "Icon name matches",
+            "NAME_MATCH": "name match",
+            "CARD": "{{name}}: {{libraries}}",
+            "CARD_NAME_MATCH": "{{name}}: {{libraries}}, name match",
+            "SELECT_HINT": "Press Enter to open details, Space to add to comparison"
+        },
         "ICONS_LIST": {
             "GROUP": {
                 "BY": "by"
             }
+        },
+        "PAGE": {
+            "EYEBROW": "Icon library",
+            "HEADING": "Icons",
+            "COUNT_ONE": "1 icon in {{collection}}",
+            "COUNT_OTHER": "{{count}} icons in {{collection}}",
+            "MATCH_ONE": "1 icon matches your search",
+            "MATCH_OTHER": "{{count}} icons match your search"
+        },
+        "FILTER": {
+            "CHIP": "Search: “{{term}}”",
+            "CLEAR": "Clear search: {{term}}"
+        },
+        "STATE": {
+            "LOADING": "Loading icons",
+            "INVENTORY_ERROR": {
+                "HEADING": "Could not load icons",
+                "TEXT": "The icon collections failed to load. Check your connection and try again."
+            },
+            "COLLECTION_ERROR": {
+                "HEADING": "Could not load this collection",
+                "TEXT": "The icon data failed to load. Try again.",
+                "REASON": "The icon data could not be loaded."
+            },
+            "PARTIAL": {
+                "TEXT": "Some collections could not load, so results may be incomplete."
+            },
+            "NO_MATCH": {
+                "HEADING": "No icons match your search",
+                "TEXT": "Try a different keyword.",
+                "ACTION": "Clear search"
+            },
+            "EMPTY_COLLECTION": {
+                "HEADING": "No icons in this collection",
+                "TEXT": "This collection has no entries."
+            }
+        },
+        "COPY": {
+            "HEADING": "Copy and export",
+            "HTML": "HTML",
+            "NAME": "Icon name",
+            "SVG": "SVG file",
+            "REACT": "React component",
+            "ANDROID": "Android vector drawable",
+            "FLUTTER": "Flutter widget",
+            "SIZE": "Size",
+            "COLOR": "Color",
+            "COLOR_AUTO": "Inherited",
+            "COLOR_RESET": "Use the inherited color",
+            "HTML_HINT": "Markup for this icon's collection",
+            "NAME_HINT": "Exact name used by the collection",
+            "SVG_HINT": "Download the source SVG",
+            "REACT_HINT": "TSX file using currentColor, props pass through",
+            "ANDROID_HINT": "XML for res/drawable, size in dp",
+            "FLUTTER_HINT": "SvgPicture.string, needs flutter_svg",
+            "COPY_ACTION": "Copy {{label}}",
+            "DOWNLOAD_ACTION": "Download {{label}}",
+            "COPIED": "{{label}} copied to clipboard",
+            "FAILED": "Could not copy {{label}}. Select the text below and copy it yourself.",
+            "MANUAL_LABEL": "{{label}} text to copy"
+        },
+        "DETAIL": {
+            "ARIA": "Icon details",
+            "CLOSE": "Close details",
+            "COMPARISON": "Icon comparison",
+            "NAME_MATCH": "Name match only. Matching names do not mean the icons share a meaning.",
+            "NAME": "Name",
+            "LIBRARY": "Library",
+            "COLLECTION": "Collection",
+            "CLOSE_COMPARISON": "Close comparison",
+            "VERSUS": "{{first}} vs {{second}}"
+        },
+        "COLLECTIONS": {
+            "LABEL": "Collections",
+            "ARIA": "Icon collections",
+            "CHOOSE": "Choose icon collection",
+            "AUTHOR": "Author",
+            "LICENSE": "License",
+            "PROVENANCE": "Provenance",
+            "ENTRIES": "Entries",
+            "REASON": "Reason",
+            "RETRY": "Retry {{name}}",
+            "RETRY_ACTION": "Retry",
+            "STATUS": {
+                "ready": "Ready",
+                "loading": "Loading",
+                "error": "Error",
+                "unavailable": "Unavailable"
+            },
+            "PROVENANCE_STATUS": {
+                "verified": "Verified",
+                "unverified": "Unverified",
+                "disallowed": "Not allowed"
+            },
+            "NONE": {
+                "HEADING": "No collection is available",
+                "TEXT": "Every collection is unavailable until its source and license are verified."
+            }
+        },
+        "SAMPLE_CONTEXTS": {
+            "HEADING": "In context",
+            "ARIA": "Sample contexts for {{name}}",
+            "BUTTON": "Button",
+            "NAVIGATION": "Navigation item",
+            "LIST_ROW": "List row",
+            "SECONDARY": "Secondary line with supporting details",
+            "NOTE": "Static previews. They are not interactive."
+        },
+        "RELATED": {
+            "ARIA": "Icons related to {{name}}",
+            "SAME": "In other libraries",
+            "SIMILAR": "Similar names",
+            "PICK": "Show {{name}} from {{collection}}",
+            "NOTE": "Same name once style words such as outline or brand are ignored. A name match does not mean the icons share a meaning.",
+            "NONE": "No icon with this name in the other libraries.",
+            "COMPARE": "Compare {{other}} with {{name}} from {{collection}}",
+            "COMPARE_SHORT": "Compare side by side"
+        },
+        "BROWSE": {
+            "POPULAR": "Popular"
         }
     },
     "ABOUT": {
+        "EYEBROW": "About",
+        "INTRO": "A free toolbox that runs in your browser, for designers and app developers. Find icons and fonts, work out colors, and take the result into your code.",
+        "VERSION_TITLE": "Current version",
+        "LINKS": {
+            "REPO": "View on GitHub",
+            "ISSUES": "Report an issue",
+            "AUTHOR": "Aloke Tewary"
+        },
+        "STATS": {
+            "ARIA": "The app in numbers",
+            "ICONS": "icons in {{libraries}} libraries",
+            "FONTS": "font families",
+            "PALETTES": "Material palettes",
+            "TOOLS": "tools"
+        },
+        "INSIDE": {
+            "TITLE": "What is inside"
+        },
+        "PRIVATE": {
+            "TITLE": "Private by design",
+            "LOCAL": "Everything runs in your browser. Your colors, text and JSON are never uploaded.",
+            "NO_TRACKING": "No accounts, no analytics, no ads and no tracking cookies.",
+            "STORAGE": "Only your preferences, pins and project are kept, in this browser. The privacy page lists every item."
+        },
+        "BUILT": {
+            "TITLE": "Built with"
+        },
+        "LIMITS": {
+            "TITLE": "Known limits",
+            "INTRO": "Things that may not work the way you expect.",
+            "ITEMS": {
+                "FONT_FILES": "Font downloads are web files for the default character set, which is Latin for most families. Use the link to the source for the full family.",
+                "FONTSHARE": "Fontshare fonts are not downloaded here. The font page links to Fontshare, which has the files and the terms.",
+                "CJK_TYPING": "Chinese, Japanese and Korean previews are small until you type your own text. Typing loads the full font file for every font on screen, which can be slow.",
+                "SAMPLES": "The sample sentences for languages other than English were written without a native speaker's review.",
+                "OFFLINE": "Font previews and downloads load from Google Fonts, jsDelivr and Fontshare, so they need a connection.",
+                "EYEDROPPER": "Picking a color from the screen only works in browsers that support the EyeDropper feature, such as Chrome and Edge.",
+                "PROJECT": "Your project is saved in this browser only. It does not follow you to another browser or device.",
+                "ENGLISH": "The interface is in English only."
+            }
+        },
+        "ROADMAP": {
+            "TITLE": "On the roadmap",
+            "INTRO": "Ideas being considered. They are not promises and have no dates.",
+            "ITEMS": {
+                "COMPARE": "Compare two or three fonts side by side with the same text.",
+                "FAVORITES": "Save favorite fonts, icons and palettes, and find them on the dashboard.",
+                "LANGUAGES": "More interface languages, if people ask for them."
+            },
+            "ASK": "Want something else?",
+            "ASK_LINK": "Suggest it on GitHub"
+        },
+        "AUTHOR": {
+            "TITLE": "Made by",
+            "BY": "by",
+            "LICENSE": "The code is open source and free to reuse under the",
+            "LICENSE_LINK": "MIT License",
+            "FEEDBACK": "Found a bug or want a feature? Open an issue on GitHub."
+        },
+        "SIDE": {
+            "ARIA": "About the project"
+        },
+        "LEGAL": "Legal",
+        "LEGAL_LINKS": {
+            "TERMS": "Terms of use",
+            "PRIVACY": "Privacy policy",
+            "LICENCE": "Licences"
+        },
         "CHANGELOG": {
             "CAPTION": "Changelog",
+            "COUNT": "Showing {{shown}} of {{total}}",
+            "FILTER": "Filter changes by type",
+            "ALL": "All",
+            "LATEST": "Latest",
+            "UNDATED": "Earlier",
+            "MORE": "Show {{count}} more",
+            "ALL_REMAINING": "Show all {{count}} remaining",
             "ERROR": {
                 "HEADING": "Could not load the changelog",
                 "TEXT": "Check your connection, then try again.",
@@ -212,6 +427,42 @@
     "FONTS_PREVIEW": {
         "BACK": "All fonts",
         "GENERATE": "Generate colors",
+        "DOWNLOAD": "Download",
+        "USE_IN_KIT": "Use in Kit",
+        "JUMP": "Jump to a page",
+        "TESTER": {
+            "TITLE": "Try this font",
+            "SAMPLE": "The quick brown fox jumps over the lazy dog",
+            "HINT": "Click the text to type your own.",
+            "SIZE": "Size",
+            "LANGUAGE": "Language",
+            "WEIGHT": "Weight"
+        },
+        "GET": {
+            "UPRIGHT": "Upright",
+            "ITALIC": "Italic",
+            "TITLE": "Get this font",
+            "DOWNLOAD": "Download",
+            "STYLES": "Styles",
+            "ALL": "Select all",
+            "FORMAT": "File format",
+            "DOWNLOAD_FILE": "Download file",
+            "DOWNLOAD_ZIP": "Download {{count}} files (.zip)",
+            "FULL_FAMILY": "Full family on {{source}}",
+            "NOTE": "Web font files for the default character set (Latin for most families). Get the full family from the source for design tools.",
+            "OFFSITE": "{{source}} families are downloaded from its own site, with its license terms.",
+            "ERROR": "Could not fetch the files. Check your connection and try again.",
+            "USE": "Use on the web",
+            "COPY": "Copy",
+            "COPIED": "Copied",
+            "COPY_FAILED": "Copy failed. Select the code and copy it by hand.",
+            "SNIPPET": {
+                "LINK": "HTML link",
+                "IMPORT": "CSS import",
+                "CSS": "CSS rule",
+                "NPM": "npm"
+            }
+        },
         "DOCUMENT": "Font preview pages",
         "SPECIMEN": "Specimen",
         "PAGE_OF": "Page {{current}} of {{total}}",
@@ -239,6 +490,8 @@
         },
         "DETAILS": {
             "CATEGORY": "Category",
+            "SOURCE": "Source",
+            "LICENSE": "License",
             "WEIGHTS": "Weights",
             "SCRIPTS": "Scripts",
             "CHARACTER_SET": "Character set",
@@ -282,7 +535,11 @@
         "JSON_MODE": "JSON mode",
         "JSON": {
             "FORMAT": "Format",
-            "MINIFY": "Minify"
+            "MINIFY": "Minify",
+            "INDENT": "Indent",
+            "INDENT_2": "2 spaces",
+            "INDENT_4": "4 spaces",
+            "INDENT_tab": "Tab"
         },
         "SEP": {
             "TIDY": "Tidy up",
@@ -377,6 +634,98 @@
         },
         "TIME": {
             "NOW": "Now"
+        },
+        "DIFF": {
+            "LEGEND": "Line highlights",
+            "REMOVED": "Removed on the left",
+            "CHANGED": "Changed",
+            "ADDED": "Added on the right"
+        },
+        "PANE": {
+            "NAV": "Scroll JSON panes",
+            "PREV": "Show previous pane",
+            "NEXT": "Show next pane"
+        },
+        "JSON_PAGE": {
+            "EYEBROW": "JSON",
+            "TITLE": "JSON tools",
+            "INTRO": "Format, minify and compare JSON. Everything runs in your browser, and nothing is sent anywhere."
+        }
+    },
+    "SEARCH": {
+        "TITLE": "Search",
+        "OPEN": "Search",
+        "CLOSE": "Close search",
+        "WIDEN": "Search everything",
+        "SEARCH_ALL": "Search everything",
+        "LOADING": "Loading the search index…",
+        "EMPTY": "No results for \"{{query}}\"",
+        "SCOPE": {
+            "ALL": "Everything",
+            "ICONS": "Icons",
+            "FONTS": "Fonts",
+            "COLORS": "Colors"
+        },
+        "PLACEHOLDER": {
+            "ALL": "Search icons, fonts, colors and tools",
+            "ICONS": "Search icons by name, such as arrow",
+            "FONTS": "Search font families",
+            "COLORS": "Type a hex, rgb() or a color name"
+        },
+        "HINT": {
+            "ALL": "Type to search icons, fonts, colors and tools.",
+            "ICONS": "Type an icon name. Press Backspace to search everything.",
+            "FONTS": "Type a font family. Press Backspace to search everything.",
+            "COLORS": "Paste a color such as #9575CD or rgb(149, 117, 205). Press Backspace to search everything."
+        },
+        "GROUP": {
+            "TOOLS": "Go to",
+            "ACTIONS": "Actions",
+            "ICONS": "Icons",
+            "FONTS": "Fonts",
+            "COLORS": "Colors"
+        },
+        "ACTION": {
+            "DARK": "Switch to dark theme",
+            "LIGHT": "Switch to light theme"
+        },
+        "COLOR": {
+            "INSPECT": "Inspect {{color}}",
+            "INSPECT_DETAIL": "All formats",
+            "CONTRAST": "Check contrast for {{color}}",
+            "CONTRAST_DETAIL": "As text color"
+        },
+        "ICON": {
+            "LIBRARIES": "{{count}} libraries",
+            "MORE": "Show all {{count}} matching icons"
+        },
+        "FONT": {
+            "MORE": "Show all {{count}} matching fonts"
+        },
+        "KEYS": {
+            "MOVE": "to move",
+            "OPEN": "to open",
+            "CLOSE": "to close"
+        },
+        "DEST": {
+            "INSPECTOR": "Color inspector",
+            "CONTRAST": "Contrast checker",
+            "GENERATOR": "Color generator",
+            "MATERIAL": "Material palette",
+            "JSON_FORMAT": "JSON format and minify",
+            "JSON_COMPARE": "JSON compare",
+            "BASE64": "Base64 encode and decode",
+            "HASH": "SHA-256 hash",
+            "UUID": "UUID generator",
+            "JWT": "JWT decoder"
+        }
+    },
+    "NAV": {
+        "GROUP": {
+            "ASSETS": "Assets",
+            "BUILD": "Build",
+            "TOOLS": "Tools",
+            "MORE": "More"
         }
     }
 }

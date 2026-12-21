@@ -1,50 +1,200 @@
-<div class="inner-content">
-  <article class="about">
-    <header class="about-hero">
-      <h1>{{'APP.NAME' | translate}}</h1>
-      <p class="lead">{{'ABOUT.SUBTITLE.TEXT' | translate}}</p>
-      <p class="made-with">
-        {{'APP.SUBNAME.1' | translate}}
-        <span class="heart" role="img" [attr.aria-label]="'ABOUT.HEART_LABEL' | translate">{{'APP.SUBNAME.HEART' | translate}}</span>
-        {{'APP.SUBNAME.2' | translate}}
-      </p>
-      <nav class="legal-links" aria-label="Legal">
-        <a tuiLink routerLink="/about/terms">Terms of use</a>
-        <a tuiLink routerLink="/about/privacy">Privacy policy</a>
-        <a tuiLink routerLink="/about/licence">Licences</a>
-      </nav>
+<app-page-header
+  [eyebrow]="'ABOUT.EYEBROW' | translate"
+  [heading]="'APP.NAME' | translate"
+  [intro]="'ABOUT.INTRO' | translate"
+>
+  <div class="hero-links">
+    <a tuiButton appearance="primary" iconStart="@tui.github" target="_blank" rel="noopener" [href]="repoUrl">{{ 'ABOUT.LINKS.REPO' | translate }}</a>
+    <a tuiButton appearance="secondary" iconStart="@tui.bug" target="_blank" rel="noopener" [href]="issuesUrl">{{ 'ABOUT.LINKS.ISSUES' | translate }}</a>
+    <a tuiButton appearance="flat" iconStart="@tui.user" target="_blank" rel="noopener" [href]="authorUrl">{{ 'ABOUT.LINKS.AUTHOR' | translate }}</a>
+    @if (info(); as info) {
+      <span class="version" [attr.title]="'ABOUT.VERSION_TITLE' | translate">v{{ info.version }}</span>
+    }
+  </div>
+</app-page-header>
+
+@if (info(); as info) {
+  <ul class="stats" [attr.aria-label]="'ABOUT.STATS.ARIA' | translate">
+    <li class="stat app-glass">
+      <strong>{{ info.icons.total | number }}</strong>
+      <span>{{ 'ABOUT.STATS.ICONS' | translate: { libraries: info.icons.libraries } }}</span>
+    </li>
+    <li class="stat app-glass">
+      <strong>{{ info.fonts.families | number }}</strong>
+      <span>{{ 'ABOUT.STATS.FONTS' | translate }}</span>
+    </li>
+    <li class="stat app-glass">
+      <strong>{{ info.colors.palettes | number }}</strong>
+      <span>{{ 'ABOUT.STATS.PALETTES' | translate }}</span>
+    </li>
+    <li class="stat app-glass">
+      <strong>{{ tools.length }}</strong>
+      <span>{{ 'ABOUT.STATS.TOOLS' | translate }}</span>
+    </li>
+  </ul>
+}
+
+<div class="about-grid">
+  <section class="changelog-section" aria-labelledby="changelog-title">
+    <header class="changelog-head">
+      <h2 id="changelog-title">{{ 'ABOUT.CHANGELOG.CAPTION' | translate }}</h2>
+      @if (entries().length) {
+        <span class="changelog-count" aria-live="polite">{{ 'ABOUT.CHANGELOG.COUNT' | translate: { shown: visible().length, total: filtered().length } }}</span>
+      }
     </header>
-    <section class="changelog-section" aria-labelledby="changelog-title">
-      <h2 id="changelog-title">{{'ABOUT.CHANGELOG.CAPTION' | translate}}</h2>
-      @switch (changelog.status()) {
-        @case ('loading') {
-          <app-skeleton variant="rows" [count]="2" [label]="'ABOUT.LOADING' | translate" />
-        }
-        @case ('error') {
-          <app-state-message kind="error" [heading]="'ABOUT.CHANGELOG.ERROR.HEADING' | translate"
-            [description]="'ABOUT.CHANGELOG.ERROR.TEXT' | translate"
-            [actionLabel]="'ABOUT.CHANGELOG.ERROR.RETRY' | translate" (action)="changelog.reload()" />
-        }
-        @default {
-          @if (changelog.value().length) {
+
+    @switch (changelog.status()) {
+      @case ('loading') {
+        <app-skeleton variant="rows" [count]="2" [label]="'ABOUT.LOADING' | translate" />
+      }
+      @case ('error') {
+        <app-state-message kind="error" [heading]="'ABOUT.CHANGELOG.ERROR.HEADING' | translate"
+          [description]="'ABOUT.CHANGELOG.ERROR.TEXT' | translate"
+          [actionLabel]="'ABOUT.CHANGELOG.ERROR.RETRY' | translate" (action)="changelog.reload()" />
+      }
+      @default {
+        @if (entries().length) {
+          <div class="type-filter" role="group" [attr.aria-label]="'ABOUT.CHANGELOG.FILTER' | translate">
+            <button tuiButton type="button" size="xs" [appearance]="typeFilter() === null ? 'primary' : 'outline'"
+              [attr.aria-pressed]="typeFilter() === null" (click)="typeFilter.set(null)">
+              {{ 'ABOUT.CHANGELOG.ALL' | translate }} <span class="n">{{ entries().length }}</span>
+            </button>
+            @for (item of types(); track item.type) {
+              <button tuiButton type="button" size="xs" [appearance]="typeFilter() === item.type ? 'primary' : 'outline'"
+                [attr.aria-pressed]="typeFilter() === item.type" (click)="typeFilter.set(item.type)">
+                {{ item.type }} <span class="n">{{ item.count }}</span>
+              </button>
+            }
+          </div>
+
+          @for (month of months(); track month.key) {
+            <h3 class="month">
+              @if (month.date) {
+                {{ month.date | date: 'MMMM y' }}
+              } @else {
+                {{ 'ABOUT.CHANGELOG.UNDATED' | translate }}
+              }
+              <span class="month-count">{{ month.entries.length }}</span>
+            </h3>
             <ol class="changelog">
-              @for (change of changelog.value(); track $index) {
+              @for (change of month.entries; track $index) {
                 <li [style.--i]="$index">
-                  <time class="date" [attr.datetime]="change.logDate | date:'yyyy-MM-dd'">
-                    {{change.logDate | date:'mediumDate'}}
-                  </time>
-                  <span class="tag">{{change.header.firstText}}</span>
-                  <h3>{{change.header.secondText}}</h3>
-                  <p>{{change.description}}</p>
+                  <div class="meta">
+                    @if (change.date) {
+                      <time class="date" [attr.datetime]="change.date | date: 'yyyy-MM-dd'">{{ change.date | date: 'mediumDate' }}</time>
+                    }
+                    <span class="tag" [attr.data-type]="change.type">{{ change.type }}</span>
+                    @if (change === latest()) {
+                      <span class="latest">{{ 'ABOUT.CHANGELOG.LATEST' | translate }}</span>
+                    }
+                  </div>
+                  <h4>{{ change.title }}</h4>
+                  <p>{{ change.text }}</p>
                 </li>
               }
             </ol>
-          } @else {
-            <app-state-message kind="empty" [heading]="'ABOUT.CHANGELOG.EMPTY.HEADING' | translate"
-              [description]="'ABOUT.CHANGELOG.EMPTY.TEXT' | translate" />
           }
+
+          @if (remaining() > 0) {
+            <div class="more">
+              <button tuiButton type="button" appearance="outline" (click)="showMore()">
+                {{ 'ABOUT.CHANGELOG.MORE' | translate: { count: nextCount() } }}
+              </button>
+              @if (remaining() > nextCount()) {
+                <button tuiButton type="button" appearance="flat" (click)="showAll()">
+                  {{ 'ABOUT.CHANGELOG.ALL_REMAINING' | translate: { count: remaining() } }}
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <app-state-message kind="empty" [heading]="'ABOUT.CHANGELOG.EMPTY.HEADING' | translate"
+            [description]="'ABOUT.CHANGELOG.EMPTY.TEXT' | translate" />
         }
       }
+    }
+  </section>
+
+  <aside class="side" [attr.aria-label]="'ABOUT.SIDE.ARIA' | translate">
+    <section class="card app-glass" aria-labelledby="inside-title">
+      <h2 id="inside-title">{{ 'ABOUT.INSIDE.TITLE' | translate }}</h2>
+      <ul class="tool-list">
+        @for (tool of tools; track tool.href) {
+          <li>
+            <a class="tool" [routerLink]="'/' + tool.href">
+              <tui-icon [icon]="tool.icon" aria-hidden="true" />
+              <span class="tool-text">
+                <span class="tool-name">{{ tool.name | translate }}</span>
+                <span class="tool-desc">{{ tool.text | translate }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
     </section>
-  </article>
+
+    <section class="card app-glass" aria-labelledby="private-title">
+      <h2 id="private-title">{{ 'ABOUT.PRIVATE.TITLE' | translate }}</h2>
+      <ul class="points">
+        <li>{{ 'ABOUT.PRIVATE.LOCAL' | translate }}</li>
+        <li>{{ 'ABOUT.PRIVATE.NO_TRACKING' | translate }}</li>
+        <li>{{ 'ABOUT.PRIVATE.STORAGE' | translate }}</li>
+      </ul>
+    </section>
+
+    <section class="card app-glass" aria-labelledby="built-title">
+      <h2 id="built-title">{{ 'ABOUT.BUILT.TITLE' | translate }}</h2>
+      <ul class="chips">
+        @for (name of builtWith; track name) {
+          <li>{{ name }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="card app-glass" aria-labelledby="author-title">
+      <h2 id="author-title">{{ 'ABOUT.AUTHOR.TITLE' | translate }}</h2>
+      <p class="made-with">
+        {{ 'APP.SUBNAME.1' | translate }}
+        <span class="heart" role="img" [attr.aria-label]="'ABOUT.HEART_LABEL' | translate">{{ 'APP.SUBNAME.HEART' | translate }}</span>
+        {{ 'APP.SUBNAME.2' | translate }}
+        {{ 'ABOUT.AUTHOR.BY' | translate }}
+        <a tuiLink target="_blank" rel="noopener" [href]="authorUrl">Aloke Tewary</a>.
+      </p>
+      <p class="made-with">
+        {{ 'ABOUT.AUTHOR.LICENSE' | translate }}
+        <a tuiLink target="_blank" rel="noopener" [href]="licenseUrl">{{ 'ABOUT.AUTHOR.LICENSE_LINK' | translate }}</a>.
+      </p>
+      <p class="made-with">{{ 'ABOUT.AUTHOR.FEEDBACK' | translate }}</p>
+      <nav class="legal-links" [attr.aria-label]="'ABOUT.LEGAL' | translate">
+        <a tuiLink routerLink="/about/terms">{{ 'ABOUT.LEGAL_LINKS.TERMS' | translate }}</a>
+        <a tuiLink routerLink="/about/privacy">{{ 'ABOUT.LEGAL_LINKS.PRIVACY' | translate }}</a>
+        <a tuiLink routerLink="/about/licence">{{ 'ABOUT.LEGAL_LINKS.LICENCE' | translate }}</a>
+      </nav>
+    </section>
+  </aside>
+</div>
+
+<div class="outlook">
+  <section class="card app-glass" aria-labelledby="limits-title">
+    <h2 id="limits-title">{{ 'ABOUT.LIMITS.TITLE' | translate }}</h2>
+    <p class="outlook-intro">{{ 'ABOUT.LIMITS.INTRO' | translate }}</p>
+    <ul class="points">
+      @for (key of limits; track key) {
+        <li>{{ 'ABOUT.LIMITS.ITEMS.' + key | translate }}</li>
+      }
+    </ul>
+  </section>
+  <section class="card app-glass" aria-labelledby="roadmap-title">
+    <h2 id="roadmap-title">{{ 'ABOUT.ROADMAP.TITLE' | translate }}</h2>
+    <p class="outlook-intro">{{ 'ABOUT.ROADMAP.INTRO' | translate }}</p>
+    <ul class="points">
+      @for (key of roadmap; track key) {
+        <li>{{ 'ABOUT.ROADMAP.ITEMS.' + key | translate }}</li>
+      }
+    </ul>
+    <p class="outlook-intro">
+      {{ 'ABOUT.ROADMAP.ASK' | translate }}
+      <a tuiLink target="_blank" rel="noopener" [href]="issuesUrl">{{ 'ABOUT.ROADMAP.ASK_LINK' | translate }}</a>.
+    </p>
+  </section>
 </div>

@@ -42,6 +42,13 @@ html {
   --app-ease-enter: cubic-bezier(0.2, 0.7, 0.2, 1);
   --app-radius-control: 8px;
   --app-radius-panel: 12px;
+  // Frosted surface shared by the dashboard, icon and font cards: a top-lit translucent fill and a faint upper-edge highlight.
+  --app-glass-fill: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--app-surface-raised) 88%, transparent),
+    color-mix(in srgb, var(--app-surface-raised) 48%, transparent)
+  );
+  --app-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
 }
 
 html.dark-theme {

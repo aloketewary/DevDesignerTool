@@ -5,6 +5,7 @@ import { LegalPageComponent } from '../legal-page/legal-page.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page' },
   selector: 'app-terms',
   templateUrl: './terms.component.html',
   imports: [LegalPageComponent, RouterLink, TuiLink]

@@ -1,0 +1,15 @@
+<header class="head">
+  <div class="copy">
+    @if (eyebrow()) {
+      <p class="eyebrow">{{ eyebrow() }}</p>
+    }
+    <h1 class="title" [attr.id]="headingId()">{{ heading() }}</h1>
+    @if (intro()) {
+      <p class="intro">{{ intro() }}</p>
+    }
+    <ng-content />
+  </div>
+  <div class="actions">
+    <ng-content select="[pageActions]" />
+  </div>
+</header>

@@ -24,6 +24,16 @@ describe('zip', () => {
     expect(zip.type).toBe('application/zip');
   });
 
+  it('stores binary entries byte for byte', async () => {
+    const payload = new Uint8Array([0, 255, 1, 254]);
+    const bytes = new Uint8Array(await createZip([{ path: 'f.woff2', bytes: payload }]).arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    expect(view.getUint32(18, true)).toBe(4);
+    const dataAt = 30 + 'f.woff2'.length;
+    expect(Array.from(bytes.slice(dataAt, dataAt + 4))).toEqual([0, 255, 1, 254]);
+    expect(view.getUint32(14, true)).toBe(crc32(payload));
+  });
+
   it('stores the CRC of each file in its local header', async () => {
     const data = new TextEncoder().encode('hello');
     const bytes = new Uint8Array(await createZip([{ path: 'a.txt', text: 'hello' }]).arrayBuffer());

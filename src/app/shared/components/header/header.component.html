@@ -12,11 +12,48 @@
         (click)="open.set(true)"
       ></button>
     }
-    <span tuiTitle class="brand">{{ 'APP.NAME' | translate }}</span>
+    <a class="brand" routerLink="/" [class.brand-small]="small()">
+      <span class="mark" aria-hidden="true"><tui-icon icon="@tui.pen-tool" /></span>
+      <span class="brand-name">{{ 'APP.NAME' | translate }}</span>
+    </a>
   </div>
-
-  <span tuiBadge appearance="neutral" size="s" tuiSlot="end">v{{ appVersion }}</span>
-
+  @if (!small()) {
+    <button
+      type="button"
+      class="search-trigger"
+      aria-keyshortcuts="Control+K Meta+K"
+      [attr.aria-label]="'SEARCH.OPEN' | translate"
+      (click)="search.open()"
+    >
+      <tui-icon aria-hidden="true" icon="@tui.search" />
+      <span class="search-text">{{ 'SEARCH.PLACEHOLDER.ALL' | translate }}</span>
+      <kbd class="shortcut" aria-hidden="true">{{ shortcut }}</kbd>
+    </button>
+  } @else {
+    <button
+      tuiIconButton
+      type="button"
+      appearance="flat"
+      tuiSlot="end"
+      iconStart="@tui.search"
+      [attr.aria-label]="'SEARCH.OPEN' | translate"
+      [title]="'SEARCH.OPEN' | translate"
+      (click)="search.open()"
+    ></button>
+  }
+  @if (!small()) {
+    <a
+      tuiIconButton
+      appearance="flat"
+      tuiSlot="end"
+      iconStart="@tui.github"
+      href="https://github.com/aloketewary/DevDesignerTool"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="'APP.HEADER.GITHUB' | translate"
+      [title]="'APP.HEADER.GITHUB' | translate"
+    ></a>
+  }
   <button
     tuiIconButton
     type="button"
@@ -28,7 +65,6 @@
     (click)="theme.toggle()"
   ></button>
 </tui-app-bar>
-
 @if (small()) {
   <tui-drawer *tuiPopup="open()" direction="end" [overlay]="true" (click.self)="open.set(false)">
     <header>
@@ -46,20 +82,23 @@
     </header>
 
     <nav tuiNavigationNav [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
-      @for (tab of tabs(); track tab.href) {
-        <a
-          tuiButton
-          #active="routerLinkActive"
-          routerLink="/{{ tab.href }}"
-          routerLinkActive
-          ariaCurrentWhenActive="page"
-          size="l"
-          [appearance]="active.isActive ? 'primary' : 'flat'"
-          [iconStart]="iconFor(tab.href)"
-          (click)="open.set(false)"
-        >
-          {{ tab.label | translate }}
-        </a>
+      @for (group of groups(); track group.id) {
+        <p class="group-label">{{ group.label | translate }}</p>
+        @for (tab of group.tabs; track tab.href) {
+          <a
+            tuiButton
+            #active="routerLinkActive"
+            routerLink="/{{ tab.href }}"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            size="l"
+            [appearance]="active.isActive ? 'primary' : 'flat'"
+            [iconStart]="iconFor(tab.href)"
+            (click)="open.set(false)"
+          >
+            {{ tab.label | translate }}
+          </a>
+        }
       }
     </nav>
 
@@ -70,6 +109,7 @@
       <a tuiButton appearance="flat" href="https://twitter.com/aloketewary" target="_blank" rel="noopener">
         {{ 'APP.HEADER.TWITTER' | translate }}
       </a>
+      <span class="version">v{{ appVersion }}</span>
     </footer>
   </tui-drawer>
 }

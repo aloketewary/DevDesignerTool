@@ -1,5 +1,11 @@
-<app-legal-page heading="Privacy policy">
+<app-legal-page heading="Privacy policy" intro="What the app stores, what it sends, and to whom." updated="2026-12-22">
   <h2>Summary</h2>
+  <ul class="glance" aria-label="At a glance">
+    <li>No accounts</li>
+    <li>No analytics</li>
+    <li>No ads</li>
+    <li>No tracking cookies</li>
+  </ul>
   <p>
     Dev Designer Tool has no accounts, no analytics, no advertising and no tracking cookies. Icon, font
     and color data are served from this site.
@@ -9,8 +15,10 @@
   <p>The app saves a few preferences in your browser's local storage. It never sends them to a server:</p>
   <ul>
     <li>Theme (light or dark)</li>
-    <li>Recently opened sections</li>
+    <li>Recently opened sections, and the last page you had open in each tool (for example the last color or palette)</li>
+    <li>Tools you pin on the dashboard</li>
     <li>Palette colors you save</li>
+    <li>Your project: the palette and font you chose in the generator, the font page or the kit</li>
     <li>Language</li>
   </ul>
   <p>Clearing this site's data in your browser removes them.</p>
@@ -20,7 +28,16 @@
   <ul>
     <li>
       <a tuiLink href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>
-      (fonts.googleapis.com and fonts.gstatic.com) for the typefaces and for font previews.
+      (fonts.googleapis.com and fonts.gstatic.com) for the typefaces the app itself uses, and for the small Chinese, Japanese and Korean preview files on the Fonts screen. For those, the sample sentence is sent in the request.
+    </li>
+    <li>
+      <a tuiLink href="https://www.jsdelivr.com/" target="_blank" rel="noopener">jsDelivr</a>
+      (cdn.jsdelivr.net) for the Google Fonts and Fontsource previews on the Fonts screen. The page asks only for the
+      fonts you scroll to or open.
+    </li>
+    <li>
+      <a tuiLink href="https://www.fontshare.com/" target="_blank" rel="noopener">Fontshare</a>
+      (cdn.fontshare.com) for the Fontshare previews on the Fonts screen.
     </li>
     <li>
       <a tuiLink href="https://cdnjs.com/" target="_blank" rel="noopener">cdnjs</a>

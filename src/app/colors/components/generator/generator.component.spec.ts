@@ -63,6 +63,53 @@ describe('GeneratorComponent', () => {
     expect(fixture.componentInstance.scheme().families[0].name).toBe('Primary');
   });
 
+  it('shows the primary color in the brand field and rebuilds the scheme around a typed color', async () => {
+    const field = () => host().querySelector<HTMLInputElement>('#generator-brand')!;
+    await fixture.whenStable();
+    expect(field().value).toMatch(/^#[0-9A-F]{6}$/i);
+    fixture.componentInstance.applyBrand('#e91e63');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.brandText().toUpperCase()).toBe('#E91E63');
+    expect(field().value.toUpperCase()).toBe('#E91E63');
+    const hue = fixture.componentInstance.scheme().families[0].shades.find(shade => shade.step === 500)!.hex;
+    expect(hue).not.toBe('#3340FF');
+    expect(fixture.componentInstance.brandInvalid()).toBeFalse();
+  });
+
+  it('builds the scheme as soon as a complete hex is typed or picked, but not a partial one', () => {
+    const before = fixture.componentInstance.scheme();
+    fixture.componentInstance.onBrandInput('#e91e');
+    expect(fixture.componentInstance.scheme()).toBe(before);
+    fixture.componentInstance.onBrandInput('#e91e63');
+    expect(fixture.componentInstance.scheme()).not.toBe(before);
+  });
+
+  it('converts a pasted rgb() color into the brand color', () => {
+    const data = new DataTransfer();
+    data.setData('text', 'rgb(233, 30, 99)');
+    const event = new ClipboardEvent('paste', { clipboardData: data, cancelable: true });
+    fixture.componentInstance.onBrandPaste(event);
+    expect(event.defaultPrevented).toBeTrue();
+    expect(fixture.componentInstance.brandText().toUpperCase()).toBe('#E91E63');
+  });
+
+  it('marks an unreadable brand color invalid and leaves the scheme alone', () => {
+    const before = fixture.componentInstance.scheme();
+    fixture.componentInstance.applyBrand('not a color');
+    expect(fixture.componentInstance.brandInvalid()).toBeTrue();
+    expect(fixture.componentInstance.scheme()).toBe(before);
+  });
+
+  it('does not reshuffle the other families when the same brand color is applied again', () => {
+    fixture.componentInstance.applyBrand('#e91e63');
+    const first = fixture.componentInstance.scheme();
+    fixture.componentInstance.applyBrand('#e91e63');
+    expect(fixture.componentInstance.scheme()).toBe(first);
+  });
+
   it('regenerates the palette on shuffle', () => {
     const before = fixture.componentInstance.scheme();
     fixture.componentInstance.shuffle();
@@ -74,7 +121,17 @@ describe('GeneratorComponent', () => {
     fixture.componentInstance.selectFormat('flutter');
     fixture.detectChanges();
     expect(host().querySelector('pre.code code')?.textContent).toContain('MaterialColor');
-    expect(host().querySelector('button.format[aria-pressed="true"]')?.textContent?.trim()).toBe('Flutter Dart');
+    const tabs = Array.from(host().querySelectorAll<HTMLButtonElement>('tui-segmented.format-tabs button'));
+    expect(tabs[fixture.componentInstance.formatIndex()].textContent?.trim()).toBe('Flutter Dart');
+  });
+
+  it('switches the preview when a format tab is clicked', () => {
+    const tabs = Array.from(host().querySelectorAll<HTMLButtonElement>('tui-segmented.format-tabs button'));
+    const index = fixture.componentInstance.formats.findIndex(option => option.key === 'css');
+    tabs[index].click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.format()).toBe('css');
+    expect(host().querySelector('pre.code code')?.textContent).toContain(':root {');
   });
 
   it('copies the export text', () => {
@@ -82,5 +139,43 @@ describe('GeneratorComponent', () => {
     fixture.componentInstance.copy();
     expect(copyMessage).toHaveBeenCalledWith(fixture.componentInstance.exportText());
     expect(fixture.componentInstance.exportText()).toContain(':root {');
+  });
+
+  describe('colors from an image', () => {
+    async function choose(file: File): Promise<void> {
+      const input = document.createElement('input');
+      input.type = 'file';
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      input.files = transfer.files;
+      await fixture.componentInstance.onImage({ target: input } as unknown as Event);
+      fixture.detectChanges();
+    }
+    async function png(color: string): Promise<File> {
+      const canvas = document.createElement('canvas');
+      canvas.width = 8;
+      canvas.height = 8;
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = color;
+      context.fillRect(0, 0, 8, 8);
+      const blob = await new Promise<Blob>(resolve => canvas.toBlob(result => resolve(result!), 'image/png'));
+      return new File([blob], 'brand.png', { type: 'image/png' });
+    }
+
+    it('offers the image colors and builds the scheme around the first one', async () => {
+      await choose(await png('#e62814'));
+      const swatches = host().querySelectorAll<HTMLButtonElement>('.image-swatch');
+      expect(swatches.length).toBe(1);
+      expect(swatches[0].getAttribute('aria-label')).toBe('Use #E62814 as the brand color');
+      expect(swatches[0].getAttribute('aria-pressed')).toBe('true');
+      expect(fixture.componentInstance.brandText()).toBe('#E62814');
+      expect(host().querySelector('.image-error')).toBeNull();
+    });
+
+    it('shows an error and no swatches for a file that is not an image', async () => {
+      await choose(new File(['not an image'], 'notes.png', { type: 'image/png' }));
+      expect(host().querySelector('.image-swatch')).toBeNull();
+      expect(host().querySelector('.image-error')?.getAttribute('role')).toBe('alert');
+    });
   });
 });

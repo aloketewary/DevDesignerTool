@@ -1,10 +1,10 @@
 <div class="tools">
-  <section class="hero" aria-labelledby="text-title">
-    <p class="eyebrow">{{ 'TEXT.EYEBROW' | translate }}</p>
-    <h1 tuiTitle id="text-title" class="title">{{ 'TEXT.TITLE' | translate }}</h1>
-    <p class="intro">{{ 'TEXT.INTRO' | translate }}</p>
-  </section>
-
+  <app-page-header
+    headingId="text-title"
+    [eyebrow]="(isJson() ? 'TEXT.JSON_PAGE.EYEBROW' : 'TEXT.EYEBROW') | translate"
+    [heading]="(isJson() ? 'TEXT.JSON_PAGE.TITLE' : 'TEXT.TITLE') | translate"
+    [intro]="(isJson() ? 'TEXT.JSON_PAGE.INTRO' : 'TEXT.INTRO') | translate"
+  />
   <nav class="switcher" [attr.aria-label]="'TEXT.TOOLS' | translate">
     @for (id of tools(); track id) {
       <a tuiButton size="s" routerLink="/{{ base() }}/{{ id }}" routerLinkActive #active="routerLinkActive"
@@ -14,7 +14,7 @@
     }
   </nav>
 
-  <section class="panel" [attr.aria-labelledby]="'text-tool-' + tool()">
+  <section class="panel app-glass" [attr.aria-labelledby]="'text-tool-' + tool()">
     <h2 tuiTitle [id]="'text-tool-' + tool()" class="panel-title">{{ 'TEXT.TOOL.' + tool() | translate }}</h2>
     <p class="panel-hint">{{ 'TEXT.HINT.' + tool() | translate }}</p>
 
@@ -99,6 +99,13 @@
             <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'format' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'format'" (click)="jsonMode.set('format')">{{ 'TEXT.JSON.FORMAT' | translate }}</button>
             <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'minify' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'minify'" (click)="jsonMode.set('minify')">{{ 'TEXT.JSON.MINIFY' | translate }}</button>
           </div>
+          @if (jsonMode() === 'format') {
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.JSON.INDENT' | translate">
+              @for (indent of indents; track indent) {
+                <button tuiButton type="button" size="s" [appearance]="jsonIndent() === indent ? 'primary' : 'outline'" [attr.aria-pressed]="jsonIndent() === indent" (click)="jsonIndent.set(indent)">{{ 'TEXT.JSON.INDENT_' + indent | translate }}</button>
+              }
+            </div>
+          }
         </div>
       }
       @case ('lines') {
@@ -158,31 +165,68 @@
       }
     }
 
-    @if (tool() !== 'uuid') {
-      <div class="io">
-        <label class="io-label" for="text-input">{{ (tool() === 'compare' ? 'TEXT.COMPARE.LEFT' : 'TEXT.INPUT') | translate }}</label>
-        <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
-          [attr.placeholder]="'TEXT.PLACEHOLDER.' + tool() | translate"></textarea>
-      </div>
+    @if (showDiff()) {
+      <ul class="diff-legend" [attr.aria-label]="'TEXT.DIFF.LEGEND' | translate">
+        <li class="diff-chip diff-chip--removed">{{ 'TEXT.DIFF.REMOVED' | translate }}</li>
+        <li class="diff-chip diff-chip--changed">{{ 'TEXT.DIFF.CHANGED' | translate }}</li>
+        <li class="diff-chip diff-chip--added">{{ 'TEXT.DIFF.ADDED' | translate }}</li>
+      </ul>
     }
-    @if (tool() === 'compare') {
-      <div class="io">
-        <label class="io-label" for="text-right">{{ 'TEXT.COMPARE.RIGHT' | translate }}</label>
-        <textarea id="text-right" class="text-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
-          [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+
+    @if (tool() !== 'uuid') {
+      <div class="pane-nav" role="group" [attr.aria-label]="'TEXT.PANE.NAV' | translate">
+        <button tuiButton type="button" appearance="outline" size="s" [disabled]="!canScrollBack()"
+          [attr.aria-label]="'TEXT.PANE.PREV' | translate" [title]="'TEXT.PANE.PREV' | translate" (click)="scrollPanes(-1)">&#8249;</button>
+        <button tuiButton type="button" appearance="outline" size="s" [disabled]="!canScrollForward()"
+          [attr.aria-label]="'TEXT.PANE.NEXT' | translate" [title]="'TEXT.PANE.NEXT' | translate" (click)="scrollPanes(1)">&#8250;</button>
       </div>
     }
 
-    <div class="io">
-      <label class="io-label" for="text-output">{{ 'TEXT.OUTPUT' | translate }}</label>
-      <textarea id="text-output" class="text-area" readonly [value]="result().text"></textarea>
-      @if (result().error; as error) {
-        <p class="error" role="alert">{{ error }}</p>
+    <div class="io-track io-track--panes" #paneTrack (scroll)="updatePaneScroll()">
+      @if (tool() === 'compare') {
+        <div class="io">
+          <label class="io-label" for="text-input">{{ 'TEXT.COMPARE.LEFT' | translate }}</label>
+          <div class="diff-field" [class.diff-field--active]="showDiff()">
+            <div class="diff-layer" aria-hidden="true" #leftLayer>
+              @for (line of leftLines(); track $index) {
+                <div class="diff-line" [attr.data-kind]="line.kind">{{ line.text || ' ' }}</div>
+              }
+            </div>
+            <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+              (scroll)="followScroll(leftLayer, $event)" [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+          </div>
+        </div>
+        <div class="io">
+          <label class="io-label" for="text-right">{{ 'TEXT.COMPARE.RIGHT' | translate }}</label>
+          <div class="diff-field" [class.diff-field--active]="showDiff()">
+            <div class="diff-layer" aria-hidden="true" #rightLayer>
+              @for (line of rightLines(); track $index) {
+                <div class="diff-line" [attr.data-kind]="line.kind">{{ line.text || ' ' }}</div>
+              }
+            </div>
+            <textarea id="text-right" class="text-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
+              (scroll)="followScroll(rightLayer, $event)" [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+          </div>
+        </div>
+      } @else if (tool() !== 'uuid') {
+        <div class="io">
+          <label class="io-label" for="text-input">{{ 'TEXT.INPUT' | translate }}</label>
+          <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+            [attr.placeholder]="'TEXT.PLACEHOLDER.' + tool() | translate"></textarea>
+        </div>
       }
-      <div class="actions">
-        <button tuiButton type="button" appearance="primary" size="s" [disabled]="!result().text" (click)="copy()">{{ 'TEXT.COPY' | translate }}</button>
-        <button tuiButton type="button" appearance="outline" size="s" [disabled]="!result().text" (click)="useOutput()">{{ 'TEXT.USE_OUTPUT' | translate }}</button>
-        <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+
+      <div class="io">
+        <label class="io-label" for="text-output">{{ 'TEXT.OUTPUT' | translate }}</label>
+        <textarea id="text-output" class="text-area" readonly [value]="result().text"></textarea>
+        @if (result().error; as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+        <div class="actions">
+          <button tuiButton type="button" appearance="primary" size="s" [disabled]="!result().text" (click)="copy()">{{ 'TEXT.COPY' | translate }}</button>
+          <button tuiButton type="button" appearance="outline" size="s" [disabled]="!result().text" (click)="useOutput()">{{ 'TEXT.USE_OUTPUT' | translate }}</button>
+          <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+        </div>
       </div>
     </div>
   </section>

@@ -51,7 +51,6 @@ $wide: 960px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
-  max-width: 720px;
 
   @media (min-width: 600px) {
     grid-template-columns: repeat(10, minmax(0, 1fr));

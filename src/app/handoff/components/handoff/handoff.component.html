@@ -1,20 +1,19 @@
 <div class="sheet">
-  <section class="hero" aria-labelledby="handoff-title">
-    <p class="eyebrow">{{ 'HANDOFF.EYEBROW' | translate }}</p>
-    <header tuiHeader="h2" class="hero-copy">
-      <h1 tuiTitle id="handoff-title">{{ 'HANDOFF.TITLE' | translate }}</h1>
-    </header>
-    <p class="intro">{{ 'HANDOFF.INTRO' | translate }}</p>
+  <app-page-header
+    headingId="handoff-title"
+    [eyebrow]="'HANDOFF.EYEBROW' | translate"
+    [heading]="'HANDOFF.TITLE' | translate"
+    [intro]="'HANDOFF.INTRO' | translate"
+  >
     @if (scheme()) {
-      <div class="actions">
+      <div pageActions>
         <button tuiButton type="button" appearance="primary" (click)="copyLink()">{{ 'HANDOFF.COPY_LINK' | translate }}</button>
         <button tuiButton type="button" appearance="outline" (click)="openKit()">{{ 'HANDOFF.BACK_TO_KIT' | translate }}</button>
       </div>
     }
-  </section>
-
+  </app-page-header>
   @if (scheme(); as current) {
-    <section class="block" aria-labelledby="handoff-colors">
+    <section class="block app-glass" aria-labelledby="handoff-colors">
       <h2 tuiTitle id="handoff-colors">{{ 'HANDOFF.COLORS' | translate }}</h2>
       <div class="families">
         @for (family of current.families; track family.name) {
@@ -40,7 +39,7 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="handoff-roles">
+    <section class="block app-glass" aria-labelledby="handoff-roles">
       <h2 tuiTitle id="handoff-roles">{{ 'HANDOFF.ROLES' | translate }}</h2>
       <div class="table-wrap">
         <table class="roles role-table">
@@ -68,7 +67,7 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="handoff-contrast">
+    <section class="block app-glass" aria-labelledby="handoff-contrast">
       <h2 tuiTitle id="handoff-contrast">{{ 'HANDOFF.CONTRAST' | translate }}</h2>
       <p class="note">{{ 'HANDOFF.CONTRAST_NOTE' | translate }}</p>
       <div class="table-wrap">
@@ -102,7 +101,7 @@
       </div>
     </section>
 
-    <section class="block" aria-labelledby="handoff-type">
+    <section class="block app-glass" aria-labelledby="handoff-type">
       <h2 tuiTitle id="handoff-type">{{ 'HANDOFF.TYPOGRAPHY' | translate }}</h2>
       <p class="font-name" [style.font-family]="fontStack()">{{ familyName() || ('HANDOFF.SYSTEM_FONT' | translate) }}</p>
 

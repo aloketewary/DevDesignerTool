@@ -13,4 +13,12 @@ describe('SkeletonComponent', () => {
     expect(el.getAttribute('role')).toBe('status');
     expect(el.getAttribute('aria-label')).toBe('Loading fonts');
   });
+
+  it('exposes a class per variant, including the result-card shape', async () => {
+    await TestBed.configureTestingModule({ imports: [SkeletonComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(SkeletonComponent);
+    fixture.componentRef.setInput('variant', 'cards');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).classList).toContain('skeleton-cards');
+  });
 });

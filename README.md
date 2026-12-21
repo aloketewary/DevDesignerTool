@@ -35,3 +35,5 @@ The selected colors live in the URL (`?c=`, `?fg=&bg=`), so a link shares the ex
 
 - The Pallete and Templates pages are unfinished. Their tabs are hidden in `src/assets/config/main_tabs.json`; the routes still exist.
 - After a production deploy the Angular service worker caches the app. Users get a "new version available" prompt when a release is published.
+## License
+The code is released under the [MIT License](LICENSE). Icons, fonts and other third-party material keep their own licenses, listed on the app's Licences page.

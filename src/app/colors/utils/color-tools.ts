@@ -135,3 +135,12 @@ export function suggestForeground(fgHex: string, bgHex: string, target = AA_NORM
   }
   return at(far);
 }
+
+/**
+ * The color in pasted text, as `#RRGGBB`, or null when the text is not a color. The hex field only accepts hex while
+ * typing, so a paste of `rgb(...)`, `hsl(...)`, `oklch(...)` or a CSS name is converted here instead of being mangled.
+ */
+export function pastedColor(event: ClipboardEvent): string | null {
+  const text = event.clipboardData?.getData('text') ?? '';
+  return text.trim() ? (parseColor(text)?.hex ?? null) : null;
+}

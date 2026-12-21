@@ -10,7 +10,7 @@
 
 <div class="surface" [attr.data-mode]="mode()" [style]="variables()" [style.font-family]="fontStack()">
   <article class="sample-card">
-    <h4 class="sample-title">{{ 'KIT.SAMPLE.HEADING' | translate }}</h4>
+    <h4 class="sample-title" [style.font-family]="headingStack()">{{ 'KIT.SAMPLE.HEADING' | translate }}</h4>
     <p class="sample-body">
       {{ 'KIT.SAMPLE.BODY' | translate }}
       <span class="muted">{{ 'KIT.SAMPLE.SECONDARY' | translate }}</span>

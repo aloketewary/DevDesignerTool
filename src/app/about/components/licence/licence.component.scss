@@ -3,6 +3,10 @@
   margin: 8px 0 20px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+}
+tbody tr:hover td {
+  background: var(--app-accent-soft);
 }
 
 table {

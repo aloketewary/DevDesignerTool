@@ -1,11 +1,11 @@
 {
   "name": "dev-designer-tool",
-  "version": "1.1.2",
+  "version": "1.1.5",
   "scripts": {
     "ng": "ng",
-    "prestart": "node scripts/generate-icon-sets.mjs",
+    "prestart": "node scripts/generate-icon-sets.mjs && node scripts/generate-search-index.mjs",
     "start": "ng serve --host 0.0.0.0 --port 4500",
-    "prebuild": "node scripts/generate-icon-sets.mjs",
+    "prebuild": "node scripts/generate-icon-sets.mjs && node scripts/generate-search-index.mjs",
     "build": "ng build",
     "postbuild": "node scripts/verify-seo.mjs",
     "build:dev": "ng build --configuration development",
@@ -13,9 +13,11 @@
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",
     "lint": "ng lint",
     "stats": "node scripts/generate-app-stats.mjs",
-    "icons:generate": "node scripts/generate-icon-sets.mjs"
+    "fonts:generate": "node scripts/generate-fonts-data.mjs",
+    "icons:generate": "node scripts/generate-icon-sets.mjs && node scripts/generate-search-index.mjs"
   },
   "private": true,
+  "license": "MIT",
   "dependencies": {
     "@angular/cdk": "^22.3.3",
     "@angular/common": "^22.3.3",
@@ -76,6 +78,7 @@
     "axe-core": "^4.14.1",
     "bootstrap-icons": "1.13.2",
     "eslint": "^10.14.0",
+    "fast-check": "^5.0.1",
     "heroicons": "2.2.0",
     "jasmine-core": "^5.9.0",
     "karma": "~6.4.4",

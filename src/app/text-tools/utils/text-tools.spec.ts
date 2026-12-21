@@ -19,6 +19,11 @@ import {
 describe('separator', () => {
   const base = { ...DEFAULT_SEPARATOR, tidy: false };
 
+  it('indents JSON with four spaces or a tab when asked', () => {
+    expect(formatJson('{"a":1}', 4)).toBe('{\n    "a": 1\n}');
+    expect(formatJson('{"a":1}', '\t')).toBe('{\n\t"a": 1\n}');
+  });
+
   it('splits on the chosen explode mode and drops empty records', () => {
     expect(splitRecords('a, b,,c', 'commas')).toEqual(['a', 'b', 'c']);
     expect(splitRecords('a  b\tc', 'spaces')).toEqual(['a', 'b', 'c']);

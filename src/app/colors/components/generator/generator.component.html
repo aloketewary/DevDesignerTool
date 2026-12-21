@@ -1,19 +1,55 @@
-<div class="inner-content">
+<div>
   <div class="generator">
     <header class="toolbar">
       <div class="intro">
-        <h1 class="page-title">Color generator</h1>
-        <p class="hint">Random brand and semantic scales from 50 to 900, plus role tokens. Export them for Android, Flutter, CSS or design tokens.</p>
+        <h2 class="page-title">Color generator</h2>
+        <p class="hint">Scales from 50 to 900 and role tokens, built from your brand color or shuffled at random. Export them for Android, Flutter, CSS or design tokens.</p>
       </div>
       <div class="actions">
+        <div class="brand">
+          <tui-textfield class="brand-field" [tuiTextfieldCleaner]="false" [invalid]="brandInvalid()">
+            <label tuiLabel for="generator-brand">Brand color</label>
+            <input
+              id="generator-brand"
+              tuiInputColor
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="#3340FF"
+              [ngModel]="brandText()"
+              [attr.aria-invalid]="brandInvalid()"
+              (ngModelChange)="onBrandInput($event)"
+              (paste)="onBrandPaste($event)"
+              (keydown.enter)="applyBrand(brandText()); $event.preventDefault()"
+              (blur)="applyBrand(brandText())"
+            />
+          </tui-textfield>
+        </div>
         <button tuiButton type="button" appearance="secondary" iconStart="@tui.shuffle" (click)="shuffle()">Shuffle</button>
+        <button tuiButton type="button" appearance="secondary" iconStart="@tui.image" (click)="imageInput.click()">From image</button>
+        <input #imageInput id="generator-image" class="image-input" type="file" accept="image/*" tabindex="-1" aria-label="Choose an image to take colors from" (change)="onImage($event)" />
         <button tuiButton type="button" appearance="primary" iconStart="@tui.palette" (click)="useInPalette()">Use in palette</button>
-        <button tuiIconButton type="button" appearance="primary" class="select-fab" iconStart="@tui.pipette" aria-label="Pick primary color" (click)="primaryPicker.click()"></button>
-        <input #primaryPicker type="color" class="visually-hidden" tabindex="-1" aria-hidden="true" value="#3340ff"
-          (change)="pickPrimary(primaryPicker.value)" />
       </div>
     </header>
 
+    @if (imageColors().length) {
+      <section class="image-colors" aria-labelledby="image-colors-title">
+        <h2 id="image-colors-title" class="image-colors-title">Colors from your image</h2>
+        <ul class="image-swatches">
+          @for (hex of imageColors(); track hex) {
+            <li>
+              <button type="button" class="image-swatch" [style.background-color]="hex"
+                [attr.aria-label]="'Use ' + hex + ' as the brand color'" [attr.aria-pressed]="brandText().toUpperCase() === hex"
+                (click)="applyBrand(hex)"></button>
+              <span class="image-hex">{{hex}}</span>
+            </li>
+          }
+        </ul>
+        <p class="image-note">Read in your browser. The image is not uploaded.</p>
+      </section>
+    }
+    @if (imageError()) {
+      <p class="image-error" role="alert">This image could not be read. Try a PNG, JPEG or WebP file.</p>
+    }
     <div class="families">
       @for (family of families(); track family.name) {
         <section class="family-card" [attr.aria-label]="family.name + ' scale'">
@@ -49,13 +85,12 @@
           <button tuiButton type="button" appearance="outline" iconStart="@tui.download" [attr.aria-label]="'Download ' + option.label" (click)="download(option.key)">{{option.label}}</button>
         }
       </div>
-      <div class="format-tabs" role="group" aria-label="Preview format">
+      <tui-segmented class="format-tabs" size="m" aria-label="Preview format"
+        [activeItemIndex]="formatIndex()" (activeItemIndexChange)="selectFormat(formats[$event].key)">
         @for (option of formats; track option.key) {
-          <button type="button" class="format" [attr.aria-pressed]="option.key === format()" (click)="selectFormat(option.key)">
-            {{option.label}}
-          </button>
+          <button type="button">{{option.label}}</button>
         }
-      </div>
+      </tui-segmented>
       <div class="export-actions">
         <button tuiButton type="button" appearance="outline" iconStart="@tui.copy" (click)="copy()">Copy {{exportFile().fileName}}</button>
       </div>

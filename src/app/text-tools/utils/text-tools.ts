@@ -98,8 +98,8 @@ export function urlDecode(text: string): string {
 }
 
 /** Pretty-prints JSON with two-space indentation. Throws `SyntaxError` with the parser's message. */
-export function formatJson(text: string): string {
-  return JSON.stringify(JSON.parse(text), null, 2);
+export function formatJson(text: string, indent: number | '\t' = 2): string {
+  return JSON.stringify(JSON.parse(text), null, indent);
 }
 
 /** Compacts JSON to one line. Throws `SyntaxError` with the parser's message. */

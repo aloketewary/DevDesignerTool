@@ -1,20 +1,18 @@
 <div class="kit">
-  <section class="hero" aria-labelledby="kit-title">
-    <p class="eyebrow">{{ 'KIT.EYEBROW' | translate }}</p>
-    <header tuiHeader="h2" class="hero-copy">
-      <h1 tuiTitle id="kit-title">{{ 'KIT.TITLE' | translate }}</h1>
-    </header>
-    <p class="intro">{{ 'KIT.INTRO' | translate }}</p>
-  </section>
-
+  <app-page-header
+    headingId="kit-title"
+    [eyebrow]="'KIT.EYEBROW' | translate"
+    [heading]="'KIT.TITLE' | translate"
+    [intro]="'KIT.INTRO' | translate"
+  />
   <div class="layout">
-    <section class="panel options" aria-labelledby="kit-options-title">
+    <section class="panel app-glass options" aria-labelledby="kit-options-title">
       <h2 tuiTitle id="kit-options-title">{{ 'KIT.OPTIONS' | translate }}</h2>
 
       <div class="field">
         <label class="label" for="kit-hex">{{ 'KIT.HEX_LABEL' | translate }}</label>
         <div class="row">
-          <tui-textfield class="grow">
+          <tui-textfield class="grow" [tuiTextfieldCleaner]="false">
             <input
               #hexInput
               id="kit-hex"
@@ -23,6 +21,7 @@
               autocomplete="off"
               spellcheck="false"
               placeholder="#3340FF"
+              [value]="hexText()"
               [attr.aria-invalid]="hexInvalid()"
               [attr.aria-describedby]="hexInvalid() ? 'kit-hex-error' : null"
               (keydown.enter)="applyHex(hexInput.value); $event.preventDefault()"
@@ -43,15 +42,52 @@
 
       <div class="field">
         <label class="label" for="kit-font">{{ 'KIT.FONT' | translate }}</label>
-        <select id="kit-font" class="select" (change)="onFamily($any($event.target).value)">
-          @for (font of fontOptions(); track font.family) {
-            <option [value]="font.family" [selected]="font.family === family()">{{ font.family }}</option>
-          }
-        </select>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <select
+            id="kit-font"
+            tuiSelect
+            [items]="familyNames()"
+            [ngModel]="family()"
+            (ngModelChange)="onFamily($event)"
+          ></select>
+        </tui-textfield>
       </div>
+      <div class="field">
+        <label class="label" for="kit-heading">{{ 'KIT.HEADING_FONT' | translate }}</label>
+        <tui-textfield [tuiTextfieldCleaner]="true">
+          <select
+            id="kit-heading"
+            tuiSelect
+            [items]="familyNames()"
+            [placeholder]="'KIT.HEADING_PLACEHOLDER' | translate"
+            [ngModel]="headingFont()?.family ?? null"
+            (ngModelChange)="onHeading($event)"
+          ></select>
+        </tui-textfield>
+      </div>
+      @if (pairings().length) {
+        <div class="field">
+          <span class="label" id="kit-pairs-label">{{ 'KIT.PAIRS' | translate }}</span>
+          <ul class="pairs" aria-labelledby="kit-pairs-label">
+            @for (pair of pairings(); track pair.family) {
+              <li>
+                <button
+                  type="button"
+                  class="pair"
+                  [attr.aria-pressed]="headingFont()?.family === pair.family"
+                  (click)="onHeading(headingFont()?.family === pair.family ? null : pair.family)"
+                >
+                  <span class="pair-name" [style.font-family]="stackOf(pair)">{{ pair.family }}</span>
+                  <span class="pair-body" [style.font-family]="fontStack()">{{ 'KIT.PAIRS_WITH' | translate: { family: family() } }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     </section>
 
-    <section class="panel preview" aria-labelledby="kit-preview-title">
+    <section class="panel app-glass preview" aria-labelledby="kit-preview-title">
       <h2 tuiTitle id="kit-preview-title">{{ 'KIT.PREVIEW' | translate }}</h2>
 
       <ul class="swatches" [attr.aria-label]="'KIT.SWATCHES' | translate">
@@ -63,6 +99,9 @@
         }
       </ul>
 
+      @if (headingFont()) {
+        <p class="specimen-heading" [style.font-family]="headingStack()">{{ 'KIT.SPECIMEN_HEADING' | translate }}</p>
+      }
       <p class="specimen" [style.font-family]="fontStack()">{{ 'KIT.SPECIMEN' | translate }}</p>
 
       <div class="actions">
@@ -82,8 +121,8 @@
     </section>
   </div>
 
-  <section class="panel wide" aria-labelledby="kit-preview-live-title">
+  <section class="panel app-glass wide" aria-labelledby="kit-preview-live-title">
     <h2 tuiTitle id="kit-preview-live-title" class="visually-hidden">{{ 'KIT.LIVE_PREVIEW' | translate }}</h2>
-    <app-kit-preview [scheme]="scheme()" [fontFamily]="family()" />
+    <app-kit-preview [scheme]="scheme()" [fontFamily]="family()" [headingFamily]="headingFont()?.family ?? null" />
   </section>
 </div>

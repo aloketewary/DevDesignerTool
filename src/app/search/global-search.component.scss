@@ -1,0 +1,167 @@
+:host {
+  display: contents;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: color-mix(in srgb, #000 45%, transparent);
+}
+
+.dialog {
+  position: fixed;
+  inset-block-start: 10vh;
+  inset-inline: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: min(40rem, calc(100vw - 1.5rem));
+  max-block-size: min(34rem, 80vh);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--app-radius-panel, 12px);
+  background: var(--tui-background-elevation-1, var(--tui-background-base));
+  box-shadow: 0 1.5rem 4rem color-mix(in srgb, #000 28%, transparent);
+  color: var(--tui-text-primary);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.lens {
+  flex: none;
+  color: var(--tui-text-secondary);
+}
+
+.scope {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-accent-soft, var(--tui-background-neutral-1));
+  color: var(--tui-text-action);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scope tui-icon {
+  font-size: 0.875rem;
+}
+
+.field {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field::placeholder {
+  color: var(--tui-text-tertiary);
+}
+
+.body {
+  flex: 1;
+  min-block-size: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  color: var(--tui-text-secondary);
+}
+
+.widen {
+  display: block;
+  margin: 0.5rem auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tui-text-action);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.keys {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  border-block-start: 1px solid var(--tui-border-normal);
+  font-size: 0.75rem;
+  color: var(--tui-text-secondary);
+}
+
+kbd {
+  display: inline-block;
+  min-inline-size: 1.25rem;
+  margin-inline-end: 0.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 4px;
+  font-family: var(--brand-mono);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.scope:focus-visible,
+.widen:focus-visible {
+  outline: 2px solid var(--app-focus-ring, var(--tui-text-action));
+  outline-offset: 2px;
+}
+
+@media (max-width: 599.98px) {
+  .dialog {
+    inset-block-start: 0.5rem;
+    max-block-size: calc(100dvh - 1rem);
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scrim {
+    animation: search-fade var(--app-motion-standard, 180ms) ease both;
+  }
+
+  .dialog {
+    animation: search-rise var(--app-motion-standard, 180ms) var(--app-ease-enter, ease-out) both;
+  }
+}
+
+@keyframes search-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes search-rise {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+}

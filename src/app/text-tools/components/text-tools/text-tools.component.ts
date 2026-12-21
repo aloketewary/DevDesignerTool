@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -7,6 +18,7 @@ import { map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UtilService } from '../../../shared/services/util.service';
 import { decodeJwt, describeTime, formatDiff, jsonDiff, parseTime } from '../../utils/dev-tools';
+import { diffLines, DiffLine, LineDiff } from '../../utils/line-diff';
 import {
   base64Decode,
   base64Encode,
@@ -24,12 +36,16 @@ import {
   UuidVersion,
   uuids,
 } from '../../utils/text-tools';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 export const TEXT_TOOLS = ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'] as const;
 export const JSON_TOOLS = ['format', 'compare'] as const;
 export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number];
 type Direction = 'encode' | 'decode';
 type JsonMode = 'format' | 'minify';
+type JsonIndent = '2' | '4' | 'tab';
+
+const INDENTS: Readonly<Record<JsonIndent, number | '\t'>> = { '2': 2, '4': 4, tab: '\t' };
 
 interface ToolResult {
   readonly text: string;
@@ -41,15 +57,17 @@ const NO_RESULT: ToolResult = { text: '', error: null };
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-text-tools',
+  host: { class: 'page' },
   templateUrl: './text-tools.component.html',
   styleUrls: ['./text-tools.component.scss'],
-  imports: [FormsModule, RouterLink, RouterLinkActive, TranslatePipe, TuiButton, TuiInput, TuiTextfield, TuiTitle]
+  imports: [PageHeaderComponent, FormsModule, RouterLink, RouterLinkActive, TranslatePipe, TuiButton, TuiInput, TuiTextfield, TuiTitle]
 })
 export class TextToolsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly util = inject(UtilService);
   private readonly translate = inject(TranslateService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly params = toSignal(this.route.paramMap.pipe(map(params => params.get('tool') ?? '')), { initialValue: '' });
   private readonly routeData = toSignal(this.route.data, { initialValue: {} as Data });
@@ -72,11 +90,30 @@ export class TextToolsComponent {
   protected readonly lineOptions = signal<LineOptions>(DEFAULT_LINES);
   protected readonly direction = signal<Direction>('encode');
   protected readonly jsonMode = signal<JsonMode>('format');
+  protected readonly jsonIndent = signal<JsonIndent>('2');
+  protected readonly indents: readonly JsonIndent[] = ['2', '4', 'tab'];
+  protected readonly isJson = computed(() => this.base() === 'json');
   protected readonly uuidCount = signal(5);
   protected readonly uuidVersion = signal<UuidVersion>('v4');
   protected readonly uuidVersions: readonly UuidVersion[] = ['v4', 'v7', 'v8'];
   private readonly uuidSeed = signal(0);
   private readonly hashOutput = signal('');
+  /** Horizontal track holding the JSON panes. On wide screens the panes sit side by side. */
+  private readonly paneTrack = viewChild<ElementRef<HTMLElement>>('paneTrack');
+  protected readonly canScrollBack = signal(false);
+  protected readonly canScrollForward = signal(false);
+
+  /** Line diff of the two compare documents. Null when the tool is not compare or the input is too large. */
+  protected readonly diff = computed<LineDiff | null>(() =>
+    this.tool() === 'compare' ? diffLines(this.input(), this.right()) : null
+  );
+  protected readonly leftLines = computed<readonly DiffLine[]>(() => this.diff()?.left ?? []);
+  protected readonly rightLines = computed<readonly DiffLine[]>(() => this.diff()?.right ?? []);
+  /** True when there is text to highlight. Empty panes keep the plain textarea. */
+  protected readonly showDiff = computed(() => {
+    const diff = this.diff();
+    return diff !== null && (diff.left.length > 0 || diff.right.length > 0);
+  });
 
   protected readonly result = computed<ToolResult>(() => {
     const text = this.input();
@@ -115,6 +152,67 @@ export class TextToolsComponent {
       }
       void sha256Hex(text).then(hash => this.hashOutput.set(text ? hash : ''));
     });
+
+    // Switching tools changes how many panes the track holds, so the arrow state is refreshed after each render.
+    // Typing can add or remove a scrollbar, which changes the width the highlight layer must match.
+    afterRenderEffect(() => {
+      this.tool();
+      this.base();
+      this.input();
+      this.right();
+      this.updatePaneScroll();
+      this.syncDiffPanes();
+    });
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updatePaneScroll();
+    this.syncDiffPanes();
+  }
+
+  /** Moves the highlight layer with its textarea. Both are scrolled the same amount. */
+  followScroll(layer: HTMLElement, event: Event): void {
+    layer.scrollTop = (event.target as HTMLElement).scrollTop;
+  }
+
+  /**
+   * The highlight layer must wrap text at the same width as its textarea. A visible textarea
+   * scrollbar takes width away from the text, so the layer gets the same amount as end padding.
+   */
+  private syncDiffPanes(): void {
+    const panes = this.host.nativeElement.querySelectorAll<HTMLElement>('.diff-field');
+    for (const pane of panes) {
+      const area = pane.querySelector('textarea');
+      const layer = pane.querySelector<HTMLElement>('.diff-layer');
+      if (!area || !layer) {
+        continue;
+      }
+      const scrollbar = area.offsetWidth - area.clientWidth;
+      layer.style.paddingInlineEnd = `calc(1rem + ${scrollbar}px)`;
+      layer.scrollTop = area.scrollTop;
+    }
+  }
+
+  updatePaneScroll(): void {
+    const track = this.paneTrack()?.nativeElement;
+    if (!track) {
+      return;
+    }
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    this.canScrollBack.set(track.scrollLeft > 1);
+    this.canScrollForward.set(track.scrollLeft < maxScroll - 1);
+  }
+
+  /** Moves the pane track one pane left or right. Scroll snap then settles on the pane edge. */
+  scrollPanes(direction: 1 | -1): void {
+    const track = this.paneTrack()?.nativeElement;
+    if (!track) {
+      return;
+    }
+    const pane = track.firstElementChild?.getBoundingClientRect().width ?? track.clientWidth;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({ left: direction * (pane + gap), behavior: 'smooth' });
   }
 
   patchSeparator<K extends keyof SeparatorOptions>(key: K, value: SeparatorOptions[K]): void {
@@ -187,7 +285,7 @@ export class TextToolsComponent {
       return NO_RESULT;
     }
     try {
-      return { text: this.jsonMode() === 'format' ? formatJson(text) : minifyJson(text), error: null };
+      return { text: this.jsonMode() === 'format' ? formatJson(text, INDENTS[this.jsonIndent()]) : minifyJson(text), error: null };
     } catch (error) {
       return { text: '', error: error instanceof Error ? error.message : this.translate.instant('TEXT.ERROR.JSON') };
     }

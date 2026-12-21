@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.related {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-family: var(--brand-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-text-tertiary);
+}
+
+.rows {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--app-radius-control, 8px);
+  background: var(--tui-background-elevation-1);
+  color: var(--tui-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--app-motion-fast, 120ms) ease;
+}
+
+.row:hover {
+  border-color: var(--tui-text-action);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.25rem;
+  border-radius: 6px;
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-primary);
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-family: var(--brand-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collection {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tui-text-secondary);
+}
+
+.note,
+.empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--tui-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none;
+  }
+}

@@ -1,5 +1,8 @@
 import { generateScheme } from '../../colors/utils/palette-generator';
-import { buildProjectKit, darkColorCss, googleFontsUrl, tailwindConfig, typographyCss, uprightWeights } from './project-kit';
+import {
+  buildProjectKit, darkColorCss, fontshareUrl, fontsourceUrl, fontStylesheetUrls, googleFontsUrl, kitReadme, tailwindConfig, typographyCss,
+  uprightWeights
+} from './project-kit';
 
 const scheme = generateScheme(() => 0.5, '#3340FF');
 const font = { family: 'Open Sans', category: 'sans-serif', variants: ['regular', 'italic', '700', '700italic'] };
@@ -20,6 +23,25 @@ describe('project kit', () => {
     const css = typographyCss(font);
     expect(css).toContain("@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap');");
     expect(css).toContain("--font-family-base: 'Open Sans', sans-serif;");
+  });
+
+  it('imports a Fontsource family one weight at a time', () => {
+    const inter = { family: '0xProto', category: 'monospace', variants: ['regular', '700'], source: 'fontsource' as const, slug: '0xproto' };
+    expect(fontsourceUrl('0xproto', 700)).toBe('https://cdn.jsdelivr.net/npm/@fontsource/0xproto/700.css');
+    expect(typographyCss(inter)).toContain("@import url('https://cdn.jsdelivr.net/npm/@fontsource/0xproto/400.css');");
+    expect(typographyCss(inter)).toContain("@import url('https://cdn.jsdelivr.net/npm/@fontsource/0xproto/700.css');");
+    expect(kitReadme(scheme, inter)).toContain('from Fontsource (jsDelivr)');
+  });
+
+  it('imports a Fontshare family with one stylesheet', () => {
+    const satoshi = { family: 'Satoshi', category: 'sans-serif', variants: ['regular', '700', '700italic'], source: 'fontshare' as const, slug: 'satoshi' };
+    expect(fontshareUrl('satoshi', [400, 700])).toBe('https://api.fontshare.com/v2/css?f[]=satoshi@400,700&display=swap');
+    expect(fontStylesheetUrls(satoshi)).toEqual(['https://api.fontshare.com/v2/css?f[]=satoshi@400,700&display=swap']);
+    expect(kitReadme(scheme, satoshi)).toContain('from Fontshare');
+  });
+
+  it('falls back to Google Fonts when a non-Google record has no slug', () => {
+    expect(fontStylesheetUrls({ ...font, source: 'fontshare' })).toEqual([googleFontsUrl('Open Sans', [400, 700])]);
   });
 
   it('uses system fonts and no import when no font is chosen', () => {
@@ -55,5 +77,28 @@ describe('project kit', () => {
     expect(css).not.toContain('--c-');
     const lightLine = buildProjectKit(scheme, font).find(file => file.path === 'tokens/colors.css')?.text ?? '';
     expect(lightLine).toContain('.dark-theme {');
+  });
+  describe('heading font', () => {
+    const heading = { family: 'Playfair Display', category: 'serif', variants: ['regular', '700'] };
+    it('loads both fonts and applies the heading font to h1 to h6', () => {
+      const css = typographyCss(font, heading);
+      expect(css).toContain('family=Open+Sans');
+      expect(css).toContain('family=Playfair+Display');
+      expect(css).toContain("--font-family-heading: 'Playfair Display', serif;");
+      expect(css).toContain('h1, h2, h3, h4, h5, h6 {\n  font-family: var(--font-family-heading);');
+    });
+    it('writes no heading rules without a heading font', () => {
+      expect(typographyCss(font)).not.toContain('heading');
+    });
+    it('adds a font-heading family to the Tailwind config next to sans', () => {
+      const config = tailwindConfig(scheme, font, heading);
+      expect(config).toContain('"heading": [\n          "Playfair Display",\n          "serif"');
+      expect(config).toContain('"sans"');
+    });
+    it('mentions the heading font in the README and ships it in the kit', () => {
+      expect(kitReadme(scheme, font, heading)).toContain('Headings use Playfair Display');
+      const files = buildProjectKit(scheme, font, heading);
+      expect(files.find(file => file.path === 'styles/typography.css')?.text).toContain('--font-family-heading');
+    });
   });
 });

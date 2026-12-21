@@ -1,6 +1,10 @@
-<div class="inner-content">
+<div>
   <div class="preview-screen">
-    <h1 class="visually-hidden">Palette preview</h1>
+    <app-page-header
+      eyebrow="Palette preview"
+      heading="Palette"
+      intro="See a palette on sample mobile and desktop screens. The link shares it."
+    />
     @if (previewScheme(); as current) {
       <section class="colors-section" aria-labelledby="colors-title">
         <h2 id="colors-title" class="preview-title">Colors</h2>
@@ -38,12 +42,13 @@
             <button tuiButton appearance="primary" type="button" [class.copied]="copied()" (click)="copySelected()" role="status">
               {{copied() ? 'Copied' : 'Copy hex'}}
             </button>
+            <button tuiButton appearance="flat" type="button" (click)="clearSelection()">Clear</button>
           </div>
         }
       </section>
 
       <header class="preview-head">
-        <div>
+        <div class="head-text">
           <h2 class="preview-title">Sample screens</h2>
           <p class="preview-hint">
             {{current.families.length}} families and {{current.roles.length}} roles.
@@ -54,21 +59,39 @@
             }
           </p>
         </div>
-        <button tuiButton appearance="secondary" type="button" (click)="toggleDarkPreview()" [attr.aria-pressed]="darkPreview()">
-          @if (darkPreview()) {
-            <tui-icon class="toggle-icon" icon="@tui.sun" aria-hidden="true" />
-          } @else {
-            <tui-icon class="toggle-icon" icon="@tui.moon" aria-hidden="true" />
-          }
-          {{darkPreview() ? 'Light screens' : 'Dark screens'}}
-        </button>
+        <div class="head-tools">
+          <tui-segmented size="s" aria-label="Screens to show" [activeItemIndex]="viewIndex()" (activeItemIndexChange)="setView($event)">
+            @for (item of views; track item.id) {
+              <button type="button">{{item.label}}</button>
+            }
+          </tui-segmented>
+          <tui-segmented size="s" aria-label="Screen appearance" [activeItemIndex]="darkPreview() ? 1 : 0" (activeItemIndexChange)="setDark($event === 1)">
+            <button type="button"><tui-icon class="toggle-icon" icon="@tui.sun" aria-hidden="true" /> Light</button>
+            <button type="button"><tui-icon class="toggle-icon" icon="@tui.moon" aria-hidden="true" /> Dark</button>
+          </tui-segmented>
+          <button tuiButton type="button" size="s" appearance="outline" iconStart="@tui.link" (click)="copyLink()">Copy link</button>
+          <span class="link-status" aria-live="polite">
+            @switch (linkState()) {
+              @case ('copied') { Link copied }
+              @case ('failed') { Copy failed. Copy the address bar instead. }
+            }
+          </span>
+        </div>
       </header>
-      <app-template-gallery [scheme]="current" [dark]="darkPreview()" />
+      <app-template-gallery [scheme]="current" [dark]="darkPreview()" [view]="view()" />
     } @else {
       <section class="preview-empty" aria-labelledby="empty-title">
         <h2 id="empty-title" class="preview-title">No palette to preview</h2>
         <p class="preview-hint">Create a palette in the generator, then use "Use in palette" to see it on sample screens.</p>
-        <a tuiButton appearance="secondary" routerLink="/colors/generator">Open generator</a>
+        <div class="empty-actions">
+          @if (project.project().palette) {
+            <button tuiButton type="button" appearance="primary" iconStart="@tui.folder-open" (click)="openProjectPalette()">Open my project palette</button>
+            <button tuiButton type="button" appearance="secondary" iconStart="@tui.shuffle" (click)="trySample()">Try a sample palette</button>
+          } @else {
+            <button tuiButton type="button" appearance="primary" iconStart="@tui.shuffle" (click)="trySample()">Try a sample palette</button>
+          }
+          <a tuiButton appearance="secondary" routerLink="/colors/generator">Open generator</a>
+        </div>
       </section>
     }
   </div>

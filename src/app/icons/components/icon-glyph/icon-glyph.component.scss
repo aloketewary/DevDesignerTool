@@ -1,0 +1,35 @@
+:host {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-glyph-size, 24px);
+  height: var(--icon-glyph-size, 24px);
+  overflow: hidden;
+  color: inherit;
+  line-height: 1;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.glyph-font,
+.glyph-ligature {
+  font-size: var(--icon-glyph-size, 24px);
+  line-height: 1;
+  font-style: normal;
+}
+
+.glyph-svg ::ng-deep svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Only default fill; stroke-style sets declare their own fill/stroke attributes. */
+.glyph-svg ::ng-deep svg:not([fill]) {
+  fill: currentColor;
+}

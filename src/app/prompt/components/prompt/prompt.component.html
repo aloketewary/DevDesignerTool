@@ -1,13 +1,12 @@
-<div class="inner-content">
+<div>
   <div class="prompt-page">
-    <header class="page-head">
-      <p class="eyebrow">Prompt builder</p>
-      <h1 tuiTitle class="page-title">Prompt</h1>
-      <p class="page-meta">Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.</p>
-    </header>
-
+    <app-page-header
+      eyebrow="Prompt builder"
+      heading="Prompt"
+      intro="Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser."
+    />
     <div class="prompt-layout">
-      <section class="form-col" aria-label="Prompt details">
+      <section class="form-col app-glass" aria-label="Prompt details">
         <div class="task-row" role="group" aria-label="Task type">
           @for (item of tasks; track item.id) {
             <button tuiButton type="button" size="s" class="task-chip"
@@ -41,7 +40,7 @@
         </div>
       </section>
 
-      <section class="output-col" aria-label="Generated prompt">
+      <section class="output-col app-glass" aria-label="Generated prompt">
         <div class="output-head">
           <span tuiTitle class="output-title">Generated prompt</span>
           @if (ready()) {

@@ -41,6 +41,21 @@ describe('TextToolsComponent', () => {
     expect(output()).toBe('b,a');
   });
 
+  it('titles the JSON page as JSON, not as text tools', async () => {
+    await create('format', 'json');
+    expect(host().querySelector('h1')?.textContent).toBe('TEXT.JSON_PAGE.TITLE');
+  });
+
+  it('formats JSON with the chosen indent', async () => {
+    await create('format', 'json');
+    type('#text-input', '{"a":1}');
+    expect(output()).toBe('{\n  "a": 1\n}');
+    const four = Array.from(host().querySelectorAll<HTMLButtonElement>('[role="group"] button')).find(b => b.textContent?.includes('INDENT_4'))!;
+    four.click();
+    fixture.detectChanges();
+    expect(output()).toBe('{\n    "a": 1\n}');
+  });
+
   it('falls back to the separator for an unknown tool name', async () => {
     await create('does-not-exist');
     expect(host().querySelector('#text-tool-separator')).not.toBeNull();
@@ -64,5 +79,33 @@ describe('TextToolsComponent', () => {
     type('#text-input', '{"a":1}');
     type('#text-right', '{"a":2}');
     expect(output()).toBe('changed $.a: 1 -> 2');
+  });
+
+  it('puts the old, new and output panes in one horizontal track on the JSON tab', async () => {
+    await create('compare', 'json');
+    const panes = host().querySelectorAll('.io-track--panes > .io');
+    expect(panes.length).toBe(3);
+    expect(host().querySelector('.pane-nav')).not.toBeNull();
+  });
+
+  it('highlights the changed line in both compare panes', async () => {
+    await create('compare', 'json');
+    type('#text-input', 'x\ny');
+    type('#text-right', 'x\nz');
+    expect(host().querySelectorAll('.diff-line[data-kind="changed"]').length).toBe(2);
+    expect(host().querySelector('#text-input')!.closest('.diff-field')!.classList).toContain('diff-field--active');
+  });
+
+  it('puts input and output in the pane track on the text tools', async () => {
+    await create('separator');
+    expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(2);
+    expect(host().querySelector('.pane-nav')).not.toBeNull();
+    expect(host().querySelector('.diff-legend')).toBeNull();
+  });
+
+  it('shows only the output pane, with no arrows, for UUID', async () => {
+    await create('uuid');
+    expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(1);
+    expect(host().querySelector('.pane-nav')).toBeNull();
   });
 });

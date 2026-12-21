@@ -7,6 +7,8 @@ import { DesktopSamplesComponent } from './desktop-samples/desktop-samples.compo
 import { MobileMoreSamplesComponent } from './mobile-more-samples/mobile-more-samples.component';
 import { MobileSamplesComponent } from './mobile-samples/mobile-samples.component';
 
+export type GalleryView = 'all' | 'mobile' | 'desktop' | 'components';
+
 /**
  * Candidate sample screens (mobile and desktop) painted with the palette. The palette is set as CSS custom
  * properties on this element, and the child screens inherit them.
@@ -21,6 +23,11 @@ import { MobileSamplesComponent } from './mobile-samples/mobile-samples.componen
 export class TemplateGalleryComponent {
   scheme = input.required<GeneratedScheme>();
 
+  /** Which group of screens to show. */
+  view = input<GalleryView>('all');
+  protected readonly showMobile = computed(() => this.view() === 'all' || this.view() === 'mobile');
+  protected readonly showDesktop = computed(() => this.view() === 'all' || this.view() === 'desktop');
+  protected readonly showComponents = computed(() => this.view() === 'all' || this.view() === 'components');
   /** Shows the sample screens with dark surfaces and light text. */
   dark = input(false);
 

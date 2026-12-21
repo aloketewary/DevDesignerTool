@@ -1,0 +1,64 @@
+<section class="copy-formats" [attr.aria-label]="'ICONS.COPY.HEADING' | translate">
+  <h3 class="group-title">{{ 'ICONS.COPY.HEADING' | translate }}</h3>
+  @if (hasSnippets()) {
+    <div class="snippet-options">
+      <div class="snippet-option">
+        <span class="option-label" id="snippet-size-label">{{ 'ICONS.COPY.SIZE' | translate }}</span>
+        <tui-segmented size="s" aria-labelledby="snippet-size-label" [activeItemIndex]="sizeIndex()"
+          (activeItemIndexChange)="sizeIndex.set($event)">
+          @for (size of sizes; track size) {
+            <button type="button">{{ size }}</button>
+          }
+        </tui-segmented>
+      </div>
+      <div class="snippet-option">
+        <label class="option-label" for="snippet-color">{{ 'ICONS.COPY.COLOR' | translate }}</label>
+        <input id="snippet-color" class="color-input" type="color" [value]="color() ?? '#000000'" (input)="setColor($event)">
+        @if (color()) {
+          <button tuiIconButton type="button" size="xs" appearance="flat" iconStart="@tui.rotate-ccw"
+            [attr.aria-label]="'ICONS.COPY.COLOR_RESET' | translate" (click)="color.set(null)"></button>
+        } @else {
+          <span class="option-note">{{ 'ICONS.COPY.COLOR_AUTO' | translate }}</span>
+        }
+      </div>
+    </div>
+  }
+  <ul class="format-list">
+    @for (format of formats(); track format.id) {
+      @let outcome = outcomes()[format.id];
+      @let label = format.label | translate;
+      @if (format.action === 'copy' || canDownload(format)) {
+        <li class="format-row" [attr.data-format]="format.id">
+          <span tuiTitle class="format-text">
+            {{ label }}
+            <span class="format-hint">{{ 'ICONS.COPY.' + format.id.toUpperCase() + '_HINT' | translate }}</span>
+          </span>
+          @if (outcome === 'copied') {
+            <span class="format-status">
+              <tui-icon icon="@tui.check" aria-hidden="true" />
+              {{ 'APP.COPY.SUCCESSFULL_MSG' | translate }}
+            </span>
+          }
+          @if (format.action === 'copy') {
+            <button tuiIconButton type="button" appearance="flat" iconStart="@tui.copy"
+              [attr.aria-label]="'ICONS.COPY.COPY_ACTION' | translate: { label: label }"
+              (click)="copy(format)"></button>
+          } @else {
+            <button tuiIconButton type="button" appearance="flat" iconStart="@tui.download"
+              [attr.aria-label]="'ICONS.COPY.DOWNLOAD_ACTION' | translate: { label: label }"
+              (click)="download(format)"></button>
+          }
+        </li>
+        @if (outcome === 'failed') {
+          <li class="format-fallback">
+            <p class="format-error">{{ message('failed', format) }}</p>
+            <textarea class="format-manual" readonly rows="3"
+              [attr.aria-label]="'ICONS.COPY.MANUAL_LABEL' | translate: { label: label }"
+              [value]="format.value" (focus)="$any($event.target).select()"></textarea>
+          </li>
+        }
+      }
+    }
+  </ul>
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>
+</section>

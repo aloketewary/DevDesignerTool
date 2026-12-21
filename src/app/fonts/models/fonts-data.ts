@@ -1,5 +1,8 @@
+/** Where a font family comes from. A record without `source` is a Google Fonts family. */
+export type FontSource = 'google' | 'fontsource' | 'fontshare';
+
 export class FontsData {
-    kind: string;
+    kind?: string;
     family: string;
     category: string;
     variants: Array<string>;
@@ -7,20 +10,16 @@ export class FontsData {
     version: string;
     lastModified: Date;
     files: FontObject;
+    source?: FontSource;
+    /** The family's id at its source, for example `open-sans`. It builds stylesheet URLs for the kit. */
+    slug?: string;
+    /** SPDX id or license name, for example `OFL-1.1`. */
+    license?: string;
 }
+
+/** Preview file URLs by variant. The catalog stores only `regular`, which is all the app loads. */
 export class FontObject {
-    '200': string;
-    '200italic': string;
-    '300': string;
-    '300italic': string;
-    'regular': string;
-    'italic': string;
-    '600': string;
-    '600italic': string;
-    '700': string;
-    '700italic': string;
-    '800': string;
-    '800italic': string;
-    '900': string;
-    '900italic': string;
+    'regular'?: string;
+    'italic'?: string;
+    [variant: string]: string | undefined;
 }

@@ -1,0 +1,203 @@
+// Tester, download and embed options, and the page toolbar. Kept apart from the document styles so each
+// stylesheet stays under the component style budget.
+// Live tester: the text is the input, so the font is judged on the reader's own words.
+.tester {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 24px;
+  padding: 16px 20px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
+}
+.tester-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  .get-title {
+    margin: 0;
+  }
+}
+.tester-hint {
+  flex: 1 1 12rem;
+}
+.tester-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  input[type='range'] {
+    width: 9rem;
+  }
+  output {
+    min-width: 3.5em;
+    color: var(--app-text);
+    font-family: var(--app-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+.tester-select {
+  inline-size: 11rem;
+}
+.tester-stack {
+  display: grid;
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+// Invisible copy of the text with the same font, width and padding. It gives the stack the height of the wrapped
+// text, and the field stretches to it, so the textarea grows with the sample at any size.
+.tester-mirror {
+  visibility: hidden;
+  margin-inline: 16px;
+  padding: 18px 16px 6px;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.tester-field {
+  inline-size: 100%;
+  block-size: auto;
+  align-self: stretch;
+}
+// Taiga reserves an empty icon row above multi-line fields. This one has no icons, so the row is hidden.
+.tester-field ::ng-deep tui-scroll-controls {
+  display: none !important;
+}
+.tester-field ::ng-deep > .t-items {
+  display: none !important;
+}
+.tester-field ::ng-deep .t-content {
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.tester-input {
+  display: block;
+  min-inline-size: 0;
+  block-size: 100%;
+  overflow: hidden;
+  resize: none;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 16px;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  &::placeholder {
+    color: var(--app-text);
+    opacity: 0.9;
+    white-space: pre-wrap;
+  }
+}
+.snippet-tabs {
+  align-self: flex-start;
+}
+
+// Sits between the options and the document: jump links, the colors in use and the generate action.
+.doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 0 0 12px;
+}
+.page-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.doc-toolbar .swatches {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+.style-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.style-label {
+  min-width: 4.5rem;
+  color: var(--app-text-muted);
+  font-size: 12px;
+}
+.select-all {
+  align-self: flex-start;
+}
+
+// Download and embed options, as glass cards like the Fonts list.
+.get-font {
+  margin: 0 0 24px;
+  scroll-margin-top: 88px;
+}
+.get-title {
+  margin: 0 0 12px;
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.get-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 12px;
+}
+.get-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
+}
+.get-heading {
+  margin: 0;
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.get-hint {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.get-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.snippet {
+  max-height: 11rem;
+  margin: 0;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-control);
+  background: var(--app-surface-sunken);
+  color: var(--app-text);
+  font-family: var(--app-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  &:focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
