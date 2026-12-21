@@ -1,10 +1,7 @@
 :host {
-  display: block;
+  --page-max: 1600px;
 }
 
-.preview-screen {
-  padding: clamp(12px, 2vw, 24px);
-}
 
 .preview-title {
   margin: 0 0 4px;
@@ -267,4 +264,11 @@
   .toggle-icon {
     animation: icon-in 260ms var(--app-ease-enter);
   }
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
 }

@@ -1,20 +1,9 @@
-:host {
-  display: block;
-}
-
-.fonts-page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 24px clamp(16px, 3vw, 40px) 48px;
-}
-
 .fonts-controls {
   display: grid;
-  grid-template-columns: minmax(240px, 0.8fr) minmax(320px, 1.4fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
-.control-search,
 .control-preview {
   width: 100%;
 }
@@ -114,9 +103,6 @@
 }
 
 @media (max-width: 700px) {
-  .fonts-page {
-    padding: 16px 14px 36px;
-  }
 
   .fonts-controls {
     grid-template-columns: minmax(0, 1fr);

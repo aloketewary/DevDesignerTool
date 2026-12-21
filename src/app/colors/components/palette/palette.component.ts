@@ -6,8 +6,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { UtilService } from '../../../shared/services/util.service';
 import { hexToRgb } from '../../utils/color-utils';
-import { decodeScheme, GeneratedScheme } from '../../utils/palette-generator';
+import { decodeScheme, encodeScheme, generateScheme, GeneratedScheme } from '../../utils/palette-generator';
 import { TemplateGalleryComponent } from './template-gallery/template-gallery.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 export interface SwatchCard {
   /** Family name, or `Roles`. */
@@ -30,9 +31,10 @@ export interface SwatchGroup {
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'app-palette',
+    host: { class: 'page' },
     templateUrl: './palette.component.html',
     styleUrls: ['./palette.component.scss'],
-    imports: [TuiButton, TuiIcon, RouterLink, TemplateGalleryComponent]
+    imports: [PageHeaderComponent, TuiButton, TuiIcon, RouterLink, TemplateGalleryComponent]
 })
 export class PaletteComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
@@ -93,6 +95,11 @@ export class PaletteComponent implements OnDestroy {
       queryParams: { mode: this.darkPreview() ? null : 'dark' },
       queryParamsHandling: 'merge'
     });
+  }
+
+  /** Fills the empty screen with a random palette, so the sample screens can be seen without visiting the generator. */
+  trySample(): void {
+    void this.router.navigate([], { queryParams: { p: encodeScheme(generateScheme()) }, queryParamsHandling: 'merge' });
   }
 
   selectFamily(name: string) {

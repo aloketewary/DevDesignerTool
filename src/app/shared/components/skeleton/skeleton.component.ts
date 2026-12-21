@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type SkeletonVariant = 'grid' | 'rows' | 'swatches';
+export type SkeletonVariant = 'grid' | 'cards' | 'rows' | 'swatches';
 
 /** Placeholder shapes that match the layout of the content being loaded. */
 @Component({

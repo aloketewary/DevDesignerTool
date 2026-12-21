@@ -1,0 +1,46 @@
+<section class="related" [attr.aria-label]="'ICONS.RELATED.ARIA' | translate: { name: entry().name }">
+  <h3 class="group-title">
+    {{ 'ICONS.RELATED.SAME' | translate }}
+    <span class="count">{{ relations().same.length }}</span>
+  </h3>
+  @if (relations().same.length) {
+    <ul class="rows">
+      @for (item of relations().same; track item.id) {
+        <li>
+          <button type="button" class="row" [attr.title]="item.ligature" (click)="picked.emit(item)"
+            [attr.aria-label]="'ICONS.RELATED.PICK' | translate: { name: item.name, collection: item.collectionName }">
+            <span class="stage"><app-icon-glyph [entry]="item" [size]="28" /></span>
+            <span class="names">
+              <span class="name">{{ item.name }}</span>
+              <span class="collection">{{ item.collectionName }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="note">{{ 'ICONS.RELATED.NOTE' | translate }}</p>
+  } @else {
+    <p class="empty">{{ 'ICONS.RELATED.NONE' | translate }}</p>
+  }
+
+  @if (relations().related.length) {
+    <h3 class="group-title">
+      {{ 'ICONS.RELATED.SIMILAR' | translate }}
+      <span class="count">{{ relations().related.length }}</span>
+    </h3>
+    <ul class="rows">
+      @for (item of relations().related; track item.id) {
+        <li>
+          <button type="button" class="row" [attr.title]="item.ligature" (click)="picked.emit(item)"
+            [attr.aria-label]="'ICONS.RELATED.PICK' | translate: { name: item.name, collection: item.collectionName }">
+            <span class="stage"><app-icon-glyph [entry]="item" [size]="28" /></span>
+            <span class="names">
+              <span class="name">{{ item.name }}</span>
+              <span class="collection">{{ item.collectionName }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -1,12 +1,10 @@
 <div class="kit">
-  <section class="hero" aria-labelledby="kit-title">
-    <p class="eyebrow">{{ 'KIT.EYEBROW' | translate }}</p>
-    <header tuiHeader="h2" class="hero-copy">
-      <h1 tuiTitle id="kit-title">{{ 'KIT.TITLE' | translate }}</h1>
-    </header>
-    <p class="intro">{{ 'KIT.INTRO' | translate }}</p>
-  </section>
-
+  <app-page-header
+    headingId="kit-title"
+    [eyebrow]="'KIT.EYEBROW' | translate"
+    [heading]="'KIT.TITLE' | translate"
+    [intro]="'KIT.INTRO' | translate"
+  />
   <div class="layout">
     <section class="panel options" aria-labelledby="kit-options-title">
       <h2 tuiTitle id="kit-options-title">{{ 'KIT.OPTIONS' | translate }}</h2>
@@ -14,7 +12,7 @@
       <div class="field">
         <label class="label" for="kit-hex">{{ 'KIT.HEX_LABEL' | translate }}</label>
         <div class="row">
-          <tui-textfield class="grow">
+          <tui-textfield class="grow" [tuiTextfieldCleaner]="false">
             <input
               #hexInput
               id="kit-hex"
@@ -23,6 +21,7 @@
               autocomplete="off"
               spellcheck="false"
               placeholder="#3340FF"
+              [value]="hexText()"
               [attr.aria-invalid]="hexInvalid()"
               [attr.aria-describedby]="hexInvalid() ? 'kit-hex-error' : null"
               (keydown.enter)="applyHex(hexInput.value); $event.preventDefault()"
@@ -43,11 +42,15 @@
 
       <div class="field">
         <label class="label" for="kit-font">{{ 'KIT.FONT' | translate }}</label>
-        <select id="kit-font" class="select" (change)="onFamily($any($event.target).value)">
-          @for (font of fontOptions(); track font.family) {
-            <option [value]="font.family" [selected]="font.family === family()">{{ font.family }}</option>
-          }
-        </select>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <select
+            id="kit-font"
+            tuiSelect
+            [items]="familyNames()"
+            [ngModel]="family()"
+            (ngModelChange)="onFamily($event)"
+          ></select>
+        </tui-textfield>
       </div>
     </section>
 

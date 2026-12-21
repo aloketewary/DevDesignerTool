@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.detail-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.comparison-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.comparison-title {
+  color: var(--tui-text-primary);
+  font-weight: 600;
+}
+.entry-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.comparison .entry-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.entry-column {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--app-radius-panel);
+  background: var(--tui-background-elevation-1);
+  color: var(--tui-text-primary);
+}
+.glyph-stage {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--app-radius-control);
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-action);
+}
+.entry-meta {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.meta-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+  line-height: 1.4;
+  dt {
+    color: var(--tui-text-secondary);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--tui-text-primary);
+  }
+}
+.meta-name {
+  font-family: var(--brand-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+.entry-slot {
+  min-width: 0;
+}
+/* Comparison stays side by side on narrow screens; tighten spacing instead of stacking. */
+@media (max-width: 599.98px) {
+  .entry-column {
+    gap: 10px;
+    padding: 10px;
+  }
+  .meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

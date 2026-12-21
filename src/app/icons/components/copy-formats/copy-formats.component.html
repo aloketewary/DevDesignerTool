@@ -1,0 +1,41 @@
+<section class="copy-formats" [attr.aria-label]="'ICONS.COPY.HEADING' | translate">
+  <h3 class="group-title">{{ 'ICONS.COPY.HEADING' | translate }}</h3>
+  <ul class="format-list">
+    @for (format of formats(); track format.id) {
+      @let outcome = outcomes()[format.id];
+      @let label = format.label | translate;
+      @if (format.action === 'copy' || canDownload(format)) {
+        <li class="format-row" [attr.data-format]="format.id">
+          <span tuiTitle class="format-text">
+            {{ label }}
+            <span class="format-hint">{{ 'ICONS.COPY.' + format.id.toUpperCase() + '_HINT' | translate }}</span>
+          </span>
+          @if (outcome === 'copied') {
+            <span class="format-status">
+              <tui-icon icon="@tui.check" aria-hidden="true" />
+              {{ 'APP.COPY.SUCCESSFULL_MSG' | translate }}
+            </span>
+          }
+          @if (format.action === 'copy') {
+            <button tuiIconButton type="button" appearance="flat" iconStart="@tui.copy"
+              [attr.aria-label]="'ICONS.COPY.COPY_ACTION' | translate: { label: label }"
+              (click)="copy(format)"></button>
+          } @else {
+            <button tuiIconButton type="button" appearance="flat" iconStart="@tui.download"
+              [attr.aria-label]="'ICONS.COPY.DOWNLOAD_ACTION' | translate: { label: label }"
+              (click)="download(format)"></button>
+          }
+        </li>
+        @if (outcome === 'failed') {
+          <li class="format-fallback">
+            <p class="format-error">{{ message('failed', format) }}</p>
+            <textarea class="format-manual" readonly rows="3"
+              [attr.aria-label]="'ICONS.COPY.MANUAL_LABEL' | translate: { label: label }"
+              [value]="format.value" (focus)="$any($event.target).select()"></textarea>
+          </li>
+        }
+      }
+    }
+  </ul>
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>
+</section>

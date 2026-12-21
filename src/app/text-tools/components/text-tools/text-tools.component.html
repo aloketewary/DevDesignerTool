@@ -1,10 +1,10 @@
 <div class="tools">
-  <section class="hero" aria-labelledby="text-title">
-    <p class="eyebrow">{{ 'TEXT.EYEBROW' | translate }}</p>
-    <h1 tuiTitle id="text-title" class="title">{{ 'TEXT.TITLE' | translate }}</h1>
-    <p class="intro">{{ 'TEXT.INTRO' | translate }}</p>
-  </section>
-
+  <app-page-header
+    headingId="text-title"
+    [eyebrow]="(isJson() ? 'TEXT.JSON_PAGE.EYEBROW' : 'TEXT.EYEBROW') | translate"
+    [heading]="(isJson() ? 'TEXT.JSON_PAGE.TITLE' : 'TEXT.TITLE') | translate"
+    [intro]="(isJson() ? 'TEXT.JSON_PAGE.INTRO' : 'TEXT.INTRO') | translate"
+  />
   <nav class="switcher" [attr.aria-label]="'TEXT.TOOLS' | translate">
     @for (id of tools(); track id) {
       <a tuiButton size="s" routerLink="/{{ base() }}/{{ id }}" routerLinkActive #active="routerLinkActive"
@@ -99,6 +99,13 @@
             <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'format' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'format'" (click)="jsonMode.set('format')">{{ 'TEXT.JSON.FORMAT' | translate }}</button>
             <button tuiButton type="button" size="s" [appearance]="jsonMode() === 'minify' ? 'primary' : 'outline'" [attr.aria-pressed]="jsonMode() === 'minify'" (click)="jsonMode.set('minify')">{{ 'TEXT.JSON.MINIFY' | translate }}</button>
           </div>
+          @if (jsonMode() === 'format') {
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.JSON.INDENT' | translate">
+              @for (indent of indents; track indent) {
+                <button tuiButton type="button" size="s" [appearance]="jsonIndent() === indent ? 'primary' : 'outline'" [attr.aria-pressed]="jsonIndent() === indent" (click)="jsonIndent.set(indent)">{{ 'TEXT.JSON.INDENT_' + indent | translate }}</button>
+              }
+            </div>
+          }
         </div>
       }
       @case ('lines') {
@@ -169,9 +176,9 @@
     @if (tool() !== 'uuid') {
       <div class="pane-nav" role="group" [attr.aria-label]="'TEXT.PANE.NAV' | translate">
         <button tuiButton type="button" appearance="outline" size="s" [disabled]="!canScrollBack()"
-          [attr.aria-label]="'TEXT.PANE.PREV' | translate" (click)="scrollPanes(-1)">&#8249;</button>
+          [attr.aria-label]="'TEXT.PANE.PREV' | translate" [title]="'TEXT.PANE.PREV' | translate" (click)="scrollPanes(-1)">&#8249;</button>
         <button tuiButton type="button" appearance="outline" size="s" [disabled]="!canScrollForward()"
-          [attr.aria-label]="'TEXT.PANE.NEXT' | translate" (click)="scrollPanes(1)">&#8250;</button>
+          [attr.aria-label]="'TEXT.PANE.NEXT' | translate" [title]="'TEXT.PANE.NEXT' | translate" (click)="scrollPanes(1)">&#8250;</button>
       </div>
     }
 

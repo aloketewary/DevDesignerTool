@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { of } from 'rxjs';
+import { RecentSectionsService } from '../shared/services/recent-sections.service';
 import { UiService } from '../shared/services/ui.service';
 import { DashboardComponent } from './dashboard.component';
 
@@ -36,6 +37,8 @@ describe('DashboardComponent', () => {
           provide: UiService,
           useValue: {
             getMainTabs: () => of(tabs),
+            getIconSearchIndex: () => of({ sets: [['lucide', 'Lucide']], names: { 'arrow-up': [0] } }),
+            getFontsData: () => of([{ family: 'Roboto', category: 'sans-serif' }]),
             getAppStats: () => of({
               generatedFrom: [],
               version: '1.1.2',
@@ -53,6 +56,22 @@ describe('DashboardComponent', () => {
 
   it('renders one card per main section', () => {
     expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(4);
+  });
+
+  it('has no figures strip, and lists recently opened sections as tiles to continue from', () => {
+    expect(host().querySelector('.kpis')).toBeNull();
+    expect(host().querySelector('.recent')).toBeNull();
+    TestBed.inject(RecentSectionsService).recent.set(['fonts', 'icons', 'unknown']);
+    fixture.detectChanges();
+    const tiles = Array.from(host().querySelectorAll('a.recent-tile'), a => a.getAttribute('href'));
+    expect(tiles).toEqual(['/fonts', '/icons']);
+  });
+
+  it('hides the recent tiles while a search is typed', () => {
+    TestBed.inject(RecentSectionsService).recent.set(['fonts']);
+    fixture.detectChanges();
+    type('font');
+    expect(host().querySelector('.recent')).toBeNull();
   });
 
   it('links each card to its section', () => {
@@ -74,6 +93,26 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
     expect(searchBox().value).toBe('');
     expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(4);
+  });
+
+  it('lists matching icons and fonts under the search box without the empty state', async () => {
+    searchBox().dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    type('arrow');
+    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(0);
+    expect(host().querySelector('app-state-message')).toBeNull();
+    expect(Array.from(host().querySelectorAll('[role="option"] .title'), el => el.textContent)).toEqual(['arrow-up']);
+    type('roboto');
+    expect(Array.from(host().querySelectorAll('[role="option"] .title'), el => el.textContent)).toEqual(['Roboto']);
+  });
+
+  it('opens the highlighted match with the arrow and Enter keys', async () => {
+    searchBox().dispatchEvent(new Event('focus'));
+    await fixture.whenStable();
+    type('arrow');
+    searchBox().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
+    fixture.detectChanges();
+    expect(searchBox().getAttribute('aria-activedescendant')).toBe('dashboard-search-results-0');
   });
 
   it('focuses the search field when the slash key is pressed outside an input', () => {

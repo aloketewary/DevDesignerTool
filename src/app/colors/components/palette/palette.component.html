@@ -1,6 +1,10 @@
-<div class="inner-content">
+<div>
   <div class="preview-screen">
-    <h1 class="visually-hidden">Palette preview</h1>
+    <app-page-header
+      eyebrow="Palette preview"
+      heading="Palette"
+      intro="See a palette on sample mobile and desktop screens. The link shares it."
+    />
     @if (previewScheme(); as current) {
       <section class="colors-section" aria-labelledby="colors-title">
         <h2 id="colors-title" class="preview-title">Colors</h2>
@@ -68,7 +72,10 @@
       <section class="preview-empty" aria-labelledby="empty-title">
         <h2 id="empty-title" class="preview-title">No palette to preview</h2>
         <p class="preview-hint">Create a palette in the generator, then use "Use in palette" to see it on sample screens.</p>
-        <a tuiButton appearance="secondary" routerLink="/colors/generator">Open generator</a>
+        <div class="empty-actions">
+          <button tuiButton type="button" appearance="primary" iconStart="@tui.shuffle" (click)="trySample()">Try a sample palette</button>
+          <a tuiButton appearance="secondary" routerLink="/colors/generator">Open generator</a>
+        </div>
       </section>
     }
   </div>

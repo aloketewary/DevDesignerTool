@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { UtilService } from '../../../shared/services/util.service';
-import { encodeScheme, generateScheme } from '../../utils/palette-generator';
+import { decodeScheme, encodeScheme, generateScheme } from '../../utils/palette-generator';
 import { PaletteComponent } from './palette.component';
 
 describe('PaletteComponent', () => {
@@ -30,6 +30,14 @@ describe('PaletteComponent', () => {
     expect(host().textContent).toContain('No palette to preview');
     expect(host().querySelector('app-template-gallery')).toBeNull();
     expect(host().querySelector('a[href="/colors/generator"]')).toBeTruthy();
+  });
+
+  it('fills the empty state with a random sample palette', async () => {
+    await create(null);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    Array.from(host().querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.includes('sample palette'))!.click();
+    const extras = navigate.calls.mostRecent().args[1] as { queryParams: { p: string } };
+    expect(decodeScheme(extras.queryParams.p)?.families.length).toBe(8);
   });
 
   it('shows the sample screens for the palette in the URL', async () => {

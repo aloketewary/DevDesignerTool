@@ -48,6 +48,16 @@ describe('KitComponent', () => {
     ]);
   });
 
+  it('fills the color field with the current primary color', () => {
+    const primary = host().querySelector<HTMLElement>('.swatch')!.style.background;
+    expect(hexInput().value).toMatch(/^#[0-9A-F]{6}$/);
+    expect(primary).not.toBe('');
+    hexInput().value = '#e91e63';
+    applyButton().click();
+    fixture.detectChanges();
+    expect(hexInput().value).toBe('#E91E63');
+  });
+
   it('rejects an invalid hex value and keeps the current colors', () => {
     const before = cssPreview();
     hexInput().value = 'not-a-color';

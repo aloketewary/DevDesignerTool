@@ -13,6 +13,7 @@ import { catchError, map } from 'rxjs/operators';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { MainTabs } from '../model/main-tabs';
 import { AppStats } from '../model/app-stats';
+import { IconSearchIndex } from '../../search/search.model';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +48,9 @@ export class UiService {
     // Pinned release of the official Material Icons SVG package.
     const endpoint = `https://cdn.jsdelivr.net/npm/@material-design-icons/svg@0.14.13/filled/${encodeURIComponent(iconName)}.svg`;
     return this.http.get(endpoint, { responseType: 'blob' });
+  }
+  public getIconSearchIndex(): Observable<IconSearchIndex> {
+    return this.http.get<IconSearchIndex>(this.config['ICON_SEARCH_INDEX_URL']).pipe(catchError(this.handleError));
   }
   public getFontsData(): Observable<FontsData[]> {
     return this.http.get<FontsData[]>(this.config['FONTS_DATA_URL']).pipe(catchError(this.handleError));

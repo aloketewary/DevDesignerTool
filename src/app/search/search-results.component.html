@@ -1,0 +1,31 @@
+<div class="list" role="listbox" [id]="listId()" [attr.aria-label]="label() || null">
+  @for (group of view(); track group.id) {
+    <div class="group" role="group" [attr.aria-labelledby]="listId() + '-heading-' + group.id">
+      <p class="heading" [id]="listId() + '-heading-' + group.id">{{ group.label | translate }}</p>
+      @for (row of group.rows; track row.result.id) {
+        <div
+          class="row"
+          role="option"
+          [id]="optionId(row.index)"
+          [class.active]="row.index === active()"
+          [attr.aria-selected]="row.index === active()"
+          tabindex="-1"
+          (mousedown)="$event.preventDefault()"
+          (click)="pick(row.result)"
+          (keydown.enter)="pick(row.result)"
+          (mousemove)="active.set(row.index)"
+        >
+          @if (row.result.swatch) {
+            <span class="swatch" aria-hidden="true" [style.background]="row.result.swatch"></span>
+          } @else {
+            <tui-icon class="glyph" aria-hidden="true" [icon]="row.result.icon" />
+          }
+          <span class="title">{{ row.result.title }}</span>
+          @if (row.result.detail) {
+            <span class="detail">{{ row.result.detail }}</span>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

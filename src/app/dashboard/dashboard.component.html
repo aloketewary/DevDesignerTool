@@ -1,10 +1,10 @@
-<section class="hero" aria-labelledby="dashboard-title">
-  <p class="eyebrow">{{ 'DASHBOARD.EYEBROW' | translate }}</p>
-  <header tuiHeader="h2" class="hero-copy">
-    <h1 tuiTitle id="dashboard-title">{{ 'DASHBOARD.TITLE' | translate }}</h1>
-  </header>
-  <p class="intro">{{ 'DASHBOARD.INTRO' | translate }}</p>
-
+<section class="hero">
+  <app-page-header
+    headingId="dashboard-title"
+    [eyebrow]="'DASHBOARD.EYEBROW' | translate"
+    [heading]="'DASHBOARD.TITLE' | translate"
+    [intro]="'DASHBOARD.INTRO' | translate"
+  />
   <div class="finder" role="search">
     <tui-textfield class="search">
       <input
@@ -16,36 +16,38 @@
         [attr.aria-label]="'DASHBOARD.SEARCH' | translate"
         [placeholder]="'DASHBOARD.SEARCH' | translate"
         [value]="query()"
+        [attr.aria-controls]="matches().length ? 'dashboard-search-results' : null"
+        [attr.aria-activedescendant]="results()?.activeId() ?? null"
+        (focus)="globalSearch.warm()"
         (input)="onQuery($any($event.target).value)"
-        (keydown.enter)="openFirst(); $event.preventDefault()"
-        (keydown.escape)="clearQuery()"
+        (keydown)="onSearchKey($event)"
       />
     </tui-textfield>
     <p class="results" aria-live="polite">
       {{ 'DASHBOARD.RESULTS' | translate: { shown: visibleCards().length, total: total() } }}
     </p>
   </div>
+  @if (matches().length) {
+    <app-search-results
+      class="matches"
+      listId="dashboard-search-results"
+      [label]="'DASHBOARD.SEARCH' | translate"
+      [groups]="matches()"
+      (picked)="globalSearch.activate($event)"
+    />
+  }
 </section>
 
-@if (kpis().length) {
-  <dl class="kpis" [attr.aria-label]="'DASHBOARD.KPI.SECTION' | translate">
-    @for (kpi of kpis(); track kpi.label) {
-      <div class="kpi" tuiCardMedium>
-        <dt class="kpi-label">{{ kpi.label | translate }}</dt>
-        <dd class="kpi-value">{{ kpi.value }}</dd>
-      </div>
-    }
-  </dl>
-}
-
 @if (recent().length && !query()) {
-  <section class="recent" [attr.aria-label]="'DASHBOARD.RECENT' | translate">
-    <p class="recent-label">{{ 'DASHBOARD.RECENT' | translate }}</p>
+  <section class="recent" aria-labelledby="recent-title">
+    <h2 class="section-label" id="recent-title">{{ 'DASHBOARD.RECENT' | translate }}</h2>
     <ul class="recent-list">
       @for (card of recent(); track card.tab.href) {
         <li>
-          <a tuiButton appearance="flat" size="s" [iconStart]="card.icon" [routerLink]="'/' + card.tab.href">
-            {{ card.tab.label | translate }}
+          <a class="recent-tile" [routerLink]="'/' + card.tab.href">
+            <span class="recent-icon" aria-hidden="true"><tui-icon [icon]="card.icon" /></span>
+            <span class="recent-name">{{ card.tab.label | translate }}</span>
+            <tui-icon class="recent-go" aria-hidden="true" icon="@tui.arrow-right" />
           </a>
         </li>
       }
@@ -171,7 +173,7 @@
       </article>
     }
   </section>
-} @else {
+} @else if (!matches().length) {
   <app-state-message
     kind="empty"
     [heading]="'DASHBOARD.NO_RESULTS.HEADING' | translate"

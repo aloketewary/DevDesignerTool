@@ -5,14 +5,16 @@ import { TuiButton, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { StateMessageComponent } from '../../../shared/components/state-message/state-message.component';
 import { UtilService } from '../../../shared/services/util.service';
 import { buildPrompt, PROMPT_TASKS, PromptTaskId } from '../../utils/prompt-builder';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 /** Turns a short request into a structured prompt for an AI assistant. Runs fully in the browser. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-prompt',
+  host: { class: 'page' },
   templateUrl: './prompt.component.html',
   styleUrls: ['./prompt.component.scss'],
-  imports: [FormsModule, TuiButton, TuiTextarea, TuiTextfield, TuiTitle, StateMessageComponent]
+  imports: [PageHeaderComponent, FormsModule, TuiButton, TuiTextarea, TuiTextfield, TuiTitle, StateMessageComponent]
 })
 export class PromptComponent {
   private util = inject(UtilService);

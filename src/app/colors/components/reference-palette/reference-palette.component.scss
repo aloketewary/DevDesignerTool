@@ -10,7 +10,6 @@ $wide: 960px;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 20px;
-  padding: clamp(12px, 2vw, 24px);
 
   @media (min-width: $wide) {
     &.has-selection {

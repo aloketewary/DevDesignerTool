@@ -63,6 +63,31 @@ describe('GeneratorComponent', () => {
     expect(fixture.componentInstance.scheme().families[0].name).toBe('Primary');
   });
 
+  it('shows the primary color in the brand field and rebuilds the scheme around a typed color', () => {
+    const field = () => host().querySelector<HTMLInputElement>('#generator-brand')!;
+    expect(field().value).toMatch(/^#[0-9A-F]{6}$/);
+    fixture.componentInstance.applyBrand('#e91e63');
+    fixture.detectChanges();
+    expect(field().value).toBe('#E91E63');
+    const hue = fixture.componentInstance.scheme().families[0].shades.find(shade => shade.step === 500)!.hex;
+    expect(hue).not.toBe('#3340FF');
+    expect(fixture.componentInstance.brandInvalid()).toBeFalse();
+  });
+
+  it('marks an unreadable brand color invalid and leaves the scheme alone', () => {
+    const before = fixture.componentInstance.scheme();
+    fixture.componentInstance.applyBrand('not a color');
+    expect(fixture.componentInstance.brandInvalid()).toBeTrue();
+    expect(fixture.componentInstance.scheme()).toBe(before);
+  });
+
+  it('does not reshuffle the other families when the same brand color is applied again', () => {
+    fixture.componentInstance.applyBrand('#e91e63');
+    const first = fixture.componentInstance.scheme();
+    fixture.componentInstance.applyBrand('#e91e63');
+    expect(fixture.componentInstance.scheme()).toBe(first);
+  });
+
   it('regenerates the palette on shuffle', () => {
     const before = fixture.componentInstance.scheme();
     fixture.componentInstance.shuffle();

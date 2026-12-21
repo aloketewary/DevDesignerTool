@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { DOCUMENT, UpperCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { UtilService } from '../../../shared/services/util.service';
 import { ContrastBadge } from '../../models/colors.model';
 import { EXPORT_FORMATS, encodeScheme, ExportFormat, GeneratedScale, generateScheme, RoleToken } from '../../utils/palette-generator';
 import { hexToRgb } from '../../utils/color-utils';
+import { parseColor } from '../../utils/color-tools';
 import { ReferencePaletteComponent } from '../reference-palette/reference-palette.component';
 import { swatchBadges } from '../../utils/swatch-badges';
 
@@ -27,7 +28,7 @@ export interface GeneratorFamily {
     selector: 'app-generator',
     templateUrl: './generator.component.html',
     styleUrls: ['./generator.component.scss'],
-    imports: [UpperCasePipe, TuiButton, ReferencePaletteComponent]
+    imports: [UpperCasePipe, ReferencePaletteComponent, TuiButton, TuiInput, TuiLabel, TuiTextfield]
 })
 export class GeneratorComponent {
   private util = inject(UtilService);
@@ -47,8 +48,38 @@ export class GeneratorComponent {
   exportFile = computed(() => EXPORT_FORMATS[this.format()]);
   exportText = computed(() => this.exportFile().text(this.scheme()));
 
+  /** The 500 shade of the Primary scale, shown in the brand field. */
+  private readonly primaryHex = computed(() => {
+    const shades = this.scheme().families[0]?.shades ?? [];
+    return (shades.find(shade => shade.step === 500) ?? shades[0])?.hex ?? '#3340FF';
+  });
+  /** Text in the brand field. It follows the scheme (shuffle, picker) until the user types. */
+  brandText = linkedSignal(() => this.primaryHex());
+  brandInvalid = signal(false);
+  brandPickerValue = computed(() => (parseColor(this.brandText())?.hex ?? this.primaryHex()).toLowerCase());
+
+  /** Last brand color the scheme was built from, so a blur without an edit does not reshuffle the other families. */
+  private appliedBrand: string | null = null;
+
   shuffle() {
+    this.appliedBrand = null;
+    this.brandInvalid.set(false);
     this.scheme.set(generateScheme());
+  }
+
+  /** Builds the scheme around a typed or picked brand color. An unreadable value marks the field invalid. */
+  applyBrand(value: string) {
+    const parsed = parseColor(value);
+    if (!value.trim() || !parsed) {
+      this.brandInvalid.set(value.trim() !== '');
+      return;
+    }
+    this.brandInvalid.set(false);
+    if (parsed.hex !== this.appliedBrand) {
+      this.appliedBrand = parsed.hex;
+      this.pickPrimary(parsed.hex);
+    }
+    this.brandText.set(parsed.hex);
   }
 
   /** Uses the picked color as the primary and derives the other families from it. */

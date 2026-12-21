@@ -1,0 +1,77 @@
+@if (search.isOpen()) {
+  <div class="scrim" role="presentation" (click)="close()"></div>
+  <div
+    #dialog
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'SEARCH.TITLE' | translate"
+    (keydown)="onDialogKey($event)"
+  >
+    <div class="bar">
+      <tui-icon class="lens" aria-hidden="true" icon="@tui.search" />
+      @if (search.scope() !== 'all') {
+        <button type="button" class="scope" [attr.aria-label]="'SEARCH.WIDEN' | translate" (click)="widen()">
+          {{ scopeKey() | translate }}
+          <tui-icon aria-hidden="true" icon="@tui.x" />
+        </button>
+      }
+      <input
+        #field
+        class="field"
+        type="text"
+        role="combobox"
+        [attr.aria-expanded]="groups().length > 0"
+        aria-autocomplete="list"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        [attr.aria-controls]="groups().length > 0 ? 'global-search-results' : null"
+        [attr.aria-activedescendant]="activeId()"
+        [attr.aria-label]="'SEARCH.TITLE' | translate"
+        [placeholder]="placeholderKey() | translate"
+        [value]="search.query()"
+        (input)="onInput($any($event.target).value)"
+        (keydown)="onFieldKey($event)"
+      />
+      <button
+        tuiIconButton
+        type="button"
+        appearance="flat"
+        size="s"
+        iconStart="@tui.x"
+        [attr.aria-label]="'SEARCH.CLOSE' | translate"
+        (click)="close()"
+      ></button>
+    </div>
+    <div class="body">
+      @if (groups().length > 0) {
+        <app-search-results
+        listId="global-search-results"
+        [label]="'SEARCH.TITLE' | translate"
+        [groups]="groups()"
+        [autoActivate]="true"
+        (picked)="pick($event)"
+        />
+      } @else {
+        <p class="empty" role="status">
+          @if (!hasQuery()) {
+            {{ hintKey() | translate }}
+          } @else if (search.loading()) {
+            {{ 'SEARCH.LOADING' | translate }}
+          } @else {
+            {{ 'SEARCH.EMPTY' | translate: { query: search.query().trim() } }}
+            @if (search.scope() !== 'all') {
+              <button type="button" class="widen" (click)="widen()">{{ 'SEARCH.SEARCH_ALL' | translate }}</button>
+            }
+          }
+        </p>
+      }
+    </div>
+    <footer class="keys" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {{ 'SEARCH.KEYS.MOVE' | translate }}</span>
+      <span><kbd>↵</kbd> {{ 'SEARCH.KEYS.OPEN' | translate }}</span>
+      <span><kbd>esc</kbd> {{ 'SEARCH.KEYS.CLOSE' | translate }}</span>
+    </footer>
+  </div>
+}

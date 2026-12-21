@@ -6,3 +6,27 @@
 aside {
   block-size: 100%;
 }
+
+.group-label {
+  margin: 1rem 0.75rem 0.25rem;
+  font-family: var(--brand-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+.group-rule {
+  inline-size: 1.5rem;
+  margin: 0.75rem auto 0.5rem;
+  border: 0;
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.version {
+  display: block;
+  margin: 0 0.75rem 0.5rem;
+  font-family: var(--brand-mono);
+  font-size: 0.6875rem;
+  color: var(--tui-text-tertiary);
+}

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
-import { TuiHeader } from '@taiga-ui/layout';
+import { TuiSelect } from '@taiga-ui/kit';
 import { FontLoaderService } from '../../../fonts/font/font-loader.service';
 import { FontsData } from '../../../fonts/models/fonts-data';
 import { decodeScheme, encodeScheme, generateScheme, GeneratedScheme } from '../../../colors/utils/palette-generator';
@@ -13,6 +14,7 @@ import { downloadBlob } from '../../../shared/utils/download';
 import { createZip } from '../../../shared/utils/zip';
 import { buildProjectKit, KitFile, KitFont } from '../../utils/project-kit';
 import { KitPreviewComponent } from '../kit-preview/kit-preview.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 /** Font used until the user picks another. Missing from the data, the kit falls back to system fonts. */
 const DEFAULT_FAMILY = 'Roboto';
@@ -22,9 +24,10 @@ const KIT_FILE_NAME = 'dev-designer-kit.zip';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-kit',
+  host: { class: 'page' },
   templateUrl: './kit.component.html',
   styleUrls: ['./kit.component.scss'],
-  imports: [KitPreviewComponent, RouterLink, TranslatePipe, TuiButton, TuiHeader, TuiInput, TuiTextfield, TuiTitle]
+  imports: [FormsModule, PageHeaderComponent, KitPreviewComponent, RouterLink, TranslatePipe, TuiButton, TuiInput, TuiSelect, TuiTextfield, TuiTitle]
 })
 export class KitComponent {
   private readonly uiService = inject(UiService);
@@ -37,8 +40,8 @@ export class KitComponent {
     defaultValue: [] as FontsData[]
   });
 
-  protected readonly fontOptions = computed(() =>
-    [...this.fonts.value()].sort((a, b) => a.family.localeCompare(b.family))
+  protected readonly familyNames = computed(() =>
+    this.fonts.hasValue() ? this.fonts.value().map(font => font.family).sort((a, b) => a.localeCompare(b)) : []
   );
 
   /** Family name picked in the select. */
@@ -58,6 +61,8 @@ export class KitComponent {
   /** Query params that open the handoff sheet with the current colors and font. */
   protected readonly handoffParams = computed(() => ({ p: encodeScheme(this.scheme()), font: this.family() }));
   protected readonly hexInvalid = signal(false);
+  /** Text in the color field: the current primary color, or what the user applied. */
+  protected readonly hexText = linkedSignal(() => this.swatches()[0]?.hex ?? '');
   protected readonly swatches = computed(() =>
     this.scheme().families.map(scale => {
       const shade = scale.shades.find(item => item.step === 500) ?? scale.shades[0];
@@ -95,6 +100,7 @@ export class KitComponent {
     }
     this.hexInvalid.set(false);
     this.scheme.set(generateScheme(Math.random, `#${match[1]}`));
+    this.hexText.set(`#${match[1]}`.toUpperCase());
   }
 
   shuffle(): void {

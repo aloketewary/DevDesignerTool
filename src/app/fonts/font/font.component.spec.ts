@@ -37,6 +37,20 @@ describe('FontComponent', () => {
     expect(host().querySelector('.font-name')?.textContent).toContain('Lora');
   });
 
+  it('has no search field of its own, and shows the active filter as a removable chip', async () => {
+    await create(() => of(fonts));
+    expect(host().querySelector('input[type="search"]')).toBeNull();
+    expect(host().textContent).not.toContain('Search:');
+    fixture.componentInstance.search.set('rob');
+    fixture.detectChanges();
+    const chip = Array.from(host().querySelectorAll<HTMLButtonElement>('.category-filter button')).find(b => b.textContent?.includes('Search:'))!;
+    expect(chip.textContent).toContain('rob');
+    chip.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.search()).toBe('');
+    expect(host().querySelectorAll('.font-row').length).toBe(2);
+  });
+
   it('links each family name to its preview route', async () => {
     await create(() => of(fonts));
     const links = Array.from(host().querySelectorAll<HTMLAnchorElement>('a.font-name'));

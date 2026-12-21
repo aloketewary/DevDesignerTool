@@ -36,12 +36,16 @@ import {
   UuidVersion,
   uuids,
 } from '../../utils/text-tools';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 export const TEXT_TOOLS = ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'] as const;
 export const JSON_TOOLS = ['format', 'compare'] as const;
 export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number];
 type Direction = 'encode' | 'decode';
 type JsonMode = 'format' | 'minify';
+type JsonIndent = '2' | '4' | 'tab';
+
+const INDENTS: Readonly<Record<JsonIndent, number | '\t'>> = { '2': 2, '4': 4, tab: '\t' };
 
 interface ToolResult {
   readonly text: string;
@@ -53,9 +57,10 @@ const NO_RESULT: ToolResult = { text: '', error: null };
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-text-tools',
+  host: { class: 'page' },
   templateUrl: './text-tools.component.html',
   styleUrls: ['./text-tools.component.scss'],
-  imports: [FormsModule, RouterLink, RouterLinkActive, TranslatePipe, TuiButton, TuiInput, TuiTextfield, TuiTitle]
+  imports: [PageHeaderComponent, FormsModule, RouterLink, RouterLinkActive, TranslatePipe, TuiButton, TuiInput, TuiTextfield, TuiTitle]
 })
 export class TextToolsComponent {
   private readonly route = inject(ActivatedRoute);
@@ -85,6 +90,9 @@ export class TextToolsComponent {
   protected readonly lineOptions = signal<LineOptions>(DEFAULT_LINES);
   protected readonly direction = signal<Direction>('encode');
   protected readonly jsonMode = signal<JsonMode>('format');
+  protected readonly jsonIndent = signal<JsonIndent>('2');
+  protected readonly indents: readonly JsonIndent[] = ['2', '4', 'tab'];
+  protected readonly isJson = computed(() => this.base() === 'json');
   protected readonly uuidCount = signal(5);
   protected readonly uuidVersion = signal<UuidVersion>('v4');
   protected readonly uuidVersions: readonly UuidVersion[] = ['v4', 'v7', 'v8'];
@@ -277,7 +285,7 @@ export class TextToolsComponent {
       return NO_RESULT;
     }
     try {
-      return { text: this.jsonMode() === 'format' ? formatJson(text) : minifyJson(text), error: null };
+      return { text: this.jsonMode() === 'format' ? formatJson(text, INDENTS[this.jsonIndent()]) : minifyJson(text), error: null };
     } catch (error) {
       return { text: '', error: error instanceof Error ? error.message : this.translate.instant('TEXT.ERROR.JSON') };
     }

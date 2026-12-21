@@ -1,125 +1,175 @@
-<div class="inner-content">
-  <header class="page-head">
-    <div class="page-copy">
-      <p class="eyebrow">Icon library</p>
-      <h1 tuiTitle class="page-title">Icons</h1>
-      @if (iconsList.status() === 'resolved' && categories().length) {
-        <p class="page-meta" aria-live="polite">{{totalIcons()}} icons{{searchVal() ? ' match your search' : ''}}</p>
-      }
-    </div>
-  </header>
-
+<div>
+  <app-page-header [eyebrow]="'ICONS.PAGE.EYEBROW' | translate" [heading]="'ICONS.PAGE.HEADING' | translate">
+    @if (totalIcons()) {
+      <p class="page-meta" aria-live="polite">{{countKey() | translate: countParams() }}</p>
+    }
+  </app-page-header>
   <div class="icons-layout">
-    @switch (iconsList.status()) {
+    @switch (inventoryStatus()) {
       @case ('loading') {
-        <app-skeleton class="icons-main" variant="grid" [count]="48" label="Loading icons" />
+        <app-skeleton class="icons-main" [variant]="skeletonVariant()" [count]="skeletonCount()"
+          [label]="'ICONS.STATE.LOADING' | translate" />
       }
       @case ('error') {
-        <app-state-message class="icons-main" kind="error" heading="Could not load icons"
-          description="The icon collections failed to load. Check your connection and try again."
-          actionLabel="Retry" (action)="iconsList.reload()" />
+        <app-state-message class="icons-main" kind="error"
+          [heading]="'ICONS.STATE.INVENTORY_ERROR.HEADING' | translate"
+          [description]="'ICONS.STATE.INVENTORY_ERROR.TEXT' | translate"
+          [actionLabel]="'ICONS.COLLECTIONS.RETRY_ACTION' | translate" (action)="retryInventory()" />
       }
       @default {
         @if (!isSmallDevice()) {
-          <aside class="side-col" aria-label="Icon collections">
-            <p class="rail-label">Collections</p>
-            <div class="collections" role="group" aria-label="Icon collections">
-              @for (list of collections(); track list.for) {
-                <button tuiCell="l" type="button" class="collection-choice"
-                  [class.selected]="list === selectedIconList()"
-                  [attr.aria-current]="list === selectedIconList() ? 'true' : null" (click)="selectList(list)">
-                  <span tuiTitle class="collection-title">
-                    {{list.name | translate}}
-                    <span class="collection-meta">{{list.desc | translate}}</span>
-                    <span class="collection-meta">{{'ICONS.ICONS_LIST.GROUP.BY' | translate}} {{list.author | translate}}</span>
-                  </span>
-                </button>
+          <aside class="side-col" [attr.aria-label]="'ICONS.COLLECTIONS.ARIA' | translate">
+            <p class="rail-label">{{'ICONS.COLLECTIONS.LABEL' | translate}}</p>
+            <div class="collections" role="group" [attr.aria-label]="'ICONS.COLLECTIONS.ARIA' | translate">
+              @for (collection of collections(); track collection.id) {
+                <div class="collection-item">
+                  <button type="button" class="collection-choice"
+                    [class.selected]="collection.id === selectedCatalogId()"
+                    [disabled]="!canSelect(collection)"
+                    [attr.aria-pressed]="collection.id === selectedCatalogId()"
+                    (click)="selectCatalogCollection(collection)">
+                    <span class="collection-head">
+                      <span class="collection-title">{{collection.name}}</span>
+                      <span class="collection-status" [attr.data-status]="collection.status">
+                        {{'ICONS.COLLECTIONS.STATUS.' + collection.status | translate}}
+                      </span>
+                    </span>
+                    <span class="collection-line" [attr.title]="collection.license">
+                      <span class="line-license">{{collection.license}}</span>
+                      <span class="line-sep" aria-hidden="true">·</span>
+                      <span class="line-provenance" [attr.data-provenance]="collection.provenanceStatus">
+                        {{'ICONS.COLLECTIONS.PROVENANCE_STATUS.' + collection.provenanceStatus | translate}}
+                      </span>
+                      @if (collection.status === 'ready') {
+                        <span class="line-sep" aria-hidden="true">·</span>
+                        <span class="line-count">{{collection.entries.length}}</span>
+                      }
+                    </span>
+                    @if (collection.id === selectedCatalogId()) {
+                      <span class="collection-author">{{'ICONS.COLLECTIONS.AUTHOR' | translate}}: {{collection.author}}</span>
+                    }
+                    @if (collection.reason) {
+                      <span class="collection-reason" [attr.title]="collection.reason">{{collection.status === 'error' ? ('ICONS.STATE.COLLECTION_ERROR.REASON' | translate) : collection.reason}}</span>
+                    }
+                  </button>
+                  @if (collection.status === 'error') {
+                    <button tuiButton type="button" size="s" appearance="secondary" class="collection-retry"
+                      [attr.aria-label]="'ICONS.COLLECTIONS.RETRY' | translate: { name: collection.name }"
+                      (click)="retryCollection(collection)">
+                      {{'ICONS.COLLECTIONS.RETRY_ACTION' | translate}}
+                    </button>
+                  }
+                </div>
               }
             </div>
           </aside>
         }
         <div class="icons-main">
-          <div class="search-row">
-            <tui-textfield class="search-field" iconStart="@tui.search">
-              <input tuiInput type="search" placeholder="Search icons" aria-label="Search icons"
-                [ngModel]="searchVal()" (ngModelChange)="searchVal.set($event)">
-            </tui-textfield>
-            @if (isSmallDevice()) {
-              <button tuiIconButton type="button" appearance="outline" iconStart="@tui.more-vertical"
-                aria-label="Choose icon collection" [tuiDropdown]="collectionMenu" [(tuiDropdownOpen)]="menuOpen"></button>
-            }
-          </div>
+          @if (searchVal() || isSmallDevice()) {
+            <div class="filter-row">
+              @if (searchVal()) {
+                <button tuiButton type="button" size="s" appearance="outline" iconEnd="@tui.x"
+                  [attr.aria-label]="'ICONS.FILTER.CLEAR' | translate: { term: searchVal() }" (click)="clearSearch()">
+                  {{'ICONS.FILTER.CHIP' | translate: { term: searchVal() } }}
+                </button>
+              }
+              @if (isSmallDevice()) {
+                <button tuiIconButton type="button" appearance="outline" iconStart="@tui.more-vertical"
+                  [attr.aria-label]="'ICONS.COLLECTIONS.CHOOSE' | translate"
+                  [tuiDropdown]="collectionMenu" [(tuiDropdownOpen)]="menuOpen"></button>
+              }
+            </div>
+          }
           <ng-template #collectionMenu>
             <tui-data-list role="menu" class="collection-menu">
-              @for (list of collections(); track list.for) {
-                <button tuiOption type="button" role="menuitem" (click)="selectList(list); menuOpen.set(false)">
-                  {{list.name}}
+              @for (collection of collections(); track collection.id) {
+                <button tuiOption type="button" role="menuitem" [disabled]="!canSelect(collection)"
+                  [attr.aria-current]="collection.id === selectedCatalogId() ? 'true' : null"
+                  (click)="selectCatalogCollection(collection); menuOpen.set(false)">
+                  <span class="menu-item">
+                    <span>{{collection.name}}</span>
+                    <span class="menu-meta">
+                      {{'ICONS.COLLECTIONS.STATUS.' + collection.status | translate}}@if (collection.status === 'unavailable' && collection.reason) {: {{collection.reason}}}
+                    </span>
+                  </span>
                 </button>
               }
             </tui-data-list>
           </ng-template>
-          @switch (iconData.status()) {
+          @let selected = selectedCollection();
+          @if (isSearching()) {
+            @if (failedCollections().length) {
+              <div class="partial-notice" role="alert">
+                <p class="partial-text">{{'ICONS.STATE.PARTIAL.TEXT' | translate}}</p>
+                @for (failed of failedCollections(); track failed.id) {
+                  <button tuiButton type="button" size="s" appearance="secondary" (click)="retryCollection(failed)">
+                    {{'ICONS.COLLECTIONS.RETRY' | translate: { name: failed.name } }}
+                  </button>
+                }
+              </div>
+            }
+            @if (conceptMatches().length) {
+              <app-concept-results [matches]="conceptMatches()" [selectedKey]="selectedConceptKey()"
+                [comparedKeys]="comparedKeys()" (selection)="selectConcept($event)" (compareToggle)="toggleCompare($event)" />
+            } @else if (searchPending()) {
+              <app-skeleton variant="cards" [count]="skeletonCount()" [label]="'ICONS.STATE.LOADING' | translate" />
+            } @else {
+              <app-state-message [heading]="'ICONS.STATE.NO_MATCH.HEADING' | translate"
+                [description]="'ICONS.STATE.NO_MATCH.TEXT' | translate"
+                [actionLabel]="'ICONS.STATE.NO_MATCH.ACTION' | translate" (action)="clearSearch()" />
+            }
+          } @else {
+            @switch (selected?.status) {
               @case ('error') {
-                <app-state-message kind="error" heading="Could not load this collection"
-                  description="The icon data failed to load. Try again."
-                  actionLabel="Retry" (action)="iconData.reload()" />
+                <app-state-message kind="error"
+                  [heading]="'ICONS.STATE.COLLECTION_ERROR.HEADING' | translate"
+                  [description]="'ICONS.STATE.COLLECTION_ERROR.TEXT' | translate"
+                  [actionLabel]="'ICONS.COLLECTIONS.RETRY_ACTION' | translate"
+                  (action)="selected && retryCollection(selected)" />
               }
               @case ('loading') {
-                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
+                <app-skeleton variant="grid" [count]="skeletonCount()" [label]="'ICONS.STATE.LOADING' | translate" />
               }
-              @case ('reloading') {
-                <app-skeleton variant="grid" [count]="48" label="Loading icons" />
-              }
-              @default {
-                @for (cat of categories(); track cat.key ?? cat.name) {
+              @case ('ready') {
+                @for (cat of categories(); track cat.key) {
                   <section class="cat-block" [attr.aria-label]="cat.name">
                     <header class="cat-head">
-                      <h2 class="cat-title">{{cat.name}}</h2>
-                      <span class="cat-count">{{cat.icons.length}}</span>
+                      <h2 class="cat-title">{{cat.labelKey ? (cat.labelKey | translate) : cat.name}}</h2>
+                      <span class="cat-count">{{cat.entries.length}}</span>
                     </header>
                     <div class="under-div">
-                      @for (ico of cat.icons; track ico.id ?? ico.ligature) {
-                        <button tuiButton type="button" size="l" class="icon-pack__icon"
-                          [appearance]="ico === selectedIcon() ? 'primary' : 'flat'"
-                          [tuiHint]="ico.ligature" [attr.aria-label]="ico.name || ico.ligature"
-                          [attr.aria-pressed]="ico === selectedIcon()" (click)="selectIcon(ico)">
-                          @if (isSvgList()) {
-                            <span class="svg-glyph" aria-hidden="true" [innerHTML]="ico.svg | safeSvg"></span>
-                          } @else if (isFontAwesomeList()) {
-                            <i class="fa {{ico.ligature}}" aria-hidden="true"></i>
-                          } @else {
-                            <i class="material-icons" aria-hidden="true">{{ico.ligature}}</i>
-                          }
+                      @for (entry of cat.entries; track entry.id) {
+                        <button type="button" class="icon-pack__icon"
+                          [class.selected]="entry.id === selectedEntry()?.id"
+                          [attr.title]="entry.ligature" [attr.aria-label]="entry.name"
+                          [attr.aria-pressed]="entry.id === selectedEntry()?.id" (click)="selectEntry(entry)">
+                          <app-icon-glyph [entry]="entry" [size]="26" />
+                          <span class="tile-name" aria-hidden="true">{{entry.name}}</span>
                         </button>
                       }
                     </div>
                   </section>
                 } @empty {
-                  <app-state-message heading="No icons match your search" description="Try a different keyword."
-                    actionLabel="Clear search" (action)="searchVal.set('')" />
+                  <app-state-message [heading]="'ICONS.STATE.EMPTY_COLLECTION.HEADING' | translate"
+                    [description]="'ICONS.STATE.EMPTY_COLLECTION.TEXT' | translate" />
                 }
               }
+              @default {
+                <app-state-message [heading]="'ICONS.COLLECTIONS.NONE.HEADING' | translate"
+                  [description]="'ICONS.COLLECTIONS.NONE.TEXT' | translate" />
+              }
+            }
           }
         </div>
-        @if (!isSmallDevice() && selectedIcon().name) {
-          <aside class="details-col" aria-label="Icon details">
-            <article tuiCardMedium class="side-card details">
-              <header tuiHeader class="details-head">
-                <div tuiTitle class="details-title">{{selectedIcon().name}}</div>
-                <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x" aria-label="Close details"
-                  (click)="selectIcon(selectedIcon())"></button>
-              </header>
-              <div class="details-preview" aria-hidden="true">
-                @if (isSvgList()) {
-                  <span class="svg-glyph" [innerHTML]="selectedIcon().svg | safeSvg"></span>
-                } @else if (isFontAwesomeList()) {
-                  <i class="fa {{selectedIcon().ligature}}"></i>
-                } @else {
-                  <i class="material-icons">{{selectedIcon().ligature}}</i>
-                }
-              </div>
-              <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
-            </article>
+        @let detail = selectedEntry();
+        @if (!isSmallDevice() && detail) {
+          <aside class="details-col" [attr.aria-label]="'ICONS.DETAIL.ARIA' | translate">
+            <header class="details-head">
+              <span class="details-title">{{detail.name}}</span>
+              <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x"
+                [attr.aria-label]="'ICONS.DETAIL.CLOSE' | translate" (click)="selectEntry(detail)"></button>
+            </header>
+            <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: detail }" />
           </aside>
         }
       }
@@ -127,6 +177,18 @@
   </div>
 </div>
 
+<ng-template #detailBody let-detail>
+  <app-icon-detail-panel [entries]="[detail]" [samplesTemplate]="detailExtras" [copyTemplate]="detailCopy" />
+</ng-template>
+<ng-template #detailExtras let-entry>
+  <app-related-icons [entry]="entry" [entries]="relatedPool()" (picked)="pickRelated($event)" />
+  <app-sample-contexts [entry]="entry" />
+</ng-template>
+<ng-template #detailCopy let-entry>
+  <app-copy-formats [entry]="entry" />
+</ng-template>
 <ng-template [tuiSheetDialog]="sheetOpen()" (tuiSheetDialogChange)="sheetOpen.set($event)" [tuiSheetDialogOptions]="sheetOptions()">
-  <app-icon-usage [icon]="selectedIcon()" [listFor]="selectedIconList()" />
+  @if (selectedEntry(); as sheetEntry) {
+    <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: sheetEntry }" />
+  }
 </ng-template>

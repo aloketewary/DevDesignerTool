@@ -41,6 +41,21 @@ describe('TextToolsComponent', () => {
     expect(output()).toBe('b,a');
   });
 
+  it('titles the JSON page as JSON, not as text tools', async () => {
+    await create('format', 'json');
+    expect(host().querySelector('h1')?.textContent).toBe('TEXT.JSON_PAGE.TITLE');
+  });
+
+  it('formats JSON with the chosen indent', async () => {
+    await create('format', 'json');
+    type('#text-input', '{"a":1}');
+    expect(output()).toBe('{\n  "a": 1\n}');
+    const four = Array.from(host().querySelectorAll<HTMLButtonElement>('[role="group"] button')).find(b => b.textContent?.includes('INDENT_4'))!;
+    four.click();
+    fixture.detectChanges();
+    expect(output()).toBe('{\n    "a": 1\n}');
+  });
+
   it('falls back to the separator for an unknown tool name', async () => {
     await create('does-not-exist');
     expect(host().querySelector('#text-tool-separator')).not.toBeNull();

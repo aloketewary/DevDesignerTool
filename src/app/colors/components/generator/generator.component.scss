@@ -4,7 +4,6 @@
 
 .generator {
   display: flex;
-  padding: clamp(12px, 2vw, 24px);
   flex-direction: column;
   gap: 24px;
 }
@@ -25,9 +24,22 @@
   gap: 12px;
 }
 
-.fabs {
+.brand {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+.brand-picker {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--cb-line);
+  border-radius: 0.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.brand-field {
+  inline-size: 11rem;
 }
 
 .page-title {

@@ -1,16 +1,24 @@
 @if (desktop()) {
   <aside [tuiNavigationAside]="expanded()" [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
-    <a tuiAsideItem routerLink="/" iconStart="@tui.layout-dashboard">
+    <a tuiAsideItem routerLink="/" [routerLinkActiveOptions]="{ exact: true }" iconStart="@tui.layout-dashboard">
       {{ 'MAIN.TABS.DASHBOARD' | translate }}
     </a>
-
-    @for (tab of tabs(); track tab.href) {
-      <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
-        {{ tab.label | translate }}
-      </a>
+    @for (group of groups(); track group.id) {
+      @if (expanded()) {
+        <p class="group-label">{{ group.label | translate }}</p>
+      } @else {
+        <hr class="group-rule" aria-hidden="true" />
+      }
+      @for (tab of group.tabs; track tab.href) {
+        <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
+          {{ tab.label | translate }}
+        </a>
+      }
     }
-
     <footer>
+      @if (expanded()) {
+        <span class="version">v{{ appVersion }}</span>
+      }
       <button
         tuiAsideItem
         type="button"

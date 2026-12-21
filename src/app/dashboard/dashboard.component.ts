@@ -2,13 +2,16 @@ import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed,
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TuiButton, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiIcon, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
-import { TuiCardLarge, TuiCardMedium, TuiHeader } from '@taiga-ui/layout';
+import { TuiCardLarge, TuiHeader } from '@taiga-ui/layout';
 import { catchError, of } from 'rxjs';
+import { PageHeaderComponent } from '../shared/components/page-header/page-header.component';
 import { StateMessageComponent } from '../shared/components/state-message/state-message.component';
 import { AppStats } from '../shared/model/app-stats';
 import { MainTabs } from '../shared/model/main-tabs';
+import { GlobalSearchService } from '../search/global-search.service';
+import { SearchResultsComponent } from '../search/search-results.component';
 import { RecentSectionsService } from '../shared/services/recent-sections.service';
 import { UiService } from '../shared/services/ui.service';
 
@@ -22,10 +25,6 @@ interface StatusPill {
   readonly tone: 'positive' | 'warning';
 }
 
-interface Kpi {
-  readonly label: string;
-  readonly value: string;
-}
 
 /** What each card shows in its specimen area. Only the fields for its kind are set. */
 interface Preview {
@@ -73,17 +72,20 @@ const format = (value: number): string => value.toLocaleString('en-US');
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-dashboard',
+  host: { class: 'page' },
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss'],
   imports: [
+    PageHeaderComponent,
     RouterLink,
+    SearchResultsComponent,
     StateMessageComponent,
     TranslatePipe,
     TuiBadge,
     TuiButton,
     TuiCardLarge,
-    TuiCardMedium,
     TuiHeader,
+    TuiIcon,
     TuiInput,
     TuiTextfield,
     TuiTitle
@@ -94,15 +96,17 @@ export class DashboardComponent {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly recentSections = inject(RecentSectionsService);
+  protected readonly globalSearch = inject(GlobalSearchService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+  protected readonly results = viewChild(SearchResultsComponent);
 
   private readonly tabs = toSignal(
     this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),
     { initialValue: [] as MainTabs[] }
   );
 
-  /** Null while loading or if the file is missing; the dashboard then hides the KPI tiles and shows Ready pills. */
+  /** Null while loading or if the file is missing; the cards then show Ready pills without previews. */
   private readonly stats = toSignal(
     this.uiService.getAppStats().pipe(catchError(() => of(null))),
     { initialValue: null as AppStats | null }
@@ -111,18 +115,6 @@ export class DashboardComponent {
   /** Raw search text as typed. Cards are filtered against its trimmed, lowercase form. */
   protected readonly query = signal('');
 
-  protected readonly kpis = computed<Kpi[]>(() => {
-    const s = this.stats();
-    if (!s) {
-      return [];
-    }
-    return [
-      { label: 'DASHBOARD.KPI.ICONS', value: format(s.icons.total) },
-      { label: 'DASHBOARD.KPI.LIBRARIES', value: `${s.icons.libraries} / ${s.icons.listed}` },
-      { label: 'DASHBOARD.KPI.FONTS', value: format(s.fonts.families) },
-      { label: 'DASHBOARD.KPI.COLORS', value: format(s.colors.palettes) },
-    ];
-  });
 
   protected readonly cards = computed<DashboardCard[]>(() => {
     const s = this.stats();
@@ -150,6 +142,10 @@ export class DashboardComponent {
     return all.filter(card => this.searchText(card).includes(needle));
   });
 
+  /** Icons, fonts and colors that match the search text. Tools are already filtered as cards below. */
+  protected readonly matches = computed(() =>
+    this.globalSearch.search('all', this.query()).filter(group => group.id === 'icons' || group.id === 'fonts' || group.id === 'colors')
+  );
   protected readonly total = computed(() => this.cards().length);
 
   /** Most recently opened sections that exist as cards, most recent first. */
@@ -192,6 +188,17 @@ export class DashboardComponent {
 
   protected onQuery(value: string): void {
     this.query.set(value);
+  }
+  protected onSearchKey(event: KeyboardEvent): void {
+    if (this.results()?.handleKey(event)) {
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.openFirst();
+    } else if (event.key === 'Escape') {
+      this.clearQuery();
+    }
   }
 
   /** Enter in the search field opens the first visible tool. */

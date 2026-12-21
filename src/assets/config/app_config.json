@@ -8,6 +8,7 @@
   "ICONS_NAME_MATERIAL": "material",
   "ICONS_NAME_MDI": "mdi",
   "ICONS_NAME_FA": "fa",
+  "ICON_SEARCH_INDEX_URL": "./assets/config/icons/search-index.json",
   "FA_ICONS_DATA_URL": "./assets/config/font_awesome_icon_data.json",
   "ABOUT_DATA_URL": "./assets/config/about_data.json",
   "FONTS_DATA_URL": "./assets/config/fonts_data.json",

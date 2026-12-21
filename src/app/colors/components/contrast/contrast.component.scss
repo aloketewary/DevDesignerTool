@@ -8,9 +8,6 @@
 .contrast-page {
   display: grid;
   gap: 24px;
-  padding: 16px;
-  max-width: 1040px;
-  margin: 0 auto;
   color: var(--cb-ink);
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);

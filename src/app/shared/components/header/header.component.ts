@@ -1,16 +1,18 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { TuiButton, TuiPopup, TuiTitle } from '@taiga-ui/core';
-import { TuiBadge, TuiDrawer } from '@taiga-ui/kit';
+import { TuiButton, TuiIcon, TuiPopup, TuiTitle } from '@taiga-ui/core';
+import { TuiDrawer } from '@taiga-ui/kit';
 import { TuiAppBar, TuiHeader, TuiNavigation } from '@taiga-ui/layout';
 import { catchError, map, of } from 'rxjs';
+import { GlobalSearchService } from '../../../search/global-search.service';
 import packageJson from '../../../../../package.json';
 import { MainTabs } from '../../model/main-tabs';
 import { ThemeService } from '../../services/theme.service';
 import { UiService } from '../../services/ui.service';
+import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
 
 @Component({
@@ -20,12 +22,14 @@ import { sectionIcon } from '../../utils/section-icons';
   styleUrls: ['./header.component.scss'],
   imports: [
     RouterLink, RouterLinkActive, TranslatePipe,
-    TuiAppBar, TuiBadge, TuiButton, TuiDrawer, TuiHeader, TuiNavigation, TuiPopup, TuiTitle,
+    TuiAppBar, TuiButton, TuiDrawer, TuiHeader, TuiIcon, TuiNavigation, TuiPopup, TuiTitle,
   ]
 })
 export class HeaderComponent {
   private readonly uiService = inject(UiService);
   protected readonly theme = inject(ThemeService);
+  protected readonly search = inject(GlobalSearchService);
+  protected readonly shortcut = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘K' : 'Ctrl K';
 
   protected readonly appVersion = packageJson.version;
   protected readonly open = signal(false);
@@ -34,6 +38,7 @@ export class HeaderComponent {
     { initialValue: [] as MainTabs[] }
   );
 
+  protected readonly groups = computed(() => groupTabs(this.tabs()));
   /** Below the desktop breakpoint the sections live in this drawer; above it the sidebar shows them. */
   protected readonly small = toSignal(
     inject(BreakpointObserver).observe('(max-width: 959.98px)').pipe(map(state => state.matches)),

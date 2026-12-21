@@ -1,0 +1,46 @@
+@if (shown().length) {
+  <section class="detail-panel" [class.comparison]="isComparison()"
+    [attr.aria-label]="(isComparison() ? 'ICONS.DETAIL.COMPARISON' : 'ICONS.DETAIL.ARIA') | translate">
+    @if (isComparison()) {
+      <p class="comparison-note">
+        <span class="comparison-title">{{'ICONS.DETAIL.COMPARISON' | translate}}</span>
+        @if (isNameMatch()) {
+          <span class="name-match">{{'ICONS.DETAIL.NAME_MATCH' | translate}}</span>
+        }
+      </p>
+    }
+    <div class="entry-columns">
+      @for (entry of shown(); track $index) {
+        <article class="entry-column" [attr.data-entry-id]="entry.id">
+          <div class="glyph-stage">
+            <app-icon-glyph [entry]="entry" [size]="glyphSize" [label]="entry.name" />
+          </div>
+          <dl class="entry-meta">
+            <div class="meta-row">
+              <dt>{{'ICONS.DETAIL.NAME' | translate}}</dt>
+              <dd class="meta-name">{{entry.name}}</dd>
+            </div>
+            <div class="meta-row">
+              <dt>{{'ICONS.DETAIL.LIBRARY' | translate}}</dt>
+              <dd class="meta-library">{{entry.libraryName}}</dd>
+            </div>
+            <div class="meta-row">
+              <dt>{{'ICONS.DETAIL.COLLECTION' | translate}}</dt>
+              <dd class="meta-collection">{{entry.collectionName}}</dd>
+            </div>
+          </dl>
+          @if (samplesTemplate(); as samples) {
+            <div class="entry-slot entry-samples">
+              <ng-container *ngTemplateOutlet="samples; context: { $implicit: entry }" />
+            </div>
+          }
+          @if (copyTemplate(); as copy) {
+            <div class="entry-slot entry-copy">
+              <ng-container *ngTemplateOutlet="copy; context: { $implicit: entry }" />
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </section>
+}

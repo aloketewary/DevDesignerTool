@@ -1,39 +1,9 @@
 $wide: 960px;
 
-.tools {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 2.5rem 1.25rem 3rem;
-}
 
-.hero {
-  display: grid;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
 
-.eyebrow {
-  margin: 0;
-  font-family: var(--brand-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--tui-text-action);
-}
 
-.title {
-  margin: 0;
-  color: var(--brand-heading);
-}
 
-.intro {
-  max-width: 42rem;
-  margin: 0.25rem 0 0;
-  color: var(--tui-text-secondary);
-  line-height: 1.6;
-}
 
 .switcher {
   display: flex;
@@ -309,7 +279,4 @@ $wide: 960px;
 }
 
 @media (max-width: 599.98px) {
-  .tools {
-    padding: 1.5rem 1rem 2.5rem;
-  }
 }

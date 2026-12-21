@@ -1,15 +1,16 @@
-<div class="inner-content">
+<div>
   <div class="fonts-page">
-    <h1 class="visually-hidden">Fonts</h1>
+    <app-page-header eyebrow="Font library" heading="Fonts" intro="Browse Google Fonts. Type to preview your own text." />
     <div class="fonts-controls">
-      <tui-textfield class="control-search" iconStart="@tui.search">
-        <input tuiInput type="search" placeholder="Search fonts" aria-label="Search fonts" [ngModel]="search()" (ngModelChange)="search.set($event)">
-      </tui-textfield>
       <tui-textfield class="control-preview" iconStart="@tui.type">
         <input tuiInput type="text" placeholder="Type to preview text" aria-label="Preview text" [ngModel]="previewText()" (ngModelChange)="previewText.set($event)">
       </tui-textfield>
     </div>
     <div class="category-filter" role="group" aria-label="Font category">
+      @if (search()) {
+        <button tuiButton type="button" size="s" appearance="outline" iconEnd="@tui.x"
+          [attr.aria-label]="'Clear search: ' + search()" (click)="clearSearch()">Search: “{{search()}}”</button>
+      }
       <button tuiButton type="button" size="s" class="filter-chip" [appearance]="category() === null ? 'primary' : 'outline'"
         [attr.aria-pressed]="category() === null" (click)="category.set(null)">All</button>
       @for (cat of categories; track cat) {

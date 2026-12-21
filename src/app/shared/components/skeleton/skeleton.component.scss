@@ -3,14 +3,38 @@
   gap: 8px;
 }
 
+/* Same tile size and gap as the icon browse grid, so content does not shift when it loads. */
 :host(.skeleton-grid) {
-  grid-template-columns: repeat(auto-fill, 48px);
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, 56px);
+  gap: 10px;
 }
 
 :host(.skeleton-grid) .bone {
-  height: 48px;
-  border-radius: 10px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+@media (max-width: 520px) {
+  :host(.skeleton-grid) {
+    grid-template-columns: repeat(auto-fill, 48px);
+    gap: 8px;
+  }
+
+  :host(.skeleton-grid) .bone {
+    height: 48px;
+    border-radius: 12px;
+  }
+}
+
+/* Same column rule, gap and minimum height as the concept result cards. */
+:host(.skeleton-cards) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: 12px;
+}
+
+:host(.skeleton-cards) .bone {
+  min-height: 132px;
+  border-radius: var(--app-radius-panel);
 }
 
 :host(.skeleton-swatches) {

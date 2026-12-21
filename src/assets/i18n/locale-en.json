@@ -30,8 +30,8 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press / to search, a tool's number to open it, or the arrow keys to move between tools",
-        "RECENT": "Recently opened",
+        "HINT": "Press / to search, Ctrl or ⌘ K to search from any screen, a tool's number to open it, or the arrow keys to move between tools",
+        "RECENT": "Continue where you left off",
         "PREVIEW": {
             "ICONS": "{{count}} icons across {{libraries}} libraries",
             "FONTS": "{{count}} font families",
@@ -44,19 +44,12 @@
             "JSON": "Format, minify and compare two documents",
             "TEXT": "Separate, encode, clean and hash text"
         },
-        "SEARCH": "Search tools",
+        "SEARCH": "Search icons, fonts, colors and tools",
         "RESULTS": "{{shown}} of {{total}} tools",
         "NO_RESULTS": {
             "HEADING": "No tools match your search",
             "TEXT": "Try a shorter word, such as icon, font, color or prompt.",
             "CLEAR": "Clear search"
-        },
-        "KPI": {
-            "SECTION": "Key figures",
-            "ICONS": "Icons",
-            "LIBRARIES": "Icon libraries",
-            "FONTS": "Font families",
-            "COLORS": "Color palettes"
         },
         "PILL": {
             "READY": "Ready",
@@ -184,10 +177,123 @@
         }
     },
     "ICONS": {
+        "CONCEPT_RESULTS": {
+            "ARIA": "Icon name matches",
+            "NAME_MATCH": "name match",
+            "CARD": "{{name}}: {{libraries}}",
+            "CARD_NAME_MATCH": "{{name}}: {{libraries}}, name match",
+            "SELECT_HINT": "Press Enter to open details, Space to add to comparison"
+        },
         "ICONS_LIST": {
             "GROUP": {
                 "BY": "by"
             }
+        },
+        "PAGE": {
+            "EYEBROW": "Icon library",
+            "HEADING": "Icons",
+            "COUNT_ONE": "1 icon in {{collection}}",
+            "COUNT_OTHER": "{{count}} icons in {{collection}}",
+            "MATCH_ONE": "1 icon matches your search",
+            "MATCH_OTHER": "{{count}} icons match your search"
+        },
+        "FILTER": {
+            "CHIP": "Search: “{{term}}”",
+            "CLEAR": "Clear search: {{term}}"
+        },
+        "STATE": {
+            "LOADING": "Loading icons",
+            "INVENTORY_ERROR": {
+                "HEADING": "Could not load icons",
+                "TEXT": "The icon collections failed to load. Check your connection and try again."
+            },
+            "COLLECTION_ERROR": {
+                "HEADING": "Could not load this collection",
+                "TEXT": "The icon data failed to load. Try again.",
+                "REASON": "The icon data could not be loaded."
+            },
+            "PARTIAL": {
+                "TEXT": "Some collections could not load, so results may be incomplete."
+            },
+            "NO_MATCH": {
+                "HEADING": "No icons match your search",
+                "TEXT": "Try a different keyword.",
+                "ACTION": "Clear search"
+            },
+            "EMPTY_COLLECTION": {
+                "HEADING": "No icons in this collection",
+                "TEXT": "This collection has no entries."
+            }
+        },
+        "COPY": {
+            "HEADING": "Copy and export",
+            "HTML": "HTML",
+            "NAME": "Icon name",
+            "SVG": "SVG file",
+            "HTML_HINT": "Markup for this icon's collection",
+            "NAME_HINT": "Exact name used by the collection",
+            "SVG_HINT": "Download the source SVG",
+            "COPY_ACTION": "Copy {{label}}",
+            "DOWNLOAD_ACTION": "Download {{label}}",
+            "COPIED": "{{label}} copied to clipboard",
+            "FAILED": "Could not copy {{label}}. Select the text below and copy it yourself.",
+            "MANUAL_LABEL": "{{label}} text to copy"
+        },
+        "DETAIL": {
+            "ARIA": "Icon details",
+            "CLOSE": "Close details",
+            "COMPARISON": "Icon comparison",
+            "NAME_MATCH": "Name match only. Matching names do not mean the icons share a meaning.",
+            "NAME": "Name",
+            "LIBRARY": "Library",
+            "COLLECTION": "Collection"
+        },
+        "COLLECTIONS": {
+            "LABEL": "Collections",
+            "ARIA": "Icon collections",
+            "CHOOSE": "Choose icon collection",
+            "AUTHOR": "Author",
+            "LICENSE": "License",
+            "PROVENANCE": "Provenance",
+            "ENTRIES": "Entries",
+            "REASON": "Reason",
+            "RETRY": "Retry {{name}}",
+            "RETRY_ACTION": "Retry",
+            "STATUS": {
+                "ready": "Ready",
+                "loading": "Loading",
+                "error": "Error",
+                "unavailable": "Unavailable"
+            },
+            "PROVENANCE_STATUS": {
+                "verified": "Verified",
+                "unverified": "Unverified",
+                "disallowed": "Not allowed"
+            },
+            "NONE": {
+                "HEADING": "No collection is available",
+                "TEXT": "Every collection is unavailable until its source and license are verified."
+            }
+        },
+        "SAMPLE_CONTEXTS": {
+            "HEADING": "In context",
+            "ARIA": "Sample contexts for {{name}}",
+            "BUTTON": "Button",
+            "NAVIGATION": "Navigation item",
+            "LIST_ROW": "List row",
+            "SECONDARY": "Secondary line with supporting details",
+            "NOTE": "Static previews. They are not interactive."
+        },
+        "RELATED": {
+            "ARIA": "Icons related to {{name}}",
+            "SAME": "In other libraries",
+            "SIMILAR": "Similar names",
+            "PICK": "Show {{name}} from {{collection}}",
+            "NOTE": "Same name once style words such as outline or brand are ignored. A name match does not mean the icons share a meaning.",
+            "NONE": "No icon with this name in the other libraries."
+        },
+        "BROWSE": {
+            "POPULAR": "Popular"
         }
     },
     "ABOUT": {
@@ -282,7 +388,11 @@
         "JSON_MODE": "JSON mode",
         "JSON": {
             "FORMAT": "Format",
-            "MINIFY": "Minify"
+            "MINIFY": "Minify",
+            "INDENT": "Indent",
+            "INDENT_2": "2 spaces",
+            "INDENT_4": "4 spaces",
+            "INDENT_tab": "Tab"
         },
         "SEP": {
             "TIDY": "Tidy up",
@@ -388,6 +498,87 @@
             "NAV": "Scroll JSON panes",
             "PREV": "Show previous pane",
             "NEXT": "Show next pane"
+        },
+        "JSON_PAGE": {
+            "EYEBROW": "JSON",
+            "TITLE": "JSON tools",
+            "INTRO": "Format, minify and compare JSON. Everything runs in your browser, and nothing is sent anywhere."
+        }
+    },
+    "SEARCH": {
+        "TITLE": "Search",
+        "OPEN": "Search",
+        "CLOSE": "Close search",
+        "WIDEN": "Search everything",
+        "SEARCH_ALL": "Search everything",
+        "LOADING": "Loading the search index…",
+        "EMPTY": "No results for \"{{query}}\"",
+        "SCOPE": {
+            "ALL": "Everything",
+            "ICONS": "Icons",
+            "FONTS": "Fonts",
+            "COLORS": "Colors"
+        },
+        "PLACEHOLDER": {
+            "ALL": "Search icons, fonts, colors and tools",
+            "ICONS": "Search icons by name, such as arrow",
+            "FONTS": "Search font families",
+            "COLORS": "Type a hex, rgb() or a color name"
+        },
+        "HINT": {
+            "ALL": "Type to search icons, fonts, colors and tools.",
+            "ICONS": "Type an icon name. Press Backspace to search everything.",
+            "FONTS": "Type a font family. Press Backspace to search everything.",
+            "COLORS": "Paste a color such as #9575CD or rgb(149, 117, 205). Press Backspace to search everything."
+        },
+        "GROUP": {
+            "TOOLS": "Go to",
+            "ACTIONS": "Actions",
+            "ICONS": "Icons",
+            "FONTS": "Fonts",
+            "COLORS": "Colors"
+        },
+        "ACTION": {
+            "DARK": "Switch to dark theme",
+            "LIGHT": "Switch to light theme"
+        },
+        "COLOR": {
+            "INSPECT": "Inspect {{color}}",
+            "INSPECT_DETAIL": "All formats",
+            "CONTRAST": "Check contrast for {{color}}",
+            "CONTRAST_DETAIL": "As text color"
+        },
+        "ICON": {
+            "LIBRARIES": "{{count}} libraries",
+            "MORE": "Show all {{count}} matching icons"
+        },
+        "FONT": {
+            "MORE": "Show all {{count}} matching fonts"
+        },
+        "KEYS": {
+            "MOVE": "to move",
+            "OPEN": "to open",
+            "CLOSE": "to close"
+        },
+        "DEST": {
+            "INSPECTOR": "Color inspector",
+            "CONTRAST": "Contrast checker",
+            "GENERATOR": "Color generator",
+            "MATERIAL": "Material palette",
+            "JSON_FORMAT": "JSON format and minify",
+            "JSON_COMPARE": "JSON compare",
+            "BASE64": "Base64 encode and decode",
+            "HASH": "SHA-256 hash",
+            "UUID": "UUID generator",
+            "JWT": "JWT decoder"
+        }
+    },
+    "NAV": {
+        "GROUP": {
+            "ASSETS": "Assets",
+            "BUILD": "Build",
+            "TOOLS": "Tools",
+            "MORE": "More"
         }
     }
 }

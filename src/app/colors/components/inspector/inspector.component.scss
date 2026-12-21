@@ -8,13 +8,10 @@
 .inspector {
   display: grid;
   gap: 24px;
-  padding: 16px;
-  max-width: 1040px;
-  margin: 0 auto;
   color: var(--cb-ink);
   @media (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-    align-items: start;
+    align-items: stretch;
   }
 }
 .input-panel {
@@ -29,6 +26,7 @@
 .swatch {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   justify-content: flex-end;
   gap: 6px;
   min-height: 200px;

@@ -1,16 +1,38 @@
-<div class="inner-content">
+<div>
   <div class="generator">
     <header class="toolbar">
       <div class="intro">
-        <h1 class="page-title">Color generator</h1>
-        <p class="hint">Random brand and semantic scales from 50 to 900, plus role tokens. Export them for Android, Flutter, CSS or design tokens.</p>
+        <h2 class="page-title">Color generator</h2>
+        <p class="hint">Scales from 50 to 900 and role tokens, built from your brand color or shuffled at random. Export them for Android, Flutter, CSS or design tokens.</p>
       </div>
       <div class="actions">
+        <div class="brand">
+          <input
+            type="color"
+            class="brand-picker"
+            aria-label="Pick the brand color"
+            [value]="brandPickerValue()"
+            (change)="applyBrand($any($event.target).value)"
+          />
+          <tui-textfield class="brand-field" [tuiTextfieldCleaner]="false" [invalid]="brandInvalid()">
+            <label tuiLabel for="generator-brand">Brand color</label>
+            <input
+              id="generator-brand"
+              tuiInput
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="#3340FF"
+              [value]="brandText()"
+              [attr.aria-invalid]="brandInvalid()"
+              (input)="brandText.set($any($event.target).value)"
+              (keydown.enter)="applyBrand(brandText()); $event.preventDefault()"
+              (blur)="applyBrand(brandText())"
+            />
+          </tui-textfield>
+        </div>
         <button tuiButton type="button" appearance="secondary" iconStart="@tui.shuffle" (click)="shuffle()">Shuffle</button>
         <button tuiButton type="button" appearance="primary" iconStart="@tui.palette" (click)="useInPalette()">Use in palette</button>
-        <button tuiIconButton type="button" appearance="primary" class="select-fab" iconStart="@tui.pipette" aria-label="Pick primary color" (click)="primaryPicker.click()"></button>
-        <input #primaryPicker type="color" class="visually-hidden" tabindex="-1" aria-hidden="true" value="#3340ff"
-          (change)="pickPrimary(primaryPicker.value)" />
       </div>
     </header>
 

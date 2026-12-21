@@ -1,18 +1,17 @@
 <div class="sheet">
-  <section class="hero" aria-labelledby="handoff-title">
-    <p class="eyebrow">{{ 'HANDOFF.EYEBROW' | translate }}</p>
-    <header tuiHeader="h2" class="hero-copy">
-      <h1 tuiTitle id="handoff-title">{{ 'HANDOFF.TITLE' | translate }}</h1>
-    </header>
-    <p class="intro">{{ 'HANDOFF.INTRO' | translate }}</p>
+  <app-page-header
+    headingId="handoff-title"
+    [eyebrow]="'HANDOFF.EYEBROW' | translate"
+    [heading]="'HANDOFF.TITLE' | translate"
+    [intro]="'HANDOFF.INTRO' | translate"
+  >
     @if (scheme()) {
-      <div class="actions">
+      <div pageActions>
         <button tuiButton type="button" appearance="primary" (click)="copyLink()">{{ 'HANDOFF.COPY_LINK' | translate }}</button>
         <button tuiButton type="button" appearance="outline" (click)="openKit()">{{ 'HANDOFF.BACK_TO_KIT' | translate }}</button>
       </div>
     }
-  </section>
-
+  </app-page-header>
   @if (scheme(); as current) {
     <section class="block" aria-labelledby="handoff-colors">
       <h2 tuiTitle id="handoff-colors">{{ 'HANDOFF.COLORS' | translate }}</h2>

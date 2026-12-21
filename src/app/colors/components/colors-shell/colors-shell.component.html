@@ -1,8 +1,19 @@
-<div class="inner-content">
-  <nav class="tool-nav" aria-label="Color tools">
-    @for (section of sections; track section.path) {
-      <a class="tool-link" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{section.label}}</a>
-    }
-  </nav>
-  <router-outlet />
-</div>
+<app-page-header
+  eyebrow="Color tools"
+  heading="Colors"
+  intro="Inspect a color, check contrast, generate scales and browse the Material palette."
+/>
+<nav class="tool-nav" aria-label="Color tools">
+  @for (section of sections; track section.path) {
+    <a
+      tuiButton
+      size="s"
+      #active="routerLinkActive"
+      [routerLink]="section.path"
+      routerLinkActive
+      ariaCurrentWhenActive="page"
+      [appearance]="active.isActive ? 'primary' : 'flat'"
+    >{{ section.label }}</a>
+  }
+</nav>
+<router-outlet />
