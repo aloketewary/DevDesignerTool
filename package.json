@@ -7,6 +7,7 @@
     "start": "ng serve --host 0.0.0.0 --port 4500",
     "prebuild": "node scripts/generate-icon-sets.mjs",
     "build": "ng build",
+    "postbuild": "node scripts/verify-seo.mjs",
     "build:dev": "ng build --configuration development",
     "test": "ng test --watch=false",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage",

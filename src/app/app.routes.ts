@@ -2,9 +2,9 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Icons, fonts and colors for app developers',
+    title: 'Dev Designer Tool – Free Icons, Google Fonts & Color Tools',
     data: {
-      description: 'Free browser tools for app developers: browse icons and Google Fonts, inspect and generate colors, and copy them into code.'
+      description: 'DevDesignerTool by aloketewary: free browser tools for icons, Google Fonts, a color inspector, contrast checker and Material palettes for app developers.'
     },
     loadComponent: () => import('./dashboard/dashboard.component').then(m => m.DashboardComponent)
   },
