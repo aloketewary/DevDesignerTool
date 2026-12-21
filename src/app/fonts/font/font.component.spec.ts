@@ -9,6 +9,15 @@ const fonts = [
   { family: 'Roboto', category: 'sans-serif', files: { regular: 'https://x/roboto.ttf' } },
   { family: 'Lora', category: 'serif', files: { regular: 'https://x/lora.ttf' } }
 ];
+const multilingual = [
+  { family: 'Roboto', category: 'sans-serif', subsets: ['latin'], files: { regular: 'https://x/roboto.ttf' } },
+  { family: 'Noto Sans JP', category: 'sans-serif', subsets: ['latin', 'japanese'], files: { regular: 'https://x/jp.ttf' } },
+  { family: 'Noto Sans Devanagari', category: 'sans-serif', subsets: ['latin', 'devanagari'], files: { regular: 'https://x/hi.ttf' } }
+];
+const mixedSources = [
+  ...fonts,
+  { family: 'Satoshi', category: 'sans-serif', source: 'fontshare', files: { regular: 'https://x/satoshi.woff2' } }
+];
 
 describe('FontComponent', () => {
   let fixture: ComponentFixture<FontComponent>;
@@ -35,6 +44,42 @@ describe('FontComponent', () => {
     fixture.componentInstance.category.set('serif');
     fixture.detectChanges();
     expect(host().querySelector('.font-name')?.textContent).toContain('Lora');
+  });
+
+  it('filters by source and shows the source on each card', async () => {
+    await create(() => of(mixedSources));
+    const labels = Array.from(host().querySelectorAll('.source-filter button')).map(button => button.textContent?.trim());
+    expect(labels).toEqual(['All sources', 'Google Fonts', 'Fontshare']);
+    fixture.componentInstance.source.set('fontshare');
+    fixture.detectChanges();
+    expect(host().querySelectorAll('.font-row').length).toBe(1);
+    expect(host().querySelector('.font-category')?.textContent).toContain('Fontshare');
+    fixture.componentInstance.clearFilters();
+    fixture.detectChanges();
+    expect(host().querySelectorAll('.font-row').length).toBe(3);
+  });
+
+  it('filters by language, shows that language\'s sample and counts the families for each', async () => {
+    await create(() => of(multilingual));
+    expect(fixture.componentInstance.languageItems()).toEqual(['English (Latin) (3)', 'Hindi (Devanagari) (1)', 'Japanese (1)']);
+    expect(host().querySelector('select#font-language')).toBeTruthy();
+    fixture.componentInstance.setLanguage('Japanese (1)');
+    fixture.detectChanges();
+    expect(host().querySelectorAll('.font-row').length).toBe(1);
+    const sample = host().querySelector('.font-sample')!;
+    expect(sample.textContent).toContain('こんにちは');
+    expect(sample.getAttribute('lang')).toBe('ja');
+    fixture.componentInstance.previewText.set('Hello');
+    fixture.detectChanges();
+    expect(host().querySelector('.font-sample')?.textContent).toContain('Hello');
+    fixture.componentInstance.clearFilters();
+    fixture.detectChanges();
+    expect(host().querySelectorAll('.font-row').length).toBe(3);
+  });
+
+  it('hides the source filter when every family comes from one source', async () => {
+    await create(() => of(fonts));
+    expect(host().querySelector('.source-filter')).toBeNull();
   });
 
   it('has no search field of its own, and shows the active filter as a removable chip', async () => {

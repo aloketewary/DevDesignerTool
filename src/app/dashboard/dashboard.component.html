@@ -5,15 +5,45 @@
   [heading]="'DASHBOARD.TITLE' | translate"
   [intro]="'DASHBOARD.INTRO' | translate"
 />
+
+@if (!project.isEmpty()) {
+  <section class="band" aria-labelledby="project-title">
+    <h2 class="band-label" id="project-title">{{ 'DASHBOARD.PROJECT.LABEL' | translate }}</h2>
+    <div class="project-card app-glass app-glow" appSpotlight>
+      <div class="project-summary">
+        @if (projectSwatches().length) {
+          <ul class="project-swatches" [attr.aria-label]="'DASHBOARD.PROJECT.COLORS' | translate">
+            @for (swatch of projectSwatches(); track swatch.name) {
+              <li [style.background-color]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></li>
+            }
+          </ul>
+        }
+        @if (project.project().font; as font) {
+          <p class="project-font"><span class="project-font-label">{{ 'DASHBOARD.PROJECT.FONT' | translate }}</span> {{ font }}</p>
+        }
+      </div>
+      <div class="project-actions">
+        @if (project.project().palette) {
+          <a tuiButton size="s" appearance="secondary" routerLink="/palette" [queryParams]="{ p: project.project().palette }">{{ 'DASHBOARD.PROJECT.PALETTE' | translate }}</a>
+        }
+        <a tuiButton size="s" appearance="secondary" routerLink="/kit">{{ 'DASHBOARD.PROJECT.KIT' | translate }}</a>
+        @if (project.project().palette) {
+          <a tuiButton size="s" appearance="secondary" routerLink="/handoff" [queryParams]="projectParams()">{{ 'DASHBOARD.PROJECT.HANDOFF' | translate }}</a>
+        }
+        <button tuiButton size="s" appearance="flat" type="button" (click)="project.clear()">{{ 'DASHBOARD.PROJECT.CLEAR' | translate }}</button>
+      </div>
+    </div>
+  </section>
+}
 @if (recent().length) {
-  <section class="recent" aria-labelledby="recent-title">
-    <h2 class="section-label" id="recent-title">{{ 'DASHBOARD.RECENT' | translate }}</h2>
+  <section class="band" aria-labelledby="recent-title">
+    <h2 class="band-label" id="recent-title">{{ 'DASHBOARD.CONTINUE' | translate }}</h2>
     <ul class="recent-list">
-      @for (card of recent(); track card.tab.href) {
+      @for (item of recent(); track item.card.tab.href) {
         <li>
-          <a class="recent-tile" [routerLink]="'/' + card.tab.href">
-            <span class="recent-icon" aria-hidden="true"><tui-icon [icon]="card.icon" /></span>
-            <span class="recent-name">{{ card.tab.label | translate }}</span>
+          <a class="recent-tile" [routerLink]="item.link">
+            <span class="recent-icon" aria-hidden="true"><tui-icon [icon]="item.card.icon" /></span>
+            <span class="recent-name">{{ item.card.tab.label | translate }}</span>
             <tui-icon class="recent-go" aria-hidden="true" icon="@tui.arrow-right" />
           </a>
         </li>
@@ -23,109 +53,26 @@
 }
 
 @if (cards().length) {
-  <section class="cards" [attr.aria-label]="'DASHBOARD.SECTIONS' | translate">
-    @for (card of cards(); track card.tab.href) {
-      <article tuiCardLarge class="card" [style.--i]="card.index" (pointermove)="spotlight($event)">
-        <header class="card-head">
-          <span class="index">{{ '0' + (card.index + 1) }}</span>
-          <h2 class="card-title">
-            <a class="open" [routerLink]="'/' + card.tab.href">{{ card.tab.label | translate }}</a>
-          </h2>
-          @if (card.pill.tone === 'warning') {
-            <span tuiBadge size="s" appearance="warning">{{ card.pill.key | translate }}</span>
-          }
-          <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
-        </header>
-        @switch (card.preview.kind) {
-          @case ('icons') {
-            <figure class="specimen specimen-icons">
-              <span class="glyphs">
-                @for (glyph of card.preview.glyphs?.slice(0, 5); track glyph) {
-                  <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
-                }
-              </span>
-              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-            </figure>
-          }
-          @case ('fonts') {
-            <figure class="specimen specimen-fonts">
-              <span class="aa" aria-hidden="true">Aa</span>
-              <ul class="families">
-                @for (family of card.preview.families; track family) {
-                  <li>{{ family }}</li>
-                }
-              </ul>
-              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-            </figure>
-          }
-          @case ('colors') {
-            <figure class="specimen specimen-colors">
-              <span class="swatches">
-                @for (swatch of card.preview.swatches; track swatch.name) {
-                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
-                }
-              </span>
-              <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
-            </figure>
-          }
-          @case ('palette') {
-            <figure class="specimen specimen-palette">
-              <span class="swatches">
-                @for (swatch of card.preview.swatches; track swatch.name) {
-                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
-                }
-              </span>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
-          @case ('prompt') {
-            <figure class="specimen specimen-prompt">
-              <span class="prompt-line"><span class="prompt-mark" aria-hidden="true">&gt;</span>{{ card.preview.example | translate }}</span>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
-          @case ('kit') {
-            <figure class="specimen specimen-palette">
-              <span class="swatches">
-                @for (swatch of card.preview.swatches; track swatch.name) {
-                  <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
-                }
-              </span>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
-          @case ('json') {
-            <figure class="specimen specimen-json">
-              <pre class="code"><code>{{ '{' }}
-  "name": "dev-designer",
-  "tags": ["icons", "fonts"]
-{{ '}' }}</code></pre>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
-          @case ('text') {
-            <figure class="specimen specimen-text">
-              <ul class="families">
-                @for (chip of card.preview.chips; track chip) {
-                  <li>{{ chip }}</li>
-                }
-              </ul>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
-          @case ('about') {
-            <figure class="specimen specimen-about">
-              <span class="version">v{{ card.preview.version }}</span>
-              <figcaption>{{ card.preview.caption | translate }}</figcaption>
-            </figure>
-          }
+  @if (pinned().length) {
+    <section class="band" aria-labelledby="pinned-title">
+      <h2 class="band-label" id="pinned-title">{{ 'DASHBOARD.PINNED' | translate }}</h2>
+      <div class="cards">
+        @for (card of pinned(); track card.tab.href) {
+          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
         }
-
-        <p class="description">{{ card.description | translate }}</p>
-        <tui-icon class="go" aria-hidden="true" icon="@tui.arrow-up-right" />
-      </article>
-    }
-  </section>
+      </div>
+    </section>
+  }
+  @for (group of groups(); track group.id) {
+    <section class="band" [attr.aria-labelledby]="'group-' + group.id">
+      <h2 class="band-label" [id]="'group-' + group.id">{{ group.label | translate }}</h2>
+      <div class="cards">
+        @for (card of group.cards; track card.tab.href) {
+          <ng-container *ngTemplateOutlet="cardTpl; context: { $implicit: card }" />
+        }
+      </div>
+    </section>
+  }
 } @else {
   <app-state-message
     kind="empty"
@@ -133,5 +80,110 @@
     [description]="'DASHBOARD.NO_TOOLS.TEXT' | translate"
   />
 }
-
 <p class="hint">{{ 'DASHBOARD.HINT' | translate }}</p>
+
+<ng-template #cardTpl let-card>
+  <article tuiCardLarge class="card app-glow" appSpotlight [style.--i]="card.index">
+    <span class="numeral" aria-hidden="true">{{ '0' + (card.index + 1) }}</span>
+    <header class="card-head">
+      <h3 class="card-title">
+        <a class="open" [routerLink]="'/' + card.tab.href" [attr.aria-keyshortcuts]="card.shortcut"
+          [attr.title]="card.description | translate" [attr.aria-describedby]="'desc-' + card.tab.href">{{ card.tab.label | translate }}</a>
+      </h3>
+      <span class="visually-hidden" [id]="'desc-' + card.tab.href">{{ card.description | translate }}</span>
+      <tui-icon class="go" aria-hidden="true" icon="@tui.arrow-up-right" />
+      @if (card.pill.tone === 'warning') {
+        <span tuiBadge size="s" appearance="warning">{{ card.pill.key | translate }}</span>
+      }
+      <button type="button" class="pin" [class.pinned]="isPinned(card)" [attr.aria-pressed]="isPinned(card)"
+        [attr.aria-label]="(isPinned(card) ? 'DASHBOARD.UNPIN' : 'DASHBOARD.PIN') | translate: { name: (card.tab.label | translate) }"
+        (click)="togglePin(card)">
+        <tui-icon aria-hidden="true" [icon]="isPinned(card) ? '@tui.star-filled' : '@tui.star'" />
+      </button>
+    </header>
+    @switch (card.preview.kind) {
+      @case ('icons') {
+        <figure class="specimen specimen-icons">
+          <span class="glyphs">
+            @for (glyph of card.preview.glyphs?.slice(0, 5); track glyph) {
+              <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
+            }
+          </span>
+          <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+        </figure>
+      }
+      @case ('fonts') {
+        <figure class="specimen specimen-fonts">
+          <span class="aa" aria-hidden="true">Aa</span>
+          <ul class="families">
+            @for (family of card.preview.families; track family) {
+              <li>{{ family }}</li>
+            }
+          </ul>
+          <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+        </figure>
+      }
+      @case ('colors') {
+        <figure class="specimen specimen-colors">
+          <span class="swatches">
+            @for (swatch of card.preview.swatches; track swatch.name) {
+              <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+            }
+          </span>
+          <figcaption>{{ card.preview.caption | translate: card.preview.params }}</figcaption>
+        </figure>
+      }
+      @case ('palette') {
+        <figure class="specimen specimen-palette">
+          <span class="swatches">
+            @for (swatch of card.preview.swatches; track swatch.name) {
+              <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+            }
+          </span>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+      @case ('prompt') {
+        <figure class="specimen specimen-prompt">
+          <span class="prompt-line"><span class="prompt-mark" aria-hidden="true">&gt;</span>{{ card.preview.example | translate }}</span>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+      @case ('kit') {
+        <figure class="specimen specimen-palette">
+          <span class="swatches">
+            @for (swatch of card.preview.swatches; track swatch.name) {
+              <span class="swatch" [style.background]="swatch.hex" [attr.title]="swatch.name + ' ' + swatch.hex"></span>
+            }
+          </span>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+      @case ('json') {
+        <figure class="specimen specimen-json">
+          <pre class="code"><code>{{ '{' }}
+  "name": "dev-designer",
+  "tags": ["icons", "fonts"]
+{{ '}' }}</code></pre>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+      @case ('text') {
+        <figure class="specimen specimen-text">
+          <ul class="families">
+            @for (chip of card.preview.chips; track chip) {
+              <li>{{ chip }}</li>
+            }
+          </ul>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+      @case ('about') {
+        <figure class="specimen specimen-about">
+          <span class="version">v{{ card.preview.version }}</span>
+          <figcaption>{{ card.preview.caption | translate }}</figcaption>
+        </figure>
+      }
+    }
+  </article>
+</ng-template>

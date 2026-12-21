@@ -80,7 +80,8 @@ export class CopyFormatsComponent implements OnDestroy {
     // A failure keeps its fallback field until the next attempt; only the success confirmation expires.
     if (outcome === 'copied') {
       this.timers.set(id, setTimeout(() => this.outcomes.update(current => {
-        const { [id]: _expired, ...rest } = current;
+        const rest = { ...current };
+        delete rest[id];
         return rest;
       }), OUTCOME_RESET_MS));
     }

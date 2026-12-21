@@ -29,17 +29,8 @@
   align-items: center;
   gap: 8px;
 }
-.brand-picker {
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid var(--cb-line);
-  border-radius: 0.75rem;
-  background: transparent;
-  cursor: pointer;
-}
 .brand-field {
-  inline-size: 11rem;
+  inline-size: 13rem;
 }
 
 .page-title {
@@ -66,7 +57,8 @@
   padding: 16px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-panel);
-  background: var(--app-surface-raised);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
 }
 
 .family-title {
@@ -155,34 +147,8 @@
 }
 
 .format-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.format {
-  padding: 6px 14px;
-  border: 1px solid var(--app-border-strong);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--app-text);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-
-  &:hover {
-    background: var(--app-surface-sunken);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--app-focus-ring);
-    outline-offset: 2px;
-  }
-
-  &[aria-pressed='true'] {
-    border-color: var(--app-accent);
-    background: var(--app-accent-soft);
-  }
+  align-self: flex-start;
+  max-inline-size: 100%;
 }
 
 .export-actions {

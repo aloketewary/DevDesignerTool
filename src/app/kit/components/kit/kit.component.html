@@ -6,7 +6,7 @@
     [intro]="'KIT.INTRO' | translate"
   />
   <div class="layout">
-    <section class="panel options" aria-labelledby="kit-options-title">
+    <section class="panel app-glass options" aria-labelledby="kit-options-title">
       <h2 tuiTitle id="kit-options-title">{{ 'KIT.OPTIONS' | translate }}</h2>
 
       <div class="field">
@@ -54,7 +54,7 @@
       </div>
     </section>
 
-    <section class="panel preview" aria-labelledby="kit-preview-title">
+    <section class="panel app-glass preview" aria-labelledby="kit-preview-title">
       <h2 tuiTitle id="kit-preview-title">{{ 'KIT.PREVIEW' | translate }}</h2>
 
       <ul class="swatches" [attr.aria-label]="'KIT.SWATCHES' | translate">
@@ -85,7 +85,7 @@
     </section>
   </div>
 
-  <section class="panel wide" aria-labelledby="kit-preview-live-title">
+  <section class="panel app-glass wide" aria-labelledby="kit-preview-live-title">
     <h2 tuiTitle id="kit-preview-live-title" class="visually-hidden">{{ 'KIT.LIVE_PREVIEW' | translate }}</h2>
     <app-kit-preview [scheme]="scheme()" [fontFamily]="family()" />
   </section>

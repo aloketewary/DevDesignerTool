@@ -8,6 +8,7 @@ import { TuiSelect } from '@taiga-ui/kit';
 import { FontLoaderService } from '../../../fonts/font/font-loader.service';
 import { FontsData } from '../../../fonts/models/fonts-data';
 import { decodeScheme, encodeScheme, generateScheme, GeneratedScheme } from '../../../colors/utils/palette-generator';
+import { ProjectService } from '../../../shared/services/project.service';
 import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { downloadBlob } from '../../../shared/utils/download';
@@ -34,6 +35,7 @@ export class KitComponent {
   private readonly fontLoader = inject(FontLoaderService);
   private readonly util = inject(UtilService);
   private readonly route = inject(ActivatedRoute);
+  private readonly project = inject(ProjectService);
 
   protected readonly fonts = rxResource({
     stream: () => this.uiService.getFontsData(),
@@ -45,8 +47,10 @@ export class KitComponent {
   );
 
   /** Family name picked in the select. */
-  /** Starts from the shared link when one is open (`?p=` palette, `?font=` family), otherwise random colors. */
-  protected readonly family = signal(this.route.snapshot.queryParamMap.get('font') ?? DEFAULT_FAMILY);
+  /** Starts from the shared link when one is open (`?p=` palette, `?font=` family), then the saved project, then defaults. */
+  protected readonly family = signal(
+    this.route.snapshot.queryParamMap.get('font') ?? this.project.project().font ?? DEFAULT_FAMILY
+  );
   protected readonly selectedFont = computed<FontsData | null>(() =>
     this.fonts.value().find(font => font.family === this.family()) ?? null
   );
@@ -56,7 +60,7 @@ export class KitComponent {
   });
 
   protected readonly scheme = signal<GeneratedScheme>(
-    decodeScheme(this.route.snapshot.queryParamMap.get('p')) ?? generateScheme()
+    decodeScheme(this.route.snapshot.queryParamMap.get('p')) ?? this.project.scheme() ?? generateScheme()
   );
   /** Query params that open the handoff sheet with the current colors and font. */
   protected readonly handoffParams = computed(() => ({ p: encodeScheme(this.scheme()), font: this.family() }));
@@ -89,6 +93,7 @@ export class KitComponent {
 
   onFamily(value: string): void {
     this.family.set(value);
+    this.project.setFont(value);
   }
 
   /** Accepts `#RRGGBB` or `RRGGBB`. Anything else keeps the current scheme and shows an error. */
@@ -101,11 +106,19 @@ export class KitComponent {
     this.hexInvalid.set(false);
     this.scheme.set(generateScheme(Math.random, `#${match[1]}`));
     this.hexText.set(`#${match[1]}`.toUpperCase());
+    this.saveProject();
   }
 
   shuffle(): void {
     this.hexInvalid.set(false);
     this.scheme.set(generateScheme());
+    this.saveProject();
+  }
+
+  /** Chosen colors and font become the project, so Palette, Handoff and the dashboard pick them up. */
+  private saveProject(): void {
+    this.project.setPalette(encodeScheme(this.scheme()));
+    this.project.setFont(this.family());
   }
 
   download(): void {

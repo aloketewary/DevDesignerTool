@@ -1,7 +1,22 @@
 <div class="gallery" [attr.style]="style()">
-  <app-mobile-samples />
-  <app-mobile-more-samples />
-  <app-desktop-samples />
-  <app-desktop-more-samples />
-  <app-component-samples />
+  @if (showMobile()) {
+    <section class="group" aria-labelledby="group-mobile">
+      <h3 id="group-mobile" class="group-title">Mobile screens</h3>
+      <app-mobile-samples />
+      <app-mobile-more-samples />
+    </section>
+  }
+  @if (showDesktop()) {
+    <section class="group" aria-labelledby="group-desktop">
+      <h3 id="group-desktop" class="group-title">Desktop screens</h3>
+      <app-desktop-samples />
+      <app-desktop-more-samples />
+    </section>
+  }
+  @if (showComponents()) {
+    <section class="group" aria-labelledby="group-components">
+      <h3 id="group-components" class="group-title">Components</h3>
+      <app-component-samples />
+    </section>
+  }
 </div>

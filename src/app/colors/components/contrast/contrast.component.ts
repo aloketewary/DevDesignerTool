@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TuiButton, TuiError, TuiIcon, TuiInput } from '@taiga-ui/core';
-import { parseColor, suggestForeground } from '../../utils/color-tools';
+import { TuiButton, TuiError, TuiIcon } from '@taiga-ui/core';
+import { TuiInputColor } from '@taiga-ui/kit';
+import { parseColor, pastedColor, suggestForeground } from '../../utils/color-tools';
 import { apcaContrast, apcaGuidance, contrastRatio } from '../../utils/color-utils';
 
 interface Check {
@@ -16,7 +17,7 @@ interface Check {
   selector: 'app-color-contrast',
   templateUrl: './contrast.component.html',
   styleUrls: ['./contrast.component.scss'],
-  imports: [FormsModule, TuiError, TuiInput, TuiIcon, TuiButton]
+  imports: [FormsModule, TuiError, TuiInputColor, TuiIcon, TuiButton]
 })
 export class ContrastComponent {
   private router = inject(Router);
@@ -82,6 +83,23 @@ export class ContrastComponent {
     const parsed = parseColor(value);
     if (parsed) {
       this.bg.set(parsed.hex);
+    }
+  }
+
+  /** Converts pasted rgb(), hsl(), oklch() or CSS names, which the hex field cannot take as typing. */
+  onPasteFg(event: ClipboardEvent) {
+    const hex = pastedColor(event);
+    if (hex) {
+      event.preventDefault();
+      this.setFg(hex);
+    }
+  }
+
+  onPasteBg(event: ClipboardEvent) {
+    const hex = pastedColor(event);
+    if (hex) {
+      event.preventDefault();
+      this.setBg(hex);
     }
   }
 

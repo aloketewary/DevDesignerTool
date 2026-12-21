@@ -6,6 +6,10 @@ export interface KitFont {
   readonly family: string;
   readonly category: string;
   readonly variants: readonly string[];
+  /** Where the family is served from. Missing means Google Fonts. */
+  readonly source?: 'google' | 'fontsource' | 'fontshare';
+  /** The family's id at its source, for example `open-sans`. Needed for Fontsource and Fontshare. */
+  readonly slug?: string;
 }
 
 export interface KitFile {
@@ -33,6 +37,35 @@ export function uprightWeights(variants: readonly string[]): number[] {
 export function googleFontsUrl(family: string, weights: readonly number[]): string {
   const name = family.trim().replace(/\s+/g, '+');
   return `https://fonts.googleapis.com/css2?family=${name}:wght@${weights.join(';')}&display=swap`;
+}
+
+/** Fontsource stylesheet URL for one upright weight, for example `https://cdn.jsdelivr.net/npm/@fontsource/inter/400.css`. */
+export function fontsourceUrl(slug: string, weight: number): string {
+  return `https://cdn.jsdelivr.net/npm/@fontsource/${slug}/${weight}.css`;
+}
+
+/** Fontshare CSS URL for the family and weights, for example `?f[]=satoshi@400,700`. */
+export function fontshareUrl(slug: string, weights: readonly number[]): string {
+  return `https://api.fontshare.com/v2/css?f[]=${slug}@${weights.join(',')}&display=swap`;
+}
+
+/** Stylesheet URLs that load the font from its own source. A family without a slug falls back to Google Fonts. */
+export function fontStylesheetUrls(font: KitFont): string[] {
+  const weights = uprightWeights(font.variants);
+  if (font.source === 'fontsource' && font.slug) {
+    return weights.map(weight => fontsourceUrl(font.slug as string, weight));
+  }
+  if (font.source === 'fontshare' && font.slug) {
+    return [fontshareUrl(font.slug, weights)];
+  }
+  return [googleFontsUrl(font.family, weights)];
+}
+
+const SOURCE_NAMES = { google: 'Google Fonts', fontsource: 'Fontsource (jsDelivr)', fontshare: 'Fontshare' } as const;
+
+/** Name of the service the kit's font stylesheet loads from. */
+export function fontSourceName(font: KitFont): string {
+  return font.source && font.slug ? SOURCE_NAMES[font.source] : SOURCE_NAMES.google;
 }
 
 /**
@@ -80,7 +113,7 @@ export function tailwindConfig(scheme: GeneratedScheme, font: KitFont | null): s
 export function typographyCss(font: KitFont | null): string {
   const lines: string[] = [];
   if (font) {
-    lines.push(`@import url('${googleFontsUrl(font.family, uprightWeights(font.variants))}');`, '');
+    lines.push(...fontStylesheetUrls(font).map(url => `@import url('${url}');`), '');
   }
   lines.push(
     ':root {',
@@ -99,7 +132,7 @@ export function typographyCss(font: KitFont | null): string {
 export function kitReadme(scheme: GeneratedScheme, font: KitFont | null): string {
   const families = scheme.families.map(scale => `- ${scale.name}`).join('\n');
   const fontLine = font
-    ? `- \`styles/typography.css\`: loads ${font.family} from Google Fonts and sets it as the base font.`
+    ? `- \`styles/typography.css\`: loads ${font.family} from ${fontSourceName(font)} and sets it as the base font.`
     : '- `styles/typography.css`: sets the base font stack. No web font was chosen, so system fonts are used.';
   return [
     '# Dev Designer Tool project kit',

@@ -1,3 +1,7 @@
+:host {
+  --page-max: 1400px;
+}
+
 
 
 
@@ -16,6 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 20px;
 }
 
 .task-row {
@@ -58,6 +63,7 @@
   position: sticky;
   top: 16px;
   min-width: 0;
+  padding: 20px;
 }
 
 .output-head {

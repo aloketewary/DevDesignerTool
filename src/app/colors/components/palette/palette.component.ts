@@ -1,13 +1,15 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { TuiIcon } from '@taiga-ui/core';
-import { TuiButton } from '@taiga-ui/core';
+import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { TuiSegmented } from '@taiga-ui/kit';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { ProjectService } from '../../../shared/services/project.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { hexToRgb } from '../../utils/color-utils';
 import { decodeScheme, encodeScheme, generateScheme, GeneratedScheme } from '../../utils/palette-generator';
-import { TemplateGalleryComponent } from './template-gallery/template-gallery.component';
+import { GalleryView, TemplateGalleryComponent } from './template-gallery/template-gallery.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 export interface SwatchCard {
@@ -34,13 +36,17 @@ export interface SwatchGroup {
     host: { class: 'page' },
     templateUrl: './palette.component.html',
     styleUrls: ['./palette.component.scss'],
-    imports: [PageHeaderComponent, TuiButton, TuiIcon, RouterLink, TemplateGalleryComponent]
+    imports: [PageHeaderComponent, TuiButton, TuiIcon, TuiSegmented, RouterLink, TemplateGalleryComponent]
 })
 export class PaletteComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private util = inject(UtilService);
   private router = inject(Router);
+  protected project = inject(ProjectService);
+  private doc = inject(DOCUMENT);
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private linkTimer: ReturnType<typeof setTimeout> | undefined;
+  linkState = signal<'idle' | 'copied' | 'failed'>('idle');
 
   /** Null when the URL has no valid palette, so a refresh keeps the palette. */
   scheme = toSignal(
@@ -54,6 +60,21 @@ export class PaletteComponent implements OnDestroy {
     { requireSync: true }
   );
 
+  /** Which screens to show, from `?view=` (`mobile`, `desktop`, `components`). Anything else shows all. */
+  view = toSignal(
+    this.route.queryParamMap.pipe(map((params): GalleryView => {
+      const value = params.get('view');
+      return value === 'mobile' || value === 'desktop' || value === 'components' ? value : 'all';
+    })),
+    { requireSync: true }
+  );
+  readonly views: readonly { id: GalleryView; label: string }[] = [
+    { id: 'all', label: 'All screens' },
+    { id: 'mobile', label: 'Mobile' },
+    { id: 'desktop', label: 'Desktop' },
+    { id: 'components', label: 'Components' }
+  ];
+  viewIndex = computed(() => this.views.findIndex(item => item.id === this.view()));
   /** Families followed by roles, as cards. */
   groups = computed<SwatchGroup[]>(() => {
     const current = this.scheme();
@@ -89,17 +110,56 @@ export class PaletteComponent implements OnDestroy {
     };
   });
 
-  toggleDarkPreview() {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { mode: this.darkPreview() ? null : 'dark' },
-      queryParamsHandling: 'merge'
-    });
+  setDark(dark: boolean) {
+    if (dark !== this.darkPreview()) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { mode: dark ? 'dark' : null },
+        queryParamsHandling: 'merge'
+      });
+    }
+  }
+
+  setView(index: number) {
+    const item = this.views[index];
+    if (item && item.id !== this.view()) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { view: item.id === 'all' ? null : item.id },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
+  }
+
+  /** Copies the address of this page. It holds the palette, the light or dark mode and the screen group. */
+  async copyLink() {
+    try {
+      await navigator.clipboard.writeText(this.doc.location.href);
+      this.linkState.set('copied');
+    } catch {
+      this.linkState.set('failed');
+    }
+    clearTimeout(this.linkTimer);
+    this.linkTimer = setTimeout(() => this.linkState.set('idle'), 2500);
+  }
+
+  clearSelection() {
+    this.selected.set(null);
+    this.copied.set(false);
   }
 
   /** Fills the empty screen with a random palette, so the sample screens can be seen without visiting the generator. */
   trySample(): void {
     void this.router.navigate([], { queryParams: { p: encodeScheme(generateScheme()) }, queryParamsHandling: 'merge' });
+  }
+
+  /** Opens the palette saved in the project, so the screen does not start empty after a visit to the Kit. */
+  openProjectPalette(): void {
+    const palette = this.project.project().palette;
+    if (palette) {
+      void this.router.navigate([], { queryParams: { p: palette }, queryParamsHandling: 'merge' });
+    }
   }
 
   selectFamily(name: string) {
@@ -129,6 +189,7 @@ export class PaletteComponent implements OnDestroy {
 
   ngOnDestroy() {
     clearTimeout(this.timer);
+    clearTimeout(this.linkTimer);
   }
 }
 

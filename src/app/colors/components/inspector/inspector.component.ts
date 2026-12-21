@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TuiButton, TuiError, TuiInput } from '@taiga-ui/core';
+import { TuiButton, TuiError } from '@taiga-ui/core';
+import { TuiInputColor } from '@taiga-ui/kit';
 import { catchError, map, of } from 'rxjs';
 import { CopyRowsComponent } from '../../../shared/components/copy-rows/copy-rows.component';
 import { UiService } from '../../../shared/services/ui.service';
-import { colorFormats, nearestCssName, nearestShade, parseColor, PaletteShade } from '../../utils/color-tools';
+import { colorFormats, nearestCssName, nearestShade, parseColor, PaletteShade, pastedColor } from '../../utils/color-tools';
 import { needsLightText } from '../../utils/color-utils';
 
 interface EyeDropperResult { sRGBHex: string }
@@ -21,7 +22,7 @@ const DEFAULT_COLOR = '#9575CD';
   selector: 'app-color-inspector',
   templateUrl: './inspector.component.html',
   styleUrls: ['./inspector.component.scss'],
-  imports: [FormsModule, TuiError, TuiInput, TuiButton, CopyRowsComponent, RouterLink]
+  imports: [FormsModule, TuiError, TuiInputColor, TuiButton, CopyRowsComponent, RouterLink]
 })
 export class InspectorComponent {
   private router = inject(Router);
@@ -67,8 +68,13 @@ export class InspectorComponent {
     }
   }
 
-  onPicker(value: string) {
-    this.commit(value);
+  /** Converts pasted rgb(), hsl(), oklch() or CSS names, which the hex field cannot take as typing. */
+  onPaste(event: ClipboardEvent) {
+    const hex = pastedColor(event);
+    if (hex) {
+      event.preventDefault();
+      this.commit(hex);
+    }
   }
 
   async pickFromScreen() {

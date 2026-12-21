@@ -1,3 +1,4 @@
+import { SpotlightDirective } from '../../../shared/directives/spotlight.directive';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
@@ -41,7 +42,7 @@ function isSelectable(collection: CollectionState): boolean {
   host: { class: 'page' },
   templateUrl: './icon.component.html',
   styleUrls: ['./icon.component.scss'],
-  imports: [PageHeaderComponent,
+  imports: [SpotlightDirective, PageHeaderComponent,
     TuiButton,
     TuiDropdown, TuiDropdownOpen, TuiDataList, TuiOption, TuiSheetDialog, TranslatePipe,
     CopyFormatsComponent, ConceptResultsComponent, IconDetailPanelComponent, IconGlyphComponent, NgTemplateOutlet,
@@ -190,6 +191,7 @@ export class IconComponent {
   });
   /** Every ready entry, for finding the selected icon's same-name icons in the other collections. */
   protected readonly relatedPool = this.readyEntries;
+
   readonly sheetOptions = computed(() => ({ label: this.detailEntries().map(entry => entry.name).join(' vs ') }));
 
   /** Only a ready or failed collection can be chosen; loading and unavailable ones are not actionable. */

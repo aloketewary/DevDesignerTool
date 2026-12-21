@@ -4,23 +4,21 @@
     <div class="field-row">
       <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="fgInvalid()">
         <label tuiLabel for="contrast-fg">Text color</label>
-        <input id="contrast-fg" tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)">
+        <input id="contrast-fg" tuiInputColor autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)" (paste)="onPasteFg($event)">
         @if (fgInvalid()) {
           <tui-error error="Not a recognised color" />
         }
       </tui-textfield>
-      <input class="picker" type="color" aria-label="Pick the text color" [value]="fg().toLowerCase()" (input)="setFg($any($event.target).value)">
     </div>
     <button tuiIconButton type="button" appearance="flat" class="swap" iconStart="@tui.arrow-up-down" aria-label="Swap text and background colors" (click)="swap()"></button>
     <div class="field-row">
       <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="bgInvalid()">
         <label tuiLabel for="contrast-bg">Background color</label>
-        <input id="contrast-bg" tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)">
+        <input id="contrast-bg" tuiInputColor autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)" (paste)="onPasteBg($event)">
         @if (bgInvalid()) {
           <tui-error error="Not a recognised color" />
         }
       </tui-textfield>
-      <input class="picker" type="color" aria-label="Pick the background color" [value]="bg().toLowerCase()" (input)="setBg($any($event.target).value)">
     </div>
   </section>
   <section class="preview" data-contrast-demo aria-hidden="true" [style.background-color]="bg()" [style.color]="fg()">

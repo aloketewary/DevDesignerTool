@@ -5,6 +5,7 @@
 
 
 
+
 .page-meta {
   margin: 0;
   color: var(--tui-text-secondary);
@@ -70,9 +71,13 @@
   width: 100%;
   min-width: 0;
   padding: 8px 12px;
-  border: 1px solid var(--tui-border-normal);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
   border-radius: var(--app-radius-panel);
-  background: var(--tui-background-elevation-1);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
   color: var(--tui-text-primary);
   text-align: left;
   white-space: normal;
@@ -80,8 +85,12 @@
   transition: border-color var(--app-motion-standard) ease, background-color var(--app-motion-standard) ease;
 
   &:hover:not(:disabled) {
-    border-color: var(--tui-border-hover, var(--tui-border-normal));
-    background: var(--tui-background-neutral-1);
+    border-color: var(--app-border-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
   }
 
   &.selected {
@@ -279,17 +288,20 @@
   min-width: 0;
   min-height: 76px;
   padding: 10px 6px 8px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   border: 0;
   border-radius: 12px;
-  background: var(--tui-background-neutral-1);
-  box-shadow: inset 0 0 0 1px var(--tui-border-normal);
+  background: var(--app-glass-fill);
+  box-shadow: inset 0 0 0 1px var(--app-border), var(--app-glass-edge);
   color: var(--tui-text-primary);
   font: inherit;
   cursor: pointer;
   transition: transform var(--app-motion-standard) ease, box-shadow var(--app-motion-standard) ease;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: inset 0 0 0 1px var(--tui-text-action);
+    box-shadow: inset 0 0 0 1px var(--tui-text-action), 0 6px 16px -8px rgba(0, 0, 0, 0.35);
   }
   &:focus-visible {
     outline: 2px solid var(--tui-border-focus);
@@ -350,4 +362,5 @@
     transform: none !important;
     transition: none !important;
   }
+
 }

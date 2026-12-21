@@ -1,5 +1,69 @@
 [
     {
+        "logDate": "Tue Dec 22 2026 00:40:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DOCS",
+            "secondText": "MIT LICENSE"
+        },
+        "description": "Released the code under the MIT License, with a LICENSE file and links from the About and Licences pages."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 00:15:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "ABOUT PAGE"
+        },
+        "description": "Rebuilt the About page with GitHub links, app numbers, a grouped and filterable changelog, known limits and a roadmap."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PROJECT"
+        },
+        "description": "Added a saved project: the palette and font you choose now follow you between the generator, the font page, the palette, the kit and the dashboard."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:29:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PALETTE SCREEN"
+        },
+        "description": "Added a sticky toolbar with a screen group filter, light and dark, and a copy-link button, plus a Clear button for the chosen color."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:28:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLORS"
+        },
+        "description": "Widened the color tools, gave the panels the dashboard card look, and replaced the color pickers with Taiga color fields."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:27:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "FONT DETAILS"
+        },
+        "description": "Added a live tester with size, weight and language, downloads in woff2 or ttf, and ready-to-paste embed code."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:26:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "FONT LANGUAGES"
+        },
+        "description": "Fonts can now be checked in Hindi, Chinese, Japanese, Korean, Arabic and 16 more languages."
+    },
+    {
+        "logDate": "Mon Dec 21 2026 23:25:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "DATA",
+            "secondText": "FONT SOURCES"
+        },
+        "description": "The font catalog now has 2,387 families from Google Fonts, Fontsource and Fontshare, with a source filter and license on every font."
+    },
+    {
         "logDate": "Fri Dec 18 2026 01:16:34 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "BUILD",

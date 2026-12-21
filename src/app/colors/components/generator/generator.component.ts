@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { DOCUMENT, UpperCasePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TuiButton, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton } from '@taiga-ui/core';
+import { TuiInputColor, TuiSegmented } from '@taiga-ui/kit';
+import { ProjectService } from '../../../shared/services/project.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { ContrastBadge } from '../../models/colors.model';
 import { EXPORT_FORMATS, encodeScheme, ExportFormat, GeneratedScale, generateScheme, RoleToken } from '../../utils/palette-generator';
 import { hexToRgb } from '../../utils/color-utils';
-import { parseColor } from '../../utils/color-tools';
+import { parseColor, pastedColor } from '../../utils/color-tools';
 import { ReferencePaletteComponent } from '../reference-palette/reference-palette.component';
 import { swatchBadges } from '../../utils/swatch-badges';
 
@@ -28,17 +31,19 @@ export interface GeneratorFamily {
     selector: 'app-generator',
     templateUrl: './generator.component.html',
     styleUrls: ['./generator.component.scss'],
-    imports: [UpperCasePipe, ReferencePaletteComponent, TuiButton, TuiInput, TuiLabel, TuiTextfield]
+    imports: [FormsModule, UpperCasePipe, ReferencePaletteComponent, TuiButton, TuiInputColor, TuiSegmented]
 })
 export class GeneratorComponent {
   private util = inject(UtilService);
   private document = inject(DOCUMENT);
   private router = inject(Router);
+  private project = inject(ProjectService);
 
   readonly formats = (Object.keys(EXPORT_FORMATS) as ExportFormat[]).map(key => ({ key, label: EXPORT_FORMATS[key].label }));
 
   scheme = signal(generateScheme());
   format = signal<ExportFormat>('android');
+  formatIndex = computed(() => this.formats.findIndex(option => option.key === this.format()));
 
   families = computed<GeneratorFamily[]>(() => {
     const scheme = this.scheme();
@@ -56,7 +61,6 @@ export class GeneratorComponent {
   /** Text in the brand field. It follows the scheme (shuffle, picker) until the user types. */
   brandText = linkedSignal(() => this.primaryHex());
   brandInvalid = signal(false);
-  brandPickerValue = computed(() => (parseColor(this.brandText())?.hex ?? this.primaryHex()).toLowerCase());
 
   /** Last brand color the scheme was built from, so a blur without an edit does not reshuffle the other families. */
   private appliedBrand: string | null = null;
@@ -65,6 +69,23 @@ export class GeneratorComponent {
     this.appliedBrand = null;
     this.brandInvalid.set(false);
     this.scheme.set(generateScheme());
+  }
+
+  /** Keeps the typed text. A complete hex, from the swatch picker or typing, builds the scheme straight away. */
+  onBrandInput(value: string) {
+    this.brandText.set(value);
+    if (/^#[0-9a-f]{6}$/i.test(value)) {
+      this.applyBrand(value);
+    }
+  }
+
+  /** Converts pasted rgb(), hsl(), oklch() or CSS names, which the hex field cannot take as typing. */
+  onBrandPaste(event: ClipboardEvent) {
+    const hex = pastedColor(event);
+    if (hex) {
+      event.preventDefault();
+      this.applyBrand(hex);
+    }
   }
 
   /** Builds the scheme around a typed or picked brand color. An unreadable value marks the field invalid. */
@@ -89,7 +110,9 @@ export class GeneratorComponent {
 
   /** Opens the Palette screen with this scheme in the URL, so a refresh keeps it. */
   useInPalette() {
-    this.router.navigate(['/palette'], { queryParams: { p: encodeScheme(this.scheme()) } });
+    const palette = encodeScheme(this.scheme());
+    this.project.setPalette(palette);
+    this.router.navigate(['/palette'], { queryParams: { p: palette } });
   }
 
   selectFormat(format: ExportFormat) {

@@ -7,25 +7,18 @@
       </div>
       <div class="actions">
         <div class="brand">
-          <input
-            type="color"
-            class="brand-picker"
-            aria-label="Pick the brand color"
-            [value]="brandPickerValue()"
-            (change)="applyBrand($any($event.target).value)"
-          />
           <tui-textfield class="brand-field" [tuiTextfieldCleaner]="false" [invalid]="brandInvalid()">
             <label tuiLabel for="generator-brand">Brand color</label>
             <input
               id="generator-brand"
-              tuiInput
-              type="text"
+              tuiInputColor
               autocomplete="off"
               spellcheck="false"
               placeholder="#3340FF"
-              [value]="brandText()"
+              [ngModel]="brandText()"
               [attr.aria-invalid]="brandInvalid()"
-              (input)="brandText.set($any($event.target).value)"
+              (ngModelChange)="onBrandInput($event)"
+              (paste)="onBrandPaste($event)"
               (keydown.enter)="applyBrand(brandText()); $event.preventDefault()"
               (blur)="applyBrand(brandText())"
             />
@@ -71,13 +64,12 @@
           <button tuiButton type="button" appearance="outline" iconStart="@tui.download" [attr.aria-label]="'Download ' + option.label" (click)="download(option.key)">{{option.label}}</button>
         }
       </div>
-      <div class="format-tabs" role="group" aria-label="Preview format">
+      <tui-segmented class="format-tabs" size="m" aria-label="Preview format"
+        [activeItemIndex]="formatIndex()" (activeItemIndexChange)="selectFormat(formats[$event].key)">
         @for (option of formats; track option.key) {
-          <button type="button" class="format" [attr.aria-pressed]="option.key === format()" (click)="selectFormat(option.key)">
-            {{option.label}}
-          </button>
+          <button type="button">{{option.label}}</button>
         }
-      </div>
+      </tui-segmented>
       <div class="export-actions">
         <button tuiButton type="button" appearance="outline" iconStart="@tui.copy" (click)="copy()">Copy {{exportFile().fileName}}</button>
       </div>

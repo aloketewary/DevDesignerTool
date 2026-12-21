@@ -1,11 +1,31 @@
 <div>
   <div class="fonts-page">
-    <app-page-header eyebrow="Font library" heading="Fonts" intro="Browse Google Fonts. Type to preview your own text." />
+    <app-page-header eyebrow="Font library" heading="Fonts" intro="Browse Google Fonts, Fontsource and Fontshare. Type to preview your own text." />
     <div class="fonts-controls">
       <tui-textfield class="control-preview" iconStart="@tui.type">
         <input tuiInput type="text" placeholder="Type to preview text" aria-label="Preview text" [ngModel]="previewText()" (ngModelChange)="previewText.set($event)">
       </tui-textfield>
     </div>
+    <div class="language-filter">
+      <label for="font-language">Language</label>
+      <tui-textfield class="language-field" tuiTextfieldSize="s" [tuiTextfieldCleaner]="true">
+        <select id="font-language" tuiSelect placeholder="Any language" [items]="languageItems()"
+          [ngModel]="languageLabel()" (ngModelChange)="setLanguage($event)"></select>
+      </tui-textfield>
+      @if (language()?.sample) {
+        <span class="language-hint">Showing {{language()?.label}} text where you have not typed your own.</span>
+      }
+    </div>
+    @if (sources().length > 1) {
+      <div class="source-filter" role="group" aria-label="Font source">
+        <button tuiButton type="button" size="s" [appearance]="source() === null ? 'primary' : 'outline'"
+          [attr.aria-pressed]="source() === null" (click)="source.set(null)">All sources</button>
+        @for (info of sources(); track info.id) {
+          <button tuiButton type="button" size="s" [appearance]="source() === info.id ? 'primary' : 'outline'"
+            [attr.aria-pressed]="source() === info.id" (click)="source.set(info.id)">{{info.label}}</button>
+        }
+      </div>
+    }
     <div class="category-filter" role="group" aria-label="Font category">
       @if (search()) {
         <button tuiButton type="button" size="s" appearance="outline" iconEnd="@tui.x"
@@ -33,14 +53,15 @@
       }
       @default {
         @if (filtered().length > 0) {
-          <ul class="font-list">
+          <ul class="font-list" appSpotlight=".font-row">
             @for (font of filtered(); track font.family) {
-              <li class="font-row" [appLazyFont]="font">
+              <li class="font-row app-glass app-glow" [appLazyFont]="font" [lazyFontSubset]="rowSubset(font)" [lazyFontText]="rowSampleText()">
                 <div class="font-meta">
                   <a class="font-name" [routerLink]="previewPath(font)">{{font.family}}</a>
-                  <span class="font-category">{{font.category}}</span>
+                  <span class="font-category">{{font.category}} · {{sourceName(font)}}</span>
                 </div>
-                <div class="font-sample" [style.font-family]="getFontName(font)">{{previewText() || font.family}}</div>
+                <div class="font-sample" [style.font-family]="getFontName(font)" [attr.lang]="language()?.lang ?? null"
+                  [attr.dir]="language()?.rtl ? 'rtl' : null">{{sampleText() || font.family}}</div>
               </li>
             }
           </ul>

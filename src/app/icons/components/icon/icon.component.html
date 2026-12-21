@@ -4,7 +4,7 @@
       <p class="page-meta" aria-live="polite">{{countKey() | translate: countParams() }}</p>
     }
   </app-page-header>
-  <div class="icons-layout">
+  <div class="icons-layout" appSpotlight=".icon-pack__icon, .collection-choice">
     @switch (inventoryStatus()) {
       @case ('loading') {
         <app-skeleton class="icons-main" [variant]="skeletonVariant()" [count]="skeletonCount()"
@@ -23,7 +23,7 @@
             <div class="collections" role="group" [attr.aria-label]="'ICONS.COLLECTIONS.ARIA' | translate">
               @for (collection of collections(); track collection.id) {
                 <div class="collection-item">
-                  <button type="button" class="collection-choice"
+                  <button type="button" class="collection-choice app-glow"
                     [class.selected]="collection.id === selectedCatalogId()"
                     [disabled]="!canSelect(collection)"
                     [attr.aria-pressed]="collection.id === selectedCatalogId()"
@@ -139,7 +139,7 @@
                     </header>
                     <div class="under-div">
                       @for (entry of cat.entries; track entry.id) {
-                        <button type="button" class="icon-pack__icon"
+                        <button type="button" class="icon-pack__icon app-glow"
                           [class.selected]="entry.id === selectedEntry()?.id"
                           [attr.title]="entry.ligature" [attr.aria-label]="entry.name"
                           [attr.aria-pressed]="entry.id === selectedEntry()?.id" (click)="selectEntry(entry)">

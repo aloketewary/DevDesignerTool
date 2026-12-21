@@ -48,3 +48,39 @@
     padding-block: 1.25rem 2.5rem;
   }
 }
+/*
+ * Shared card look, so every screen feels like the dashboard.
+ *   .app-glass  frosted surface: translucent top-lit fill, border and a faint upper-edge highlight.
+ *   .app-glow   warm light that follows the pointer. Add `appSpotlight` (SpotlightDirective) to the card, or to
+ *               a container with a selector, to move it. `--glow-size` and `--glow-color` tune it per card.
+ */
+.app-glass {
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
+}
+.app-glow {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.app-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--glow-size, 12rem) circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    var(--glow-color, rgba(212, 161, 95, 0.16)),
+    transparent 70%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.app-glow:hover::before,
+.app-glow:focus-within::before {
+  opacity: 1;
+}

@@ -30,43 +30,60 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press / or Ctrl or ⌘ K to search, a tool's number to open it, or the arrow keys to move between tools",
+        "HINT": "Press / or Ctrl or ⌘ K to search, a tool's number to open it, the arrow keys to move between tools, or the star to pin one",
         "RECENT": "Continue where you left off",
+        "PROJECT": {
+            "LABEL": "Project",
+            "COLORS": "Project colors",
+            "FONT": "Font",
+            "PALETTE": "Palette",
+            "KIT": "Kit",
+            "HANDOFF": "Handoff",
+            "CLEAR": "Clear"
+        },
         "PREVIEW": {
-            "ICONS": "{{count}} icons across {{libraries}} libraries",
+            "ICONS": "{{count}} icons, {{libraries}} libraries",
             "FONTS": "{{count}} font families",
-            "COLORS": "{{count}} palettes, sample swatches",
-            "PALETTE": "Sample swatches for mobile and desktop screens",
-            "PROMPT": "Structured prompt from a short request",
+            "COLORS": "{{count}} palettes",
+            "PALETTE": "Mobile and desktop samples",
+            "PROMPT": "Structured prompt",
             "PROMPT_EXAMPLE": "Settings screen with a dark mode toggle",
             "ABOUT": "Latest release",
-            "KIT": "Colors, a font and a Tailwind config in one download",
-            "JSON": "Format, minify and compare two documents",
-            "TEXT": "Separate, encode, clean and hash text"
+            "KIT": "Colors, font, Tailwind",
+            "JSON": "Format, minify, compare",
+            "TEXT": "Encode, clean, hash",
+            "LAST_SEARCH": "Last search: {{term}}",
+            "LAST_COLOR": "Last color {{hex}}",
+            "LAST_PALETTE": "Your last palette",
+            "LAST_FONT": "Last font: {{font}}"
         },
         "PILL": {
             "READY": "Ready",
             "PENDING": "Pending"
         },
         "TITLE": "Choose a tool",
-        "INTRO": "Find icons, fonts, and colors for your interface, check contrast, and copy what you need into your project.",
+        "INTRO": "Find icons, fonts and colors, check contrast, and copy what you need.",
         "OPEN": "Open",
         "OPEN_NAMED": "Open {{name}}",
         "SCREENS": {
-            "ICONS": "Search icons across libraries and copy the ones you need.",
-            "FONTS": "Preview font families before you choose one.",
-            "COLORS": "Inspect colors and check contrast between text and background.",
-            "PALETTE": "Preview a palette on sample mobile and desktop screens.",
+            "ICONS": "Search icons across 14 libraries and copy what you need.",
+            "FONTS": "Preview Google, Fontsource and Fontshare fonts before you choose one.",
+            "COLORS": "Inspect colors and check text contrast.",
+            "PALETTE": "See a palette on sample mobile and desktop screens.",
             "ABOUT": "Read the changelog and project details.",
-            "PROMPT": "Turn a short request into a structured prompt for any AI assistant.",
-            "KIT": "Generate colors, a font and a Tailwind config for your project, and download them as one kit.",
-            "TEXT": "Separate lists, encode and decode text, format JSON, clean lines, generate UUIDs and hash text.",
-            "JSON": "Format and minify JSON, and compare two documents to list every difference by path."
+            "PROMPT": "Turn a short request into a structured AI prompt.",
+            "KIT": "Get colors, a font and a Tailwind config in one download.",
+            "TEXT": "Encode, decode, clean and hash text and lists.",
+            "JSON": "Format, minify and compare JSON documents."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
             "TEXT": "The list of tools could not be loaded. Reload the page to try again."
-        }
+        },
+        "CONTINUE": "Continue",
+        "PINNED": "Pinned",
+        "PIN": "Pin {{name}}",
+        "UNPIN": "Unpin {{name}}"
     },
     "COLORS": {
         "TEXT": {
@@ -298,8 +315,83 @@
         }
     },
     "ABOUT": {
+        "EYEBROW": "About",
+        "INTRO": "A free toolbox that runs in your browser, for designers and app developers. Find icons and fonts, work out colors, and take the result into your code.",
+        "VERSION_TITLE": "Current version",
+        "LINKS": {
+            "REPO": "View on GitHub",
+            "ISSUES": "Report an issue",
+            "AUTHOR": "Aloke Tewary"
+        },
+        "STATS": {
+            "ARIA": "The app in numbers",
+            "ICONS": "icons in {{libraries}} libraries",
+            "FONTS": "font families",
+            "PALETTES": "Material palettes",
+            "TOOLS": "tools"
+        },
+        "INSIDE": {
+            "TITLE": "What is inside"
+        },
+        "PRIVATE": {
+            "TITLE": "Private by design",
+            "LOCAL": "Everything runs in your browser. Your colors, text and JSON are never uploaded.",
+            "NO_TRACKING": "No accounts, no analytics, no ads and no tracking cookies.",
+            "STORAGE": "Only your preferences, pins and project are kept, in this browser. The privacy page lists every item."
+        },
+        "BUILT": {
+            "TITLE": "Built with"
+        },
+        "LIMITS": {
+            "TITLE": "Known limits",
+            "INTRO": "Things that may not work the way you expect.",
+            "ITEMS": {
+                "FONT_FILES": "Font downloads are web files for the default character set, which is Latin for most families. Use the link to the source for the full family.",
+                "FONTSHARE": "Fontshare fonts are not downloaded here. The font page links to Fontshare, which has the files and the terms.",
+                "CJK_TYPING": "Chinese, Japanese and Korean previews are small until you type your own text. Typing loads the full font file for every font on screen, which can be slow.",
+                "SAMPLES": "The sample sentences for languages other than English were written without a native speaker's review.",
+                "OFFLINE": "Font previews and downloads load from Google Fonts, jsDelivr and Fontshare, so they need a connection.",
+                "EYEDROPPER": "Picking a color from the screen only works in browsers that support the EyeDropper feature, such as Chrome and Edge.",
+                "PROJECT": "Your project is saved in this browser only. It does not follow you to another browser or device.",
+                "ENGLISH": "The interface is in English only."
+            }
+        },
+        "ROADMAP": {
+            "TITLE": "On the roadmap",
+            "INTRO": "Ideas being considered. They are not promises and have no dates.",
+            "ITEMS": {
+                "COMPARE": "Compare two or three fonts side by side with the same text.",
+                "FAVORITES": "Save favorite fonts, icons and palettes, and find them on the dashboard.",
+                "LANGUAGES": "More interface languages, if people ask for them."
+            },
+            "ASK": "Want something else?",
+            "ASK_LINK": "Suggest it on GitHub"
+        },
+        "AUTHOR": {
+            "TITLE": "Made by",
+            "BY": "by",
+            "LICENSE": "The code is open source and free to reuse under the",
+            "LICENSE_LINK": "MIT License",
+            "FEEDBACK": "Found a bug or want a feature? Open an issue on GitHub."
+        },
+        "SIDE": {
+            "ARIA": "About the project"
+        },
+        "LEGAL": "Legal",
+        "LEGAL_LINKS": {
+            "TERMS": "Terms of use",
+            "PRIVACY": "Privacy policy",
+            "LICENCE": "Licences"
+        },
         "CHANGELOG": {
             "CAPTION": "Changelog",
+            "COUNT": "Showing {{shown}} of {{total}}",
+            "FILTER": "Filter changes by type",
+            "ALL": "All",
+            "LATEST": "Latest",
+            "UNDATED": "Earlier",
+            "MORE": "Show {{count}} more",
+            "ALL_REMAINING": "Show all {{count}} remaining",
             "ERROR": {
                 "HEADING": "Could not load the changelog",
                 "TEXT": "Check your connection, then try again.",
@@ -319,6 +411,42 @@
     "FONTS_PREVIEW": {
         "BACK": "All fonts",
         "GENERATE": "Generate colors",
+        "DOWNLOAD": "Download",
+        "USE_IN_KIT": "Use in Kit",
+        "JUMP": "Jump to a page",
+        "TESTER": {
+            "TITLE": "Try this font",
+            "SAMPLE": "The quick brown fox jumps over the lazy dog",
+            "HINT": "Click the text to type your own.",
+            "SIZE": "Size",
+            "LANGUAGE": "Language",
+            "WEIGHT": "Weight"
+        },
+        "GET": {
+            "UPRIGHT": "Upright",
+            "ITALIC": "Italic",
+            "TITLE": "Get this font",
+            "DOWNLOAD": "Download",
+            "STYLES": "Styles",
+            "ALL": "Select all",
+            "FORMAT": "File format",
+            "DOWNLOAD_FILE": "Download file",
+            "DOWNLOAD_ZIP": "Download {{count}} files (.zip)",
+            "FULL_FAMILY": "Full family on {{source}}",
+            "NOTE": "Web font files for the default character set (Latin for most families). Get the full family from the source for design tools.",
+            "OFFSITE": "{{source}} families are downloaded from its own site, with its license terms.",
+            "ERROR": "Could not fetch the files. Check your connection and try again.",
+            "USE": "Use on the web",
+            "COPY": "Copy",
+            "COPIED": "Copied",
+            "COPY_FAILED": "Copy failed. Select the code and copy it by hand.",
+            "SNIPPET": {
+                "LINK": "HTML link",
+                "IMPORT": "CSS import",
+                "CSS": "CSS rule",
+                "NPM": "npm"
+            }
+        },
         "DOCUMENT": "Font preview pages",
         "SPECIMEN": "Specimen",
         "PAGE_OF": "Page {{current}} of {{total}}",
@@ -346,6 +474,8 @@
         },
         "DETAILS": {
             "CATEGORY": "Category",
+            "SOURCE": "Source",
+            "LICENSE": "License",
             "WEIGHTS": "Weights",
             "SCRIPTS": "Scripts",
             "CHARACTER_SET": "Character set",

@@ -15,13 +15,44 @@
   font-size: 14px;
 }
 
+// Stays at the top while the screens scroll, so the group, light or dark and copy-link controls are always in reach.
 .preview-head {
+  position: sticky;
+  z-index: 3;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin: 24px 0 16px;
+  gap: 8px 16px;
+  margin: 24px -0.5rem 16px;
+  padding: 10px 0.5rem 6px;
+  border-bottom: 1px solid var(--app-border);
+  background: color-mix(in srgb, var(--app-background) 90%, transparent);
+  backdrop-filter: blur(10px);
+  .preview-hint {
+    margin: 0;
+  }
+}
+// On a phone the toolbar is three rows tall, so it scrolls away instead of covering the screens.
+@media (max-width: 699.98px) {
+  .preview-head {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+.head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.link-status {
+  color: var(--app-text-muted);
+  font-size: 12px;
 }
 
 .preview-empty {
@@ -70,7 +101,8 @@
   gap: 2px;
   border: 1px solid var(--app-border);
   border-radius: 10px;
-  background: var(--app-surface-raised);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
   color: var(--app-text);
   font: inherit;
   text-align: left;
@@ -151,7 +183,8 @@
   gap: 12px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: var(--app-surface-raised);
+  background: var(--app-glass-fill);
+  box-shadow: var(--app-glass-edge);
 }
 
 .selected-swatch {
@@ -222,17 +255,6 @@
   }
 }
 
-@keyframes icon-in {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.6);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 
 // Entrance and feedback motion. Off when the reader asks for reduced motion. The stagger is capped at
 // 12 steps so a long list does not keep its last card hidden for more than about a second.
@@ -260,9 +282,6 @@
   }
   .selected-bar button.copied {
     animation: copied-pop 320ms ease-out;
-  }
-  .toggle-icon {
-    animation: icon-in 260ms var(--app-ease-enter);
   }
 }
 

@@ -17,23 +17,171 @@
             </a>
             <div tuiTitle class="title">
               <h1 class="family">{{ current.family }}</h1>
-              <p class="category">{{ current.category }}</p>
+              <p class="category">
+                {{ current.category }} · {{ sourceName() }}@if (license()) { · {{ license() }}}
+              </p>
             </div>
-            <button tuiButton type="button" appearance="primary" iconStart="@tui.shuffle" (click)="generate()">
-              {{ 'FONTS_PREVIEW.GENERATE' | translate }}
+            <button tuiButton type="button" appearance="outline" iconStart="@tui.package" (click)="useInKit()">
+              {{ 'FONTS_PREVIEW.USE_IN_KIT' | translate }}
+            </button>
+            <button tuiButton type="button" appearance="primary" iconStart="@tui.download" (click)="showGetFont()">
+              {{ 'FONTS_PREVIEW.DOWNLOAD' | translate }}
             </button>
           </header>
           @if (!hasFile()) {
             <p class="notice">{{ 'FONTS_PREVIEW.NO_FILE' | translate }}</p>
           }
-          <ul class="swatches" [attr.aria-label]="'FONTS_PREVIEW.COLORS' | translate">
-            @for (color of swatches(); track $index) {
-              <li class="swatch">
-                <span class="chip" [style.background]="color" aria-hidden="true"></span>
-                <span class="hex">{{ color }}</span>
-              </li>
-            }
-          </ul>
+          <section class="tester" aria-labelledby="tester-title">
+            <div class="tester-bar">
+              <h2 id="tester-title" class="get-title">{{ 'FONTS_PREVIEW.TESTER.TITLE' | translate }}</h2>
+              <p class="get-hint tester-hint">{{ 'FONTS_PREVIEW.TESTER.HINT' | translate }}</p>
+              <div class="tester-control">
+                <label for="tester-size">{{ 'FONTS_PREVIEW.TESTER.SIZE' | translate }}</label>
+                <input id="tester-size" type="range" tuiSlider [min]="testerMin" [max]="testerMax" [value]="testerSize()"
+                  (input)="setTesterSize($event)">
+                <output for="tester-size">{{ testerSize() }} px</output>
+              </div>
+              @if (testerLanguages().length > 1) {
+                <div class="tester-control">
+                  <label for="tester-language">{{ 'FONTS_PREVIEW.TESTER.LANGUAGE' | translate }}</label>
+                  <tui-textfield class="tester-select" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                    <select id="tester-language" class="language-select" tuiSelect [items]="testerLanguageItems()"
+                      [ngModel]="testerLanguage()?.label ?? null" (ngModelChange)="setTesterLanguage($event)"></select>
+                  </tui-textfield>
+                </div>
+              }
+              @if (testerWeights().length > 1) {
+                <div class="tester-control">
+                  <label for="tester-weight">{{ 'FONTS_PREVIEW.TESTER.WEIGHT' | translate }}</label>
+                  <tui-textfield class="tester-select" tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                    <select id="tester-weight" class="weight-select" tuiSelect [items]="testerWeights()"
+                      [ngModel]="testerWeight()" (ngModelChange)="testerWeight.set($event)"></select>
+                  </tui-textfield>
+                </div>
+              }
+            </div>
+            <div class="tester-stack">
+              <div class="tester-mirror" aria-hidden="true" [style.font-family]="fontFamily()" [style.font-size.px]="testerSize()"
+                [style.font-weight]="testerWeight()">{{ testerText() + '\u200b' }}</div>
+              <tui-textfield multi class="tester-field" [tuiTextfieldCleaner]="false">
+                <textarea tuiTextarea class="tester-input" spellcheck="false" [minRows]="1"
+                  [attr.aria-labelledby]="'tester-title'"
+                  [attr.placeholder]="testerSample()"
+                  [attr.lang]="testerLanguage()?.lang ?? null" [attr.dir]="testerLanguage()?.rtl ? 'rtl' : null"
+                  [ngModel]="testerText()" (ngModelChange)="testerText.set($event)"
+                  [style.font-family]="fontFamily()" [style.font-size.px]="testerSize()" [style.font-weight]="testerWeight()"></textarea>
+              </tui-textfield>
+            </div>
+          </section>
+          <section #getFont class="get-font" id="get-font" aria-labelledby="get-font-title">
+            <h2 id="get-font-title" class="get-title">{{ 'FONTS_PREVIEW.GET.TITLE' | translate }}</h2>
+            <div class="get-grid">
+              <div class="get-card">
+                <h3 class="get-heading">{{ 'FONTS_PREVIEW.GET.DOWNLOAD' | translate }}</h3>
+                @if (canDownload()) {
+                  <div class="style-group" role="group" [attr.aria-label]="'FONTS_PREVIEW.GET.UPRIGHT' | translate">
+                    <span class="style-label">{{ 'FONTS_PREVIEW.GET.UPRIGHT' | translate }}</span>
+                    <div class="chips">
+                      @for (entry of uprightVariants(); track entry.variant) {
+                        <button tuiButton type="button" size="xs" class="chip-button"
+                          [appearance]="picked().has(entry.variant) ? 'primary' : 'outline'"
+                          [attr.aria-pressed]="picked().has(entry.variant)" (click)="toggleVariant(entry.variant)">{{ entry.label }}</button>
+                      }
+                    </div>
+                  </div>
+                  @if (italicVariants().length > 0) {
+                    <div class="style-group" role="group" [attr.aria-label]="'FONTS_PREVIEW.GET.ITALIC' | translate">
+                      <span class="style-label">{{ 'FONTS_PREVIEW.GET.ITALIC' | translate }}</span>
+                      <div class="chips">
+                        @for (entry of italicVariants(); track entry.variant) {
+                          <button tuiButton type="button" size="xs" class="chip-button"
+                            [appearance]="picked().has(entry.variant) ? 'primary' : 'outline'"
+                            [attr.aria-pressed]="picked().has(entry.variant)" (click)="toggleVariant(entry.variant)">{{ entry.label }}</button>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (variants().length > 1) {
+                    <button tuiButton type="button" size="xs" appearance="flat" class="select-all" (click)="pickAll()">{{ 'FONTS_PREVIEW.GET.ALL' | translate }}</button>
+                  }
+                  <div class="style-group" role="group" [attr.aria-label]="'FONTS_PREVIEW.GET.FORMAT' | translate">
+                    <span class="style-label">{{ 'FONTS_PREVIEW.GET.FORMAT' | translate }}</span>
+                    <tui-segmented size="s" [activeItemIndex]="formats.indexOf(format())"
+                      (activeItemIndexChange)="format.set(formats[$event])">
+                      @for (option of formats; track option) {
+                        <button type="button">.{{ option }}</button>
+                      }
+                    </tui-segmented>
+                  </div>
+                  <div class="get-actions">
+                    <button tuiButton type="button" appearance="primary" iconStart="@tui.download"
+                      [disabled]="picked().size === 0 || downloadState() === 'busy'" (click)="download()">
+                      {{ (picked().size > 1 ? 'FONTS_PREVIEW.GET.DOWNLOAD_ZIP' : 'FONTS_PREVIEW.GET.DOWNLOAD_FILE') | translate: { count: picked().size } }}
+                    </button>
+                    <a tuiButton appearance="outline" iconEnd="@tui.external-link" target="_blank" rel="noopener" [href]="officialUrl()">
+                      {{ 'FONTS_PREVIEW.GET.FULL_FAMILY' | translate: { source: sourceName() } }}
+                    </a>
+                  </div>
+                  <p class="get-hint" aria-live="polite">
+                    @if (downloadState() === 'error') {
+                      {{ 'FONTS_PREVIEW.GET.ERROR' | translate }}
+                    } @else {
+                      {{ 'FONTS_PREVIEW.GET.NOTE' | translate }}
+                    }
+                  </p>
+                } @else {
+                  <p class="get-hint">{{ 'FONTS_PREVIEW.GET.OFFSITE' | translate: { source: sourceName() } }}</p>
+                  <div class="get-actions">
+                    <a tuiButton appearance="primary" iconEnd="@tui.external-link" target="_blank" rel="noopener" [href]="officialUrl()">
+                      {{ 'FONTS_PREVIEW.GET.FULL_FAMILY' | translate: { source: sourceName() } }}
+                    </a>
+                  </div>
+                }
+              </div>
+              <div class="get-card">
+                <h3 class="get-heading">{{ 'FONTS_PREVIEW.GET.USE' | translate }}</h3>
+                <tui-segmented size="s" class="snippet-tabs" [attr.aria-label]="'FONTS_PREVIEW.GET.USE' | translate"
+                  [activeItemIndex]="snippetIndex()" (activeItemIndexChange)="selectSnippet($event)">
+                  @for (item of snippets(); track item.id) {
+                    <button type="button">{{ 'FONTS_PREVIEW.GET.SNIPPET.' + item.id.toUpperCase() | translate }}</button>
+                  }
+                </tui-segmented>
+                @if (snippet(); as current) {
+                  <pre class="snippet" tabindex="0" [attr.aria-label]="'FONTS_PREVIEW.GET.USE' | translate"><code>{{ current.code }}</code></pre>
+                }
+                <div class="get-actions">
+                  <button tuiButton type="button" appearance="outline" size="s" iconStart="@tui.copy" (click)="copySnippet()">
+                    {{ 'FONTS_PREVIEW.GET.COPY' | translate }}
+                  </button>
+                  <span class="get-hint" aria-live="polite">
+                    @switch (copied()) {
+                      @case ('done') { {{ 'FONTS_PREVIEW.GET.COPIED' | translate }} }
+                      @case ('failed') { {{ 'FONTS_PREVIEW.GET.COPY_FAILED' | translate }} }
+                    }
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div class="doc-toolbar">
+            <nav class="page-jump" [attr.aria-label]="'FONTS_PREVIEW.JUMP' | translate">
+              <button tuiButton type="button" size="xs" appearance="outline" (click)="jumpToPage(0)">{{ 'FONTS_PREVIEW.SPECIMEN' | translate }}</button>
+              @for (layout of layouts; track layout.id; let index = $index) {
+                <button tuiButton type="button" size="xs" appearance="outline" (click)="jumpToPage(index + 1)">{{ layout.nameKey | translate }}</button>
+              }
+            </nav>
+            <ul class="swatches" [attr.aria-label]="'FONTS_PREVIEW.COLORS' | translate">
+              @for (color of swatches(); track $index) {
+                <li class="swatch">
+                  <span class="chip" [style.background]="color" aria-hidden="true"></span>
+                  <span class="hex">{{ color }}</span>
+                </li>
+              }
+            </ul>
+            <button tuiButton type="button" size="s" appearance="outline" iconStart="@tui.shuffle" (click)="generate()">
+              {{ 'FONTS_PREVIEW.GENERATE' | translate }}
+            </button>
+          </div>
           <section #documentEl class="document" [class.reveal-ready]="motionOn()" [attr.style]="documentStyle()"
             [attr.aria-label]="'FONTS_PREVIEW.DOCUMENT' | translate">
             <article class="page page-specimen" aria-labelledby="specimen-title">
@@ -46,6 +194,16 @@
                   <dt>{{ 'FONTS_PREVIEW.DETAILS.CATEGORY' | translate }}</dt>
                   <dd>{{ current.category }}</dd>
                 </div>
+                <div class="fact">
+                  <dt>{{ 'FONTS_PREVIEW.DETAILS.SOURCE' | translate }}</dt>
+                  <dd>{{ sourceName() }}</dd>
+                </div>
+                @if (license()) {
+                  <div class="fact">
+                    <dt>{{ 'FONTS_PREVIEW.DETAILS.LICENSE' | translate }}</dt>
+                    <dd>{{ license() }}</dd>
+                  </div>
+                }
                 @if (weights().length > 0) {
                   <div class="fact">
                     <dt>{{ 'FONTS_PREVIEW.DETAILS.WEIGHTS' | translate }}</dt>

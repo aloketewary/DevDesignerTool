@@ -23,9 +23,21 @@ const fonts = [
     category: 'sans-serif',
     variants: ['regular', 'italic', '700', '700italic'],
     subsets: ['latin', 'cyrillic'],
-    files: { regular: 'https://x/roboto.ttf' }
+    files: { regular: 'https://x/roboto.ttf' },
+    source: 'fontshare',
+    slug: 'roboto-demo',
+    license: 'ITF Free Font License'
   },
-  { family: 'Open Sans', category: 'sans-serif', variants: ['regular'], subsets: ['latin'], files: { regular: 'https://x/open-sans.ttf' } },
+  {
+    family: 'Open Sans',
+    category: 'sans-serif',
+    variants: ['regular', '700', '700italic'],
+    subsets: ['latin', 'devanagari'],
+    files: { regular: 'https://cdn.jsdelivr.net/fontsource/fonts/open-sans@latest/latin-400-normal.woff2' },
+    source: 'google',
+    slug: 'open-sans',
+    license: 'OFL-1.1'
+  },
   { family: 'Lora', category: 'serif', variants: [], subsets: [], files: {} }
 ];
 
@@ -34,10 +46,19 @@ describe('FontPreviewComponent', () => {
   let router: Router;
   let getFontsData: jasmine.Spy;
   let loadFont: jasmine.Spy;
+  let loadWeight: jasmine.Spy;
+  let loadSubset: jasmine.Spy;
+
+  /** Taiga's auto-sizing textarea can raise Chrome's harmless "ResizeObserver loop" notice, which Karma counts as a failure. */
+  beforeEach(() => {
+    spyOn(window, 'ResizeObserver' as never).and.returnValue({ observe: () => undefined, unobserve: () => undefined, disconnect: () => undefined } as never);
+  });
 
   beforeEach(async () => {
     getFontsData = jasmine.createSpy('getFontsData').and.returnValue(of(fonts));
     loadFont = jasmine.createSpy('load').and.resolveTo();
+    loadWeight = jasmine.createSpy('loadWeight').and.resolveTo();
+    loadSubset = jasmine.createSpy('loadSubset').and.resolveTo();
 
     await TestBed.configureTestingModule({
       imports: [HostComponent],
@@ -46,7 +67,7 @@ describe('FontPreviewComponent', () => {
         provideRouter(routes),
         provideTranslateService(),
         { provide: UiService, useValue: { getFontsData } },
-        { provide: FontLoaderService, useValue: { load: loadFont } }
+        { provide: FontLoaderService, useValue: { load: loadFont, loadWeight, loadSubset } }
       ]
     }).compileComponents();
 
@@ -80,14 +101,15 @@ describe('FontPreviewComponent', () => {
     expect(documentEl()?.getAttribute('style')).toContain('"Open Sans", sans-serif');
   });
 
-  it('keeps the font name, back link and generate action in the sticky header', async () => {
+  it('keeps the font name, back link and download shortcut in the sticky header', async () => {
     await open('/fonts/roboto');
     const head = el().querySelector<HTMLElement>('header.preview-head');
 
     expect(head).toBeTruthy();
     expect(head?.querySelector('h1.family')?.textContent).toContain('Roboto');
     expect(head?.querySelector('a[href="/fonts"]')).toBeTruthy();
-    expect(Array.from(head!.querySelectorAll('button')).some(item => item.textContent?.includes('FONTS_PREVIEW.GENERATE'))).toBeTrue();
+    expect(Array.from(head!.querySelectorAll('button')).some(item => item.textContent?.includes('FONTS_PREVIEW.DOWNLOAD'))).toBeTrue();
+    expect(head?.querySelector('.category')?.textContent).toContain('Fontshare');
   });
 
   it('shows a not-found state for an unknown font id instead of a document', async () => {
@@ -169,6 +191,8 @@ describe('FontPreviewComponent', () => {
     expect(page.querySelector('.specimen-title')?.textContent).toContain('Roboto');
     expect(labels(page)).toEqual([
       'FONTS_PREVIEW.DETAILS.CATEGORY',
+      'FONTS_PREVIEW.DETAILS.SOURCE',
+      'FONTS_PREVIEW.DETAILS.LICENSE',
       'FONTS_PREVIEW.DETAILS.WEIGHTS',
       'FONTS_PREVIEW.DETAILS.SCRIPTS',
       'FONTS_PREVIEW.DETAILS.UPPERCASE',
@@ -177,6 +201,8 @@ describe('FontPreviewComponent', () => {
       'FONTS_PREVIEW.DETAILS.PUNCTUATION'
     ]);
     expect(page.querySelector('.fact dd')?.textContent).toContain('sans-serif');
+    expect(page.textContent).toContain('Fontshare');
+    expect(page.textContent).toContain('ITF Free Font License');
     expect(page.textContent).toContain('400, 700');
     expect(page.textContent).toContain('latin, cyrillic');
     expect(page.querySelector('.paragraph')?.textContent).toContain('FONTS_PREVIEW.SAMPLE.BODY');
@@ -198,10 +224,137 @@ describe('FontPreviewComponent', () => {
   it('leaves out weight and script details when the catalog has none for the family', async () => {
     await open('/fonts/lora');
 
-    expect(labels(specimen()!)).toEqual(['FONTS_PREVIEW.DETAILS.CATEGORY', 'FONTS_PREVIEW.DETAILS.UPPERCASE', 'FONTS_PREVIEW.DETAILS.LOWERCASE', 'FONTS_PREVIEW.DETAILS.NUMERALS', 'FONTS_PREVIEW.DETAILS.PUNCTUATION']);
+    expect(labels(specimen()!)).toEqual(['FONTS_PREVIEW.DETAILS.CATEGORY', 'FONTS_PREVIEW.DETAILS.SOURCE', 'FONTS_PREVIEW.DETAILS.UPPERCASE', 'FONTS_PREVIEW.DETAILS.LOWERCASE', 'FONTS_PREVIEW.DETAILS.NUMERALS', 'FONTS_PREVIEW.DETAILS.PUNCTUATION']);
     for (const page of designPages()) {
       expect(labels(page)).toEqual(['FONTS_PREVIEW.DETAILS.SIZE_SCALE']);
     }
+  });
+
+  const chip = (label: string) => Array.from(el().querySelectorAll<HTMLButtonElement>('.get-card .chips button, .get-card tui-segmented button')).find(item => item.textContent?.trim() === label);
+
+  it('offers style and format choices and a one-click download for a Google family', async () => {
+    await open('/fonts/open-sans');
+    expect(Array.from(el().querySelectorAll('.get-card .chips button')).map(item => item.textContent?.trim()))
+      .toEqual(jasmine.arrayContaining(['400', '700', '700 italic']));
+    expect(Array.from(el().querySelectorAll('.get-card tui-segmented button')).map(item => item.textContent?.trim()).slice(0, 2))
+      .toEqual(['.woff2', '.ttf']);
+    expect(chip('400')?.getAttribute('aria-pressed')).toBe('true');
+    expect(chip('700')?.getAttribute('aria-pressed')).toBe('false');
+    expect(el().querySelector<HTMLAnchorElement>('.get-card a[href^="https://fonts.google.com/specimen/Open+Sans"]')).toBeTruthy();
+  });
+
+  it('fetches the ticked styles from jsDelivr and zips several of them', async () => {
+    const fetched: string[] = [];
+    spyOn(window, 'fetch').and.callFake(async (input: RequestInfo | URL) => {
+      fetched.push(String(input));
+      return new Response(new Uint8Array([1, 2, 3]));
+    });
+    const blobs: Blob[] = [];
+    spyOn(URL, 'createObjectURL').and.callFake((blob: Blob | MediaSource) => {
+      blobs.push(blob as Blob);
+      return 'blob:test';
+    });
+    spyOn(HTMLAnchorElement.prototype, 'click');
+    await open('/fonts/open-sans');
+    chip('700')!.click();
+    chip('.ttf')!.click();
+    host.detectChanges();
+    const download = Array.from(el().querySelectorAll<HTMLButtonElement>('.get-actions button')).find(item => item.textContent?.includes('DOWNLOAD_ZIP'))!;
+    download.click();
+    for (let tries = 0; tries < 50 && !blobs.length; tries++) {
+      await new Promise(resolve => setTimeout(resolve));
+    }
+    expect(fetched.sort()).toEqual([
+      'https://cdn.jsdelivr.net/fontsource/fonts/open-sans@latest/latin-400-normal.ttf',
+      'https://cdn.jsdelivr.net/fontsource/fonts/open-sans@latest/latin-700-normal.ttf'
+    ]);
+    expect(blobs.length).toBe(1);
+    expect(blobs[0].type).toBe('application/zip');
+  });
+
+  it('shows an error message when a font file cannot be fetched', async () => {
+    spyOn(window, 'fetch').and.resolveTo(new Response('', { status: 404 }));
+    await open('/fonts/open-sans');
+    el().querySelector<HTMLButtonElement>('.get-actions button')!.click();
+    for (let tries = 0; tries < 50 && !el().querySelector('.get-card [aria-live]')?.textContent?.includes('ERROR'); tries++) {
+      await new Promise(resolve => setTimeout(resolve));
+      host.detectChanges();
+    }
+    expect(el().querySelector('.get-card [aria-live]')?.textContent).toContain('FONTS_PREVIEW.GET.ERROR');
+  });
+
+  it('sends Fontshare families to Fontshare instead of downloading files itself', async () => {
+    await open('/fonts/roboto');
+    expect(el().querySelector('.get-card .chips button.chip-button[aria-pressed]')?.textContent).not.toContain('400');
+    expect(el().querySelector<HTMLAnchorElement>('.get-card a[href="https://www.fontshare.com/fonts/roboto-demo"]')).toBeTruthy();
+    const snippetTabs = Array.from(el().querySelectorAll('.get-card .chips button')).map(item => item.textContent?.trim());
+    expect(snippetTabs.some(text => text?.includes('NPM'))).toBeFalse();
+    expect(el().querySelector('.snippet')?.textContent).toContain('https://api.fontshare.com/v2/css?f[]=roboto-demo@400,700');
+  });
+
+  it('lets you type your own text and change the size in the tester', async () => {
+    await open('/fonts/open-sans');
+    const input = el().querySelector<HTMLTextAreaElement>('.tester-input')!;
+    expect(input.style.fontFamily).toContain('Open Sans');
+    input.value = 'Hello';
+    input.dispatchEvent(new Event('input'));
+    const range = el().querySelector<HTMLInputElement>('.tester input[type="range"]')!;
+    range.value = '96';
+    range.dispatchEvent(new Event('input'));
+    host.detectChanges();
+    expect(input.value).toBe('Hello');
+    expect(input.style.fontSize).toBe('96px');
+  });
+
+  it('loads another weight when the tester weight changes, for downloadable families only', async () => {
+    await open('/fonts/open-sans');
+    const select = el().querySelector<HTMLSelectElement>('.tester .weight-select')!;
+    select.value = '700';
+    select.dispatchEvent(new Event('change'));
+    host.detectChanges();
+    await host.whenStable();
+    expect(loadWeight).toHaveBeenCalledWith(jasmine.objectContaining({ family: 'Open Sans' }), 700, undefined);
+    expect(el().querySelector<HTMLTextAreaElement>('.tester-input')!.style.fontWeight).toBe('700');
+  });
+
+  it('lets you check another language, loading its glyphs and setting the language tag', async () => {
+    await open('/fonts/open-sans');
+    const select = el().querySelector<HTMLSelectElement>('.tester .language-select')!;
+    expect(Array.from(select.options).map(option => option.textContent?.trim()).filter(Boolean))
+      .toEqual(['English (Latin)', 'Hindi (Devanagari)']);
+    select.selectedIndex = Array.from(select.options).findIndex(option => option.textContent?.includes('Hindi'));
+    select.dispatchEvent(new Event('change'));
+    host.detectChanges();
+    await host.whenStable();
+    host.detectChanges();
+    const input = el().querySelector<HTMLTextAreaElement>('.tester-input')!;
+    expect(input.getAttribute('lang')).toBe('hi');
+    expect(input.value).toContain('नमस्ते');
+    expect(loadSubset).toHaveBeenCalledWith(jasmine.objectContaining({ family: 'Open Sans' }), 'devanagari');
+  });
+
+  it('has no weight choice in the tester for a Fontshare family', async () => {
+    await open('/fonts/roboto');
+    expect(el().querySelector('.tester .weight-select')).toBeNull();
+  });
+
+  it('makes the family the project font and opens the kit', async () => {
+    localStorage.removeItem('project');
+    await open('/fonts/open-sans');
+    const navigate = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    Array.from(el().querySelectorAll<HTMLButtonElement>('header.preview-head button')).find(b => b.textContent?.includes('USE_IN_KIT'))!.click();
+    expect(JSON.parse(localStorage.getItem('project')!).font).toBe('Open Sans');
+    expect(navigate).toHaveBeenCalledWith('/kit');
+    localStorage.removeItem('project');
+  });
+
+  it('jumps to a page from the toolbar', async () => {
+    await open('/fonts/open-sans');
+    const target = pages()[1];
+    const scroll = spyOn(target, 'scrollIntoView');
+    Array.from(el().querySelectorAll<HTMLButtonElement>('.page-jump button'))[1].click();
+    expect(el().querySelectorAll('.page-jump button').length).toBe(FLYER_LAYOUTS.length + 1);
+    expect(scroll).toHaveBeenCalled();
   });
 
   /** Replaces matchMedia for the reduced-motion query only. Other queries keep the real browser answer. */

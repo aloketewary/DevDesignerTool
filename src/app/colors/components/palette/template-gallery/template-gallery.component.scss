@@ -11,6 +11,23 @@
   color: var(--c-text-primary);
 }
 
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.group-title {
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--tui-border-normal);
+  color: var(--tui-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 // Motion for the sample screens. They are separate components, so these rules reach them through ::ng-deep.
 // Colors ease when the palette or dark mode changes.
 :host ::ng-deep .preview,

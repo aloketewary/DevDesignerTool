@@ -1,3 +1,7 @@
+:host {
+  --page-max: 1600px;
+}
+
 .tool-nav {
   display: flex;
   flex-wrap: wrap;
