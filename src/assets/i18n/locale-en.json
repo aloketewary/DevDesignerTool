@@ -377,6 +377,17 @@
         },
         "TIME": {
             "NOW": "Now"
+        },
+        "DIFF": {
+            "LEGEND": "Line highlights",
+            "REMOVED": "Removed on the left",
+            "CHANGED": "Changed",
+            "ADDED": "Added on the right"
+        },
+        "PANE": {
+            "NAV": "Scroll JSON panes",
+            "PREV": "Show previous pane",
+            "NEXT": "Show next pane"
         }
     }
 }

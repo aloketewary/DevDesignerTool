@@ -65,4 +65,32 @@ describe('TextToolsComponent', () => {
     type('#text-right', '{"a":2}');
     expect(output()).toBe('changed $.a: 1 -> 2');
   });
+
+  it('puts the old, new and output panes in one horizontal track on the JSON tab', async () => {
+    await create('compare', 'json');
+    const panes = host().querySelectorAll('.io-track--panes > .io');
+    expect(panes.length).toBe(3);
+    expect(host().querySelector('.pane-nav')).not.toBeNull();
+  });
+
+  it('highlights the changed line in both compare panes', async () => {
+    await create('compare', 'json');
+    type('#text-input', 'x\ny');
+    type('#text-right', 'x\nz');
+    expect(host().querySelectorAll('.diff-line[data-kind="changed"]').length).toBe(2);
+    expect(host().querySelector('#text-input')!.closest('.diff-field')!.classList).toContain('diff-field--active');
+  });
+
+  it('puts input and output in the pane track on the text tools', async () => {
+    await create('separator');
+    expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(2);
+    expect(host().querySelector('.pane-nav')).not.toBeNull();
+    expect(host().querySelector('.diff-legend')).toBeNull();
+  });
+
+  it('shows only the output pane, with no arrows, for UUID', async () => {
+    await create('uuid');
+    expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(1);
+    expect(host().querySelector('.pane-nav')).toBeNull();
+  });
 });
