@@ -1,44 +1,11 @@
-<section class="hero">
-  <app-page-header
-    headingId="dashboard-title"
-    [eyebrow]="'DASHBOARD.EYEBROW' | translate"
-    [heading]="'DASHBOARD.TITLE' | translate"
-    [intro]="'DASHBOARD.INTRO' | translate"
-  />
-  <div class="finder" role="search">
-    <tui-textfield class="search">
-      <input
-        #searchInput
-        tuiInput
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-        [attr.aria-label]="'DASHBOARD.SEARCH' | translate"
-        [placeholder]="'DASHBOARD.SEARCH' | translate"
-        [value]="query()"
-        [attr.aria-controls]="matches().length ? 'dashboard-search-results' : null"
-        [attr.aria-activedescendant]="results()?.activeId() ?? null"
-        (focus)="globalSearch.warm()"
-        (input)="onQuery($any($event.target).value)"
-        (keydown)="onSearchKey($event)"
-      />
-    </tui-textfield>
-    <p class="results" aria-live="polite">
-      {{ 'DASHBOARD.RESULTS' | translate: { shown: visibleCards().length, total: total() } }}
-    </p>
-  </div>
-  @if (matches().length) {
-    <app-search-results
-      class="matches"
-      listId="dashboard-search-results"
-      [label]="'DASHBOARD.SEARCH' | translate"
-      [groups]="matches()"
-      (picked)="globalSearch.activate($event)"
-    />
-  }
-</section>
-
-@if (recent().length && !query()) {
+<app-page-header
+  class="hero"
+  headingId="dashboard-title"
+  [eyebrow]="'DASHBOARD.EYEBROW' | translate"
+  [heading]="'DASHBOARD.TITLE' | translate"
+  [intro]="'DASHBOARD.INTRO' | translate"
+/>
+@if (recent().length) {
   <section class="recent" aria-labelledby="recent-title">
     <h2 class="section-label" id="recent-title">{{ 'DASHBOARD.RECENT' | translate }}</h2>
     <ul class="recent-list">
@@ -55,25 +22,25 @@
   </section>
 }
 
-@if (visibleCards().length) {
+@if (cards().length) {
   <section class="cards" [attr.aria-label]="'DASHBOARD.SECTIONS' | translate">
-    @for (card of visibleCards(); track card.tab.href) {
+    @for (card of cards(); track card.tab.href) {
       <article tuiCardLarge class="card" [style.--i]="card.index" (pointermove)="spotlight($event)">
-        <header tuiHeader class="card-head">
-          <p class="index">{{ '0' + (card.index + 1) }}</p>
-          <h2 tuiTitle class="card-title">{{ card.tab.label | translate }}</h2>
+        <header class="card-head">
+          <span class="index">{{ '0' + (card.index + 1) }}</span>
+          <h2 class="card-title">
+            <a class="open" [routerLink]="'/' + card.tab.href">{{ card.tab.label | translate }}</a>
+          </h2>
           @if (card.pill.tone === 'warning') {
             <span tuiBadge size="s" appearance="warning">{{ card.pill.key | translate }}</span>
-          } @else {
-            <span class="ready"><span class="dot" aria-hidden="true"></span>{{ card.pill.key | translate }}</span>
           }
+          <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
         </header>
-
         @switch (card.preview.kind) {
           @case ('icons') {
             <figure class="specimen specimen-icons">
               <span class="glyphs">
-                @for (glyph of card.preview.glyphs; track glyph) {
+                @for (glyph of card.preview.glyphs?.slice(0, 5); track glyph) {
                   <span class="material-icons" aria-hidden="true">{{ glyph }}</span>
                 }
               </span>
@@ -155,31 +122,15 @@
         }
 
         <p class="description">{{ card.description | translate }}</p>
-
-        <footer class="card-foot">
-          <a
-            tuiButton
-            class="open"
-            appearance="primary"
-            size="m"
-            [iconStart]="card.icon"
-            [routerLink]="'/' + card.tab.href"
-            [attr.aria-label]="'DASHBOARD.OPEN_NAMED' | translate: { name: card.tab.label | translate }"
-          >
-            {{ 'DASHBOARD.OPEN' | translate }}
-          </a>
-          <kbd class="shortcut" aria-hidden="true">{{ card.shortcut }}</kbd>
-        </footer>
+        <tui-icon class="go" aria-hidden="true" icon="@tui.arrow-up-right" />
       </article>
     }
   </section>
-} @else if (!matches().length) {
+} @else {
   <app-state-message
     kind="empty"
-    [heading]="'DASHBOARD.NO_RESULTS.HEADING' | translate"
-    [description]="'DASHBOARD.NO_RESULTS.TEXT' | translate"
-    [actionLabel]="'DASHBOARD.NO_RESULTS.CLEAR' | translate"
-    (action)="clearQuery()"
+    [heading]="'DASHBOARD.NO_TOOLS.HEADING' | translate"
+    [description]="'DASHBOARD.NO_TOOLS.TEXT' | translate"
   />
 }
 

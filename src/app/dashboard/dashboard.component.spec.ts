@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { of } from 'rxjs';
+import { GlobalSearchService } from '../search/global-search.service';
 import { RecentSectionsService } from '../shared/services/recent-sections.service';
 import { UiService } from '../shared/services/ui.service';
 import { DashboardComponent } from './dashboard.component';
@@ -17,15 +18,7 @@ const tabs = [
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   const host = (): HTMLElement => fixture.nativeElement;
-  const cardLinks = (): string[] => Array.from(host().querySelectorAll('footer a'), a => a.getAttribute('href') ?? '');
-  const searchBox = (): HTMLInputElement => host().querySelector<HTMLInputElement>('input[type="search"]')!;
-
-  function type(value: string): void {
-    searchBox().value = value;
-    searchBox().dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-  }
-
+  const cardLinks = (): string[] => Array.from(host().querySelectorAll('.cards a.open'), a => a.getAttribute('href') ?? '');
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
@@ -54,8 +47,9 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
   });
 
-  it('renders one card per main section', () => {
-    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(4);
+  it('renders one card per main section except About', () => {
+    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(3);
+    expect(cardLinks()).not.toContain('/about');
   });
 
   it('has no figures strip, and lists recently opened sections as tiles to continue from', () => {
@@ -67,56 +61,53 @@ describe('DashboardComponent', () => {
     expect(tiles).toEqual(['/fonts', '/icons']);
   });
 
-  it('hides the recent tiles while a search is typed', () => {
-    TestBed.inject(RecentSectionsService).recent.set(['fonts']);
-    fixture.detectChanges();
-    type('font');
-    expect(host().querySelector('.recent')).toBeNull();
+  it('makes the whole card one link, numbers the cards, and drops the redundant Ready status', () => {
+    const first = host().querySelector('article[tuiCardLarge]')!;
+    expect(first.querySelectorAll('a').length).toBe(1);
+    expect(first.querySelector('.shortcut')?.textContent?.trim()).toBe('1');
+    expect(first.querySelector('.index')?.textContent?.trim()).toBe('01');
+    expect(first.querySelector('.ready')).toBeNull();
+    expect(first.querySelector('button')).toBeNull();
+  });
+
+  it('opens a card with its number key', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '2', cancelable: true }));
+    expect(navigate).toHaveBeenCalledWith('/fonts');
   });
 
   it('links each card to its section', () => {
-    expect(cardLinks()).toEqual(['/icons', '/fonts', '/colors', '/about']);
+    expect(cardLinks()).toEqual(['/icons', '/fonts', '/colors']);
   });
 
-  it('filters the cards as the user types', () => {
-    type('font');
-    expect(cardLinks()).toEqual(['/fonts']);
-    expect(host().querySelector('.results')?.getAttribute('aria-live')).toBe('polite');
+  it('has no search field of its own, because the header search covers every tool', () => {
+    expect(host().querySelector('input')).toBeNull();
+    expect(host().querySelector('[role="search"]')).toBeNull();
   });
 
-  it('shows an empty state with a way to clear the search', () => {
-    type('zzz-no-match');
-    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(0);
-    expect(host().querySelector('app-state-message')).toBeTruthy();
-
-    host().querySelector<HTMLButtonElement>('app-state-message button')?.click();
-    fixture.detectChanges();
-    expect(searchBox().value).toBe('');
-    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(4);
+  it('opens the global search from the slash key, but not while typing in a field', () => {
+    const open = spyOn(TestBed.inject(GlobalSearchService), 'open');
+    const field = document.createElement('input');
+    document.body.appendChild(field);
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true }));
+    expect(open).not.toHaveBeenCalled();
+    field.remove();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', cancelable: true }));
+    expect(open).toHaveBeenCalledWith('all');
   });
 
-  it('lists matching icons and fonts under the search box without the empty state', async () => {
-    searchBox().dispatchEvent(new Event('focus'));
-    await fixture.whenStable();
-    type('arrow');
-    expect(host().querySelectorAll('article[tuiCardLarge]').length).toBe(0);
-    expect(host().querySelector('app-state-message')).toBeNull();
-    expect(Array.from(host().querySelectorAll('[role="option"] .title'), el => el.textContent)).toEqual(['arrow-up']);
-    type('roboto');
-    expect(Array.from(host().querySelectorAll('[role="option"] .title'), el => el.textContent)).toEqual(['Roboto']);
-  });
-
-  it('opens the highlighted match with the arrow and Enter keys', async () => {
-    searchBox().dispatchEvent(new Event('focus'));
-    await fixture.whenStable();
-    type('arrow');
-    searchBox().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true }));
-    fixture.detectChanges();
-    expect(searchBox().getAttribute('aria-activedescendant')).toBe('dashboard-search-results-0');
-  });
-
-  it('focuses the search field when the slash key is pressed outside an input', () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: '/' }));
-    expect(document.activeElement).toBe(searchBox());
+  it('shows an empty state when the tool list cannot be loaded', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [DashboardComponent],
+      providers: [
+        provideRouter([]), provideTranslateService(), provideTaiga(),
+        { provide: UiService, useValue: { getMainTabs: () => of([]), getAppStats: () => of(null) } }
+      ]
+    });
+    const empty = TestBed.createComponent(DashboardComponent);
+    empty.detectChanges();
+    expect(empty.nativeElement.querySelector('app-state-message')).not.toBeNull();
+    expect(empty.nativeElement.querySelectorAll('article[tuiCardLarge]').length).toBe(0);
   });
 });

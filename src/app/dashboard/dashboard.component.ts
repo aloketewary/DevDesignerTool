@@ -1,17 +1,16 @@
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TuiButton, TuiIcon, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { TuiIcon } from '@taiga-ui/core';
 import { TuiBadge } from '@taiga-ui/kit';
-import { TuiCardLarge, TuiHeader } from '@taiga-ui/layout';
+import { TuiCardLarge } from '@taiga-ui/layout';
 import { catchError, of } from 'rxjs';
 import { PageHeaderComponent } from '../shared/components/page-header/page-header.component';
 import { StateMessageComponent } from '../shared/components/state-message/state-message.component';
 import { AppStats } from '../shared/model/app-stats';
 import { MainTabs } from '../shared/model/main-tabs';
 import { GlobalSearchService } from '../search/global-search.service';
-import { SearchResultsComponent } from '../search/search-results.component';
 import { RecentSectionsService } from '../shared/services/recent-sections.service';
 import { UiService } from '../shared/services/ui.service';
 
@@ -62,6 +61,8 @@ const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
 };
 
 const FALLBACK_META: ScreenMeta = { icon: '@tui.layout-grid', description: '' };
+/** Sections that stay in the sidebar but do not get a card. */
+const HIDDEN_CARD = 'about';
 const READY: StatusPill = { key: 'DASHBOARD.PILL.READY', tone: 'positive' };
 const NO_PREVIEW: Preview = { kind: 'none' };
 const ARROW_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
@@ -78,28 +79,19 @@ const format = (value: number): string => value.toLocaleString('en-US');
   imports: [
     PageHeaderComponent,
     RouterLink,
-    SearchResultsComponent,
     StateMessageComponent,
     TranslatePipe,
     TuiBadge,
-    TuiButton,
     TuiCardLarge,
-    TuiHeader,
-    TuiIcon,
-    TuiInput,
-    TuiTextfield,
-    TuiTitle
+    TuiIcon
   ]
 })
 export class DashboardComponent {
   private readonly uiService = inject(UiService);
   private readonly router = inject(Router);
-  private readonly translate = inject(TranslateService);
   private readonly recentSections = inject(RecentSectionsService);
   protected readonly globalSearch = inject(GlobalSearchService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
-  protected readonly results = viewChild(SearchResultsComponent);
 
   private readonly tabs = toSignal(
     this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),
@@ -112,13 +104,11 @@ export class DashboardComponent {
     { initialValue: null as AppStats | null }
   );
 
-  /** Raw search text as typed. Cards are filtered against its trimmed, lowercase form. */
-  protected readonly query = signal('');
 
 
   protected readonly cards = computed<DashboardCard[]>(() => {
     const s = this.stats();
-    return this.tabs().map((tab, index) => {
+    return this.tabs().filter(tab => tab.href !== HIDDEN_CARD).map((tab, index) => {
       const meta = SCREEN_META[tab.href] ?? FALLBACK_META;
       return {
         tab,
@@ -131,22 +121,6 @@ export class DashboardComponent {
       };
     });
   });
-
-  /** Cards whose translated label or description contains the search text. Shortcuts keep their original numbers. */
-  protected readonly visibleCards = computed<DashboardCard[]>(() => {
-    const needle = this.query().trim().toLowerCase();
-    const all = this.cards();
-    if (!needle) {
-      return all;
-    }
-    return all.filter(card => this.searchText(card).includes(needle));
-  });
-
-  /** Icons, fonts and colors that match the search text. Tools are already filtered as cards below. */
-  protected readonly matches = computed(() =>
-    this.globalSearch.search('all', this.query()).filter(group => group.id === 'icons' || group.id === 'fonts' || group.id === 'colors')
-  );
-  protected readonly total = computed(() => this.cards().length);
 
   /** Most recently opened sections that exist as cards, most recent first. */
   protected readonly recent = computed(() => {
@@ -166,7 +140,7 @@ export class DashboardComponent {
 
     if (event.key === '/' && !typing) {
       event.preventDefault();
-      this.searchInput().nativeElement.focus();
+      this.globalSearch.open('all');
       return;
     }
     if (typing) {
@@ -186,46 +160,12 @@ export class DashboardComponent {
     }
   }
 
-  protected onQuery(value: string): void {
-    this.query.set(value);
-  }
-  protected onSearchKey(event: KeyboardEvent): void {
-    if (this.results()?.handleKey(event)) {
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      this.openFirst();
-    } else if (event.key === 'Escape') {
-      this.clearQuery();
-    }
-  }
-
-  /** Enter in the search field opens the first visible tool. */
-  protected openFirst(): void {
-    const first = this.visibleCards()[0];
-    if (first) {
-      void this.router.navigateByUrl(`/${first.tab.href}`);
-    }
-  }
-
-  protected clearQuery(): void {
-    this.query.set('');
-    this.searchInput().nativeElement.focus();
-  }
-
   /** Moves the card's light spot to the pointer. CSS draws the glow from these two variables. */
   protected spotlight(event: PointerEvent): void {
     const card = event.currentTarget as HTMLElement;
     const rect = card.getBoundingClientRect();
     card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
     card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
-  }
-
-  private searchText(card: DashboardCard): string {
-    const label = this.translate.instant(card.tab.label);
-    const description = card.description ? this.translate.instant(card.description) : '';
-    return `${label} ${description} ${card.tab.href}`.toLowerCase();
   }
 
   /**

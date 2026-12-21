@@ -153,13 +153,44 @@ export class IconComponent {
   });
   /** Concept keys picked for comparison, capped at two. Kept across searches so different concepts can be compared. */
   readonly comparedKeys = signal<readonly string[]>([]);
+  /** Two entry IDs picked for a side-by-side view, set by "compare" on a related icon. */
+  private readonly compareIds = signal<readonly string[]>([]);
+  /**
+   * The two entries shown side by side, or an empty list. Entries picked from related icons win; otherwise the two
+   * concepts compared from the results are resolved to one entry each, preferring the browsed collection.
+   */
+  readonly comparedEntries = computed<CatalogEntry[]>(() => {
+    const pool = this.readyEntries();
+    const ids = this.compareIds();
+    if (ids.length === 2) {
+      const pair = ids.map(id => pool.find(entry => entry.id === id));
+      if (pair.every(entry => !!entry)) return pair as CatalogEntry[];
+    }
+    const keys = this.comparedKeys();
+    if (keys.length === 2) {
+      const preferred = this.selectedCatalogId();
+      const pair = keys.map(key => {
+        const matches = pool.filter(entry => normalizeIconName(entry.name) === key);
+        return matches.find(entry => entry.collectionId === preferred) ?? matches[0];
+      });
+      if (pair.every(entry => !!entry)) return pair;
+    }
+    return [];
+  });
+  readonly isComparing = computed(() => this.comparedEntries().length === 2);
+  /** What the detail column shows: the comparison when there is one, else the selected entry. */
+  readonly detailEntries = computed<CatalogEntry[]>(() => {
+    if (this.isComparing()) return this.comparedEntries();
+    const selected = this.selectedEntry();
+    return selected ? [selected] : [];
+  });
   readonly selectedEntry = computed<CatalogEntry | null>(() => {
     const id = this.selectedEntryId();
     return (id && this.readyEntries().find(entry => entry.id === id)) || null;
   });
   /** Every ready entry, for finding the selected icon's same-name icons in the other collections. */
   protected readonly relatedPool = this.readyEntries;
-  readonly sheetOptions = computed(() => ({ label: this.selectedEntry()?.name ?? '' }));
+  readonly sheetOptions = computed(() => ({ label: this.detailEntries().map(entry => entry.name).join(' vs ') }));
 
   /** Only a ready or failed collection can be chosen; loading and unavailable ones are not actionable. */
   canSelect(collection: CollectionState): boolean {
@@ -198,6 +229,7 @@ export class IconComponent {
   }
 
   selectEntry(entry: CatalogEntry): void {
+    this.clearComparison();
     const next = this.selectedEntry()?.id !== entry.id ? entry.id : null;
     this.selectedEntryId.set(next);
     if (next && this.isSmallDevice()) {
@@ -206,11 +238,27 @@ export class IconComponent {
   }
   /** Shows an icon picked from the selected icon's relatives. It may belong to a collection other than the one being browsed. */
   pickRelated(entry: CatalogEntry): void {
+    this.clearComparison();
     this.selectedEntryId.set(entry.id);
+  }
+
+  /** Shows the selected icon and a related one side by side. */
+  compareWith(entry: CatalogEntry): void {
+    const base = this.selectedEntry();
+    if (!base || base.id === entry.id) return;
+    this.comparedKeys.set([]);
+    this.compareIds.set([base.id, entry.id]);
+  }
+
+  /** Leaves the side-by-side view, whichever way it was started. */
+  clearComparison(): void {
+    this.compareIds.set([]);
+    this.comparedKeys.set([]);
   }
 
   /** Opens a concept card: marks it selected and shows one of its entries, preferring the selected collection's. */
   selectConcept(match: ConceptMatch): void {
+    this.clearComparison();
     if (this.selectedConceptKey() === match.key) {
       this.selectedConceptKey.set(null);
       this.selectedEntryId.set(null);

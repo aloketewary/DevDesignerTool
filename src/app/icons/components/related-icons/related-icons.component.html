@@ -6,7 +6,7 @@
   @if (relations().same.length) {
     <ul class="rows">
       @for (item of relations().same; track item.id) {
-        <li>
+        <li class="item">
           <button type="button" class="row" [attr.title]="item.ligature" (click)="picked.emit(item)"
             [attr.aria-label]="'ICONS.RELATED.PICK' | translate: { name: item.name, collection: item.collectionName }">
             <span class="stage"><app-icon-glyph [entry]="item" [size]="28" /></span>
@@ -15,6 +15,10 @@
               <span class="collection">{{ item.collectionName }}</span>
             </span>
           </button>
+          <button tuiIconButton type="button" appearance="flat" size="s" iconStart="@tui.git-compare" class="compare"
+            [attr.aria-label]="'ICONS.RELATED.COMPARE' | translate: { name: item.name, collection: item.collectionName, other: entry().name }"
+            [title]="'ICONS.RELATED.COMPARE_SHORT' | translate"
+            (click)="compared.emit(item)"></button>
         </li>
       }
     </ul>
@@ -30,7 +34,7 @@
     </h3>
     <ul class="rows">
       @for (item of relations().related; track item.id) {
-        <li>
+        <li class="item">
           <button type="button" class="row" [attr.title]="item.ligature" (click)="picked.emit(item)"
             [attr.aria-label]="'ICONS.RELATED.PICK' | translate: { name: item.name, collection: item.collectionName }">
             <span class="stage"><app-icon-glyph [entry]="item" [size]="28" /></span>
@@ -39,6 +43,10 @@
               <span class="collection">{{ item.collectionName }}</span>
             </span>
           </button>
+          <button tuiIconButton type="button" appearance="flat" size="s" iconStart="@tui.git-compare" class="compare"
+            [attr.aria-label]="'ICONS.RELATED.COMPARE' | translate: { name: item.name, collection: item.collectionName, other: entry().name }"
+            [title]="'ICONS.RELATED.COMPARE_SHORT' | translate"
+            (click)="compared.emit(item)"></button>
         </li>
       }
     </ul>

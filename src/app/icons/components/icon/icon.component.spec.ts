@@ -417,8 +417,62 @@ describe('IconComponent', () => {
     (host().querySelector('app-related-icons .row') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(component.selectedEntry()?.id).toBe('material-outlined:home');
-    expect(host().querySelector('.details-title')?.textContent).toBe('home');
+    expect(host().querySelector('.details-title')?.textContent?.trim()).toBe('home');
     expect(names()).toContain('home');
+  });
+
+  it('shows the selected icon and a related one side by side with their copy formats and previews, and closes the comparison', async () => {
+    const outlined = state({ id: 'material-outlined', name: 'Material Outlined', entries: [entry('material-outlined', 'home')] });
+    await create({ states: [material, outlined] });
+    component.selectEntry(material.entries[0]);
+    fixture.detectChanges();
+    (host().querySelector('app-related-icons button.compare') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.isComparing()).toBeTrue();
+    expect(host().querySelector('.details-col')?.classList).toContain('comparing');
+    expect(host().querySelectorAll('app-icon-detail-panel .entry-column').length).toBe(2);
+    expect(host().querySelectorAll('app-sample-contexts').length).toBe(2);
+    expect(host().querySelectorAll('app-copy-formats').length).toBe(2);
+    expect(host().querySelector('app-related-icons')).toBeNull();
+    expect(host().querySelector('.details-title')?.textContent?.trim()).toBe('home vs home');
+    (host().querySelector('.details-head button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(component.isComparing()).toBeFalse();
+    expect(host().querySelectorAll('app-icon-detail-panel .entry-column').length).toBe(1);
+  });
+
+  it('compares the two concepts picked with the compare toggle, preferring the browsed collection', async () => {
+    const lucide = state({ id: 'lucide', name: 'Lucide', entries: [entry('lucide', 'home'), entry('lucide', 'camera')] });
+    await create({ states: [material, lucide] });
+    component.searchVal.set('o');
+    fixture.detectChanges();
+    const key = (name: string) => ({ key: name, entries: [], isCrossCollection: false });
+    component.toggleCompare(key('home'));
+    expect(component.isComparing()).toBeFalse();
+    component.toggleCompare(key('camera'));
+    fixture.detectChanges();
+    expect(component.comparedEntries().map(item => item.id)).toEqual(['material-filled:home', 'lucide:camera']);
+    expect(host().querySelectorAll('app-icon-detail-panel .entry-column').length).toBe(2);
+  });
+
+  it('leaves the comparison when another icon is selected', async () => {
+    const outlined = state({ id: 'material-outlined', name: 'Material Outlined', entries: [entry('material-outlined', 'home')] });
+    await create({ states: [material, outlined] });
+    component.selectEntry(material.entries[0]);
+    component.compareWith(outlined.entries[0]);
+    expect(component.isComparing()).toBeTrue();
+    component.selectEntry(material.entries[1]);
+    expect(component.isComparing()).toBeFalse();
+    expect(component.selectedEntry()?.id).toBe('material-filled:search');
+  });
+
+  it('ignores a comparison with the icon that is already selected, and with nothing selected', async () => {
+    await create();
+    component.compareWith(material.entries[0]);
+    expect(component.isComparing()).toBeFalse();
+    component.selectEntry(material.entries[0]);
+    component.compareWith(material.entries[0]);
+    expect(component.isComparing()).toBeFalse();
   });
 
   it('shows a details panel for the selected entry, clears it when selected again, and resets on collection change', async () => {

@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTaiga } from '@taiga-ui/core';
 import { CatalogEntry } from '../../models/catalog';
 import { RelatedIconsComponent } from './related-icons.component';
 
@@ -22,12 +23,13 @@ const all = [
 
 @Component({
   imports: [RelatedIconsComponent],
-  template: '<app-related-icons [entry]="entry()" [entries]="entries" (picked)="picked.push($event)" />'
+  template: '<app-related-icons [entry]="entry()" [entries]="entries" (picked)="picked.push($event)" (compared)="compared.push($event)" />'
 })
 class HostComponent {
   entry = signal(selected);
   entries = all;
   picked: CatalogEntry[] = [];
+  compared: CatalogEntry[] = [];
 }
 
 describe('RelatedIconsComponent', () => {
@@ -36,7 +38,7 @@ describe('RelatedIconsComponent', () => {
   const rows = (index: number) => Array.from(el().querySelectorAll('ul.rows')[index]?.querySelectorAll('.row') ?? []);
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideTranslateService()] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideTaiga(), provideTranslateService()] }).compileComponents();
     TestBed.inject(TranslateService).setTranslation('en', {
       ICONS: { RELATED: { PICK: 'Show {{name}} from {{collection}}', NONE: 'Nothing else with this name.' } }
     });
@@ -60,6 +62,15 @@ describe('RelatedIconsComponent', () => {
     expect(row.getAttribute('aria-label')).toBe('Show brand-amazon from Tabler Icons');
     row.click();
     expect(fixture.componentInstance.picked.map(item => item.id)).toEqual(['tabler:brand-amazon']);
+  });
+
+  it('gives every row a compare button that emits the entry without picking it', () => {
+    const buttons = Array.from(el().querySelectorAll<HTMLButtonElement>('button.compare'));
+    expect(buttons.length).toBe(3);
+    buttons[1].click();
+    expect(fixture.componentInstance.compared.map(item => item.id)).toEqual(['tabler:brand-amazon']);
+    expect(fixture.componentInstance.picked).toEqual([]);
+    expect(buttons[1].getAttribute('aria-label')).toBeTruthy();
   });
 
   it('says so when no other library has the name, and drops the similar group', () => {

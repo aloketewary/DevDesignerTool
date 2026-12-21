@@ -30,7 +30,7 @@
     "DASHBOARD": {
         "EYEBROW": "Workspace / Overview",
         "SECTIONS": "Tools",
-        "HINT": "Press / to search, Ctrl or ⌘ K to search from any screen, a tool's number to open it, or the arrow keys to move between tools",
+        "HINT": "Press / or Ctrl or ⌘ K to search, a tool's number to open it, or the arrow keys to move between tools",
         "RECENT": "Continue where you left off",
         "PREVIEW": {
             "ICONS": "{{count}} icons across {{libraries}} libraries",
@@ -43,13 +43,6 @@
             "KIT": "Colors, a font and a Tailwind config in one download",
             "JSON": "Format, minify and compare two documents",
             "TEXT": "Separate, encode, clean and hash text"
-        },
-        "SEARCH": "Search icons, fonts, colors and tools",
-        "RESULTS": "{{shown}} of {{total}} tools",
-        "NO_RESULTS": {
-            "HEADING": "No tools match your search",
-            "TEXT": "Try a shorter word, such as icon, font, color or prompt.",
-            "CLEAR": "Clear search"
         },
         "PILL": {
             "READY": "Ready",
@@ -69,6 +62,10 @@
             "KIT": "Generate colors, a font and a Tailwind config for your project, and download them as one kit.",
             "TEXT": "Separate lists, encode and decode text, format JSON, clean lines, generate UUIDs and hash text.",
             "JSON": "Format and minify JSON, and compare two documents to list every difference by path."
+        },
+        "NO_TOOLS": {
+            "HEADING": "No tools to show",
+            "TEXT": "The list of tools could not be loaded. Reload the page to try again."
         }
     },
     "COLORS": {
@@ -246,7 +243,9 @@
             "NAME_MATCH": "Name match only. Matching names do not mean the icons share a meaning.",
             "NAME": "Name",
             "LIBRARY": "Library",
-            "COLLECTION": "Collection"
+            "COLLECTION": "Collection",
+            "CLOSE_COMPARISON": "Close comparison",
+            "VERSUS": "{{first}} vs {{second}}"
         },
         "COLLECTIONS": {
             "LABEL": "Collections",
@@ -290,7 +289,9 @@
             "SIMILAR": "Similar names",
             "PICK": "Show {{name}} from {{collection}}",
             "NOTE": "Same name once style words such as outline or brand are ignored. A name match does not mean the icons share a meaning.",
-            "NONE": "No icon with this name in the other libraries."
+            "NONE": "No icon with this name in the other libraries.",
+            "COMPARE": "Compare {{other}} with {{name}} from {{collection}}",
+            "COMPARE_SHORT": "Compare side by side"
         },
         "BROWSE": {
             "POPULAR": "Popular"

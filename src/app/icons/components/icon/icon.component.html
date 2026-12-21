@@ -161,15 +161,26 @@
             }
           }
         </div>
-        @let detail = selectedEntry();
-        @if (!isSmallDevice() && detail) {
-          <aside class="details-col" [attr.aria-label]="'ICONS.DETAIL.ARIA' | translate">
+        @let shown = detailEntries();
+        @if (!isSmallDevice() && shown.length) {
+          <aside class="details-col" [class.comparing]="isComparing()" [attr.aria-label]="'ICONS.DETAIL.ARIA' | translate">
             <header class="details-head">
-              <span class="details-title">{{detail.name}}</span>
-              <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x"
-                [attr.aria-label]="'ICONS.DETAIL.CLOSE' | translate" (click)="selectEntry(detail)"></button>
+              <span class="details-title">
+                @if (isComparing()) {
+                  {{'ICONS.DETAIL.VERSUS' | translate: { first: shown[0].name, second: shown[1].name } }}
+                } @else {
+                  {{shown[0].name}}
+                }
+              </span>
+              @if (isComparing()) {
+                <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x"
+                  [attr.aria-label]="'ICONS.DETAIL.CLOSE_COMPARISON' | translate" (click)="clearComparison()"></button>
+              } @else {
+                <button tuiIconButton type="button" appearance="flat" iconStart="@tui.x"
+                  [attr.aria-label]="'ICONS.DETAIL.CLOSE' | translate" (click)="selectEntry(shown[0])"></button>
+              }
             </header>
-            <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: detail }" />
+            <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: shown }" />
           </aside>
         }
       }
@@ -177,18 +188,20 @@
   </div>
 </div>
 
-<ng-template #detailBody let-detail>
-  <app-icon-detail-panel [entries]="[detail]" [samplesTemplate]="detailExtras" [copyTemplate]="detailCopy" />
+<ng-template #detailBody let-entries>
+  <app-icon-detail-panel [entries]="entries" [samplesTemplate]="detailExtras" [copyTemplate]="detailCopy" />
 </ng-template>
 <ng-template #detailExtras let-entry>
-  <app-related-icons [entry]="entry" [entries]="relatedPool()" (picked)="pickRelated($event)" />
+  @if (!isComparing()) {
+    <app-related-icons [entry]="entry" [entries]="relatedPool()" (picked)="pickRelated($event)" (compared)="compareWith($event)" />
+  }
   <app-sample-contexts [entry]="entry" />
 </ng-template>
 <ng-template #detailCopy let-entry>
   <app-copy-formats [entry]="entry" />
 </ng-template>
 <ng-template [tuiSheetDialog]="sheetOpen()" (tuiSheetDialogChange)="sheetOpen.set($event)" [tuiSheetDialogOptions]="sheetOptions()">
-  @if (selectedEntry(); as sheetEntry) {
-    <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: sheetEntry }" />
+  @if (detailEntries().length) {
+    <ng-container *ngTemplateOutlet="detailBody; context: { $implicit: detailEntries() }" />
   }
 </ng-template>

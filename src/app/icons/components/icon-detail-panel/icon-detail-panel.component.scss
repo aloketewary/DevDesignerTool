@@ -1,6 +1,7 @@
 :host {
   display: block;
   min-width: 0;
+  container-type: inline-size;
 }
 .detail-panel {
   display: grid;
@@ -88,5 +89,12 @@
   .meta-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+}
+
+/* Two columns need room: on a narrow panel (the mobile sheet) they stack. */
+@container (max-width: 480px) {
+  .comparison .entry-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -32,6 +32,7 @@
 }
 .details-col {
   flex: 0 0 360px;
+  transition: flex-basis var(--app-motion-standard) ease;
   max-height: calc(100vh - 80px);
   overflow-y: auto;
   padding-inline-end: 2px;
@@ -143,12 +144,10 @@
   line-height: 1.4;
 }
 .collection-reason {
-  display: -webkit-box;
+  /* Three lines at most; the full reason is in the title tooltip. */
+  max-block-size: 4.2em;
   overflow: hidden;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
 }
 .collection-status {
   flex: none;
@@ -317,12 +316,20 @@
   min-width: 220px;
 }
 
+@media (min-width: 1200px) {
+  .details-col.comparing {
+    flex-basis: 600px;
+  }
+}
 @media (max-width: 1199.98px) {
   .side-col {
     flex-basis: 208px;
   }
   .details-col {
     flex-basis: 320px;
+  }
+  .details-col.comparing {
+    flex-basis: 480px;
   }
 }
 @media (max-width: 959.98px) {
@@ -338,6 +345,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .icon-pack__icon,
+  .details-col,
   .collection-choice {
     transform: none !important;
     transition: none !important;
