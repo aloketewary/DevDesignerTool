@@ -3,7 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { Constants } from '../class/constants';
 
-/** "<page> | Dev Designer Tool", or the site name alone when the route has no title. A title that already names the site is used as is. */
+/** "<page> | Dev Designer Tool", or the site name alone when the route has no title. */
 export function pageTitle(page: string | undefined): string {
   if (!page) {
     return Constants.SITE_NAME;

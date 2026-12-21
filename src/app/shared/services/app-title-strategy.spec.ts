@@ -18,4 +18,16 @@ describe('AppTitleStrategy', () => {
     await TestBed.inject(Router).navigateByUrl('/colors');
     expect(TestBed.inject(Title).getTitle()).toBe('Colors | Dev Designer Tool');
   });
+
+  it('uses a route title that already names the site as is', async () => {
+    const title = 'Dev Designer Tool – Free Icons, Google Fonts & Color Tools';
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', title, component: BlankComponent }]),
+        { provide: TitleStrategy, useExisting: AppTitleStrategy }
+      ]
+    });
+    await TestBed.inject(Router).navigateByUrl('/');
+    expect(TestBed.inject(Title).getTitle()).toBe(title);
+  });
 });

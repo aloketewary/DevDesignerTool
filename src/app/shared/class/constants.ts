@@ -9,5 +9,5 @@ export class Constants {
     public static SITE_URL = 'https://aloketewary.github.io/DevDesignerTool';
     public static SITE_NAME = 'Dev Designer Tool';
     /** Fallback meta description for routes without their own. Keep in sync with the tag in index.html. */
-    public static DEFAULT_DESCRIPTION = 'Free browser tools for app developers: browse icons and Google Fonts, inspect and generate colors, and copy them into code.';
+    public static DEFAULT_DESCRIPTION = 'DevDesignerTool by aloketewary: free browser tools for icons, Google Fonts, a color inspector, contrast checker and Material palettes for app developers.';
 }
