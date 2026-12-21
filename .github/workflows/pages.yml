@@ -24,6 +24,11 @@ jobs:
         run: yarn install --frozen-lockfile --ignore-scripts
       - name: Production build
         run: yarn build --base-href "/${{ github.event.repository.name }}/"
+      - name: Verify SEO files
+        run: |
+          command -v xmllint >/dev/null || { sudo apt-get update && sudo apt-get install -y libxml2-utils; }
+          node scripts/verify-seo.mjs dist/DevDesignerTool/browser
+          xmllint --noout dist/DevDesignerTool/browser/sitemap.xml
       - name: Prepare SPA fallback
         run: cp dist/DevDesignerTool/browser/index.html dist/DevDesignerTool/browser/404.html
       - name: Configure Pages

@@ -1,17 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/icons</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/fonts</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/colors/inspector</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/colors/contrast</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/colors/generator</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/colors/material</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/palette</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/prompt</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/kit</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/about</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/about/terms</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/about/privacy</loc></url>
-  <url><loc>https://aloketewary.github.io/DevDesignerTool/about/licence</loc></url>
+  <url>
+    <loc>https://aloketewary.github.io/DevDesignerTool/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>1.0</priority>
+  </url>
 </urlset>

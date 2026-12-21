@@ -5,7 +5,10 @@ import { Constants } from '../class/constants';
 
 /** "<page> | Dev Designer Tool", or the site name alone when the route has no title. */
 export function pageTitle(page: string | undefined): string {
-  return page ? `${page} | ${Constants.SITE_NAME}` : Constants.SITE_NAME;
+  if (!page) {
+    return Constants.SITE_NAME;
+  }
+  return page.includes(Constants.SITE_NAME) ? page : `${page} | ${Constants.SITE_NAME}`;
 }
 
 /** Sets the document title to "<page> | Dev Designer Tool" from each route's `title`. */
