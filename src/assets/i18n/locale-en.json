@@ -628,7 +628,10 @@
             "gradient": "Gradient",
             "fluid": "Fluid type",
             "grid": "CSS Grid",
-            "flex": "Flexbox"
+            "flex": "Flexbox",
+            "units": "px, rem, em",
+            "viewport": "Viewport and DPI",
+            "aspect": "Aspect ratio"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -958,6 +961,7 @@
             "AI": "AI",
             "CSS": "CSS",
             "LAYOUT": "Layout and type",
+            "UNITS": "Units and sizes",
             "CONVERT": "Convert"
         },
         "JSON_PAGE": {
@@ -1058,7 +1062,10 @@
             "GRADIENT": "CSS gradient generator",
             "FLUID": "Fluid typography clamp() calculator",
             "GRID": "CSS Grid generator",
-            "FLEX": "Flexbox playground and generator"
+            "FLEX": "Flexbox playground and generator",
+            "UNITS": "px to rem and em converter",
+            "VIEWPORT": "Viewport units and DPI calculator",
+            "ASPECT": "Aspect ratio calculator"
         }
     },
     "NAV": {

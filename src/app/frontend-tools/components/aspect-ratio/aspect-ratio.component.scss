@@ -1,0 +1,35 @@
+@use '../tool';
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+
+.sizes {
+  inline-size: 100%;
+  min-inline-size: 16rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sizes th,
+.sizes td {
+  padding: 0.4rem 0.75rem;
+  text-align: start;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sizes thead th {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.sizes tbody tr + tr {
+  border-block-start: 1px solid var(--tui-border-normal);
+}

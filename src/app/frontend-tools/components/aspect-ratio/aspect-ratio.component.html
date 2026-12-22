@@ -1,0 +1,81 @@
+<app-page-header
+  headingId="aspect-title"
+  eyebrow="Frontend"
+  heading="Aspect ratio"
+  intro="Reduce a width and height to a ratio, find the nearest common one, scale a size along it, and copy the CSS or Tailwind class. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="aspect-title">
+  <div class="options">
+    <label class="option">
+      <span class="option-label">Width (px)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" step="any" inputmode="decimal" [ngModel]="width()" (ngModelChange)="set('width', $event)" />
+      </tui-textfield>
+    </label>
+    <label class="option">
+      <span class="option-label">Height (px)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" step="any" inputmode="decimal" [ngModel]="height()" (ngModelChange)="set('height', $event)" />
+      </tui-textfield>
+    </label>
+    <label class="option">
+      <span class="option-label">Or type a ratio</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput autocomplete="off" placeholder="5:2" [attr.aria-invalid]="ratioInvalid()" [ngModel]="ratioText()" (ngModelChange)="typeRatio($event)" />
+      </tui-textfield>
+    </label>
+  </div>
+  @if (ratioInvalid()) {
+    <p class="error" role="alert">Write the ratio as 16:9, 16/9, 16 x 9 or a decimal such as 1.78.</p>
+  }
+  <app-choice-group label="Common ratios (keeps the width)" [options]="ratioChoices" [value]="chosen()" (valueChange)="useRatio($event)" />
+
+  @if (ratio(); as r) {
+    <div class="tiles">
+      <app-copy-tile label="Ratio" [value]="r.w + ':' + r.h" />
+      <app-copy-tile label="Decimal" [value]="number(r.w / r.h)" />
+      @if (common(); as match) {
+        <app-copy-tile [label]="match.difference === 0 ? 'Common ratio' : 'Nearest common ratio'" [value]="match.ratio.label" />
+      }
+    </div>
+    @if (common(); as match) {
+      <p class="status">{{ match.ratio.label }} is used for {{ match.ratio.use.toLowerCase() }}.@if (match.difference > 0) { This size is {{ number(match.difference) }}% away from it.}</p>
+    }
+
+    <div class="two">
+      <label class="option">
+        <span class="option-label">Scale to width (px)</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" min="0" step="any" inputmode="decimal" [ngModel]="scaleWidth()" (ngModelChange)="set('scaleWidth', $event)" />
+        </tui-textfield>
+        <span class="status" role="status">Height: {{ scaledHeight() }}px</span>
+      </label>
+      <label class="option">
+        <span class="option-label">Scale to height (px)</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" min="0" step="any" inputmode="decimal" [ngModel]="scaleHeight()" (ngModelChange)="set('scaleHeight', $event)" />
+        </tui-textfield>
+        <span class="status" role="status">Width: {{ scaledWidth() }}px</span>
+      </label>
+    </div>
+
+    <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+    <p class="note">For browsers without <code>aspect-ratio</code>, give the box <code>padding-top: {{ padding() }}%</code> and no height, and position the content inside it.</p>
+
+    <div class="scroll" tabindex="0" role="region" aria-label="Sizes at this ratio">
+      <table class="sizes">
+        <thead>
+          <tr><th scope="col">Width</th><th scope="col">Height</th></tr>
+        </thead>
+        <tbody>
+          @for (row of table(); track row.width) {
+            <tr><th scope="row">{{ row.width }}px</th><td>{{ row.height }}px</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="error" role="alert">Width and height must be numbers above 0.</p>
+  }
+</section>

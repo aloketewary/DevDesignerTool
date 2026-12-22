@@ -1,0 +1,90 @@
+<app-page-header
+  headingId="viewport-title"
+  eyebrow="Frontend"
+  heading="Viewport and DPI"
+  intro="Convert px to vw, vh, vmin and vmax for a viewport, work out pixel density and the CSS size of a screen, and find how many pixels a print size needs. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="viewport-title">
+  <section class="block" aria-labelledby="viewport-units">
+    <h2 id="viewport-units" class="block-title">Viewport units</h2>
+    <div class="options">
+      @for (field of viewFields; track field.key) {
+        <label class="option">
+          <span class="option-label">{{ field.label }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput type="number" inputmode="decimal" [step]="field.step" [ngModel]="value(field.key)" (ngModelChange)="set(field.key, $event)" />
+          </tui-textfield>
+        </label>
+      }
+    </div>
+    <app-choice-group label="Value is in" [options]="unitChoices" [value]="from()" (valueChange)="setFrom($event)" />
+    @if (viewport()) {
+      <div class="tiles">
+        @for (unit of units; track unit) {
+          <app-copy-tile [label]="unit" [value]="viewportValue(unit)" />
+        }
+      </div>
+      <p class="status">1vw is 1% of the viewport width and 1vh is 1% of its height. vmin and vmax use the shorter and the longer side. On phones dvh, svh and lvh follow the address bar, so they differ from vh by the bar's height.</p>
+    } @else {
+      <p class="error" role="alert">{{ noViewport }}</p>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="viewport-density">
+    <h2 id="viewport-density" class="block-title">Screen density</h2>
+    <div class="options">
+      @for (field of deviceFields; track field.key) {
+        <label class="option">
+          <span class="option-label">{{ field.label }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput type="number" inputmode="decimal" [step]="field.step" [ngModel]="value(field.key)" (ngModelChange)="set(field.key, $event)" />
+          </tui-textfield>
+        </label>
+      }
+    </div>
+    <div class="tiles">
+      @if (screen().ppi; as ppi) {
+        <app-copy-tile label="Pixels per inch" [value]="number(ppi)" />
+      }
+      @if (screen().css; as css) {
+        <app-copy-tile label="CSS viewport" [value]="css.width + ' x ' + css.height" />
+      }
+      @if (screen().density; as density) {
+        <app-copy-tile label="Android bucket" [value]="density.android + ' (' + density.androidScale + 'x)'" />
+        @if (density.ios) {
+          <app-copy-tile label="iOS image scale" [value]="density.ios" />
+        }
+      }
+    </div>
+    @if (!screen().ppi && !screen().css) {
+      <p class="error" role="alert">Sizes, diagonal and pixel ratio must be numbers above 0.</p>
+    } @else {
+      <p class="status">CSS viewport is the screen size in device pixels divided by the pixel ratio. A ratio between two Android buckets shows the nearest one.</p>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="viewport-print">
+    <h2 id="viewport-print" class="block-title">Print size</h2>
+    <app-choice-group label="Paper" [options]="paperChoices" [value]="paperId()" (valueChange)="setPaper($event)" />
+    <div class="options">
+      @for (field of printFields; track field.key) {
+        <label class="option">
+          <span class="option-label">{{ field.label }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput type="number" inputmode="decimal" [step]="field.step" [ngModel]="value(field.key)" (ngModelChange)="set(field.key, $event)" />
+          </tui-textfield>
+        </label>
+      }
+    </div>
+    @if (print(); as size) {
+      <div class="tiles">
+        <app-copy-tile label="Pixels needed" [value]="size.width + ' x ' + size.height" />
+        <app-copy-tile label="Size in inches" [value]="size.widthInches + ' x ' + size.heightInches" />
+      </div>
+      <p class="status">Images for print are usually 300 DPI. 150 DPI is enough for large posters seen from a distance. A CSS inch is always 96px, whatever the screen.</p>
+    } @else {
+      <p class="error" role="alert">Width, height and resolution must be numbers above 0.</p>
+    }
+  </section>
+</section>

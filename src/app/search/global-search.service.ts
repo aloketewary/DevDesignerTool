@@ -59,6 +59,9 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'frontend-fluid', labelKey: 'SEARCH.DEST.FLUID', url: '/frontend/fluid', icon: '@tui.a-large-small', section: 'frontend', keywords: 'css clamp fluid typography responsive font size scale vw rem utopia' },
   { id: 'frontend-grid', labelKey: 'SEARCH.DEST.GRID', url: '/frontend/grid', icon: '@tui.layout-grid', section: 'frontend', keywords: 'css grid layout columns rows template areas gap span auto-fit minmax responsive tailwind' },
   { id: 'frontend-flex', labelKey: 'SEARCH.DEST.FLEX', url: '/frontend/flex', icon: '@tui.columns-3', section: 'frontend', keywords: 'css flexbox flex layout justify align items wrap direction grow shrink basis gap tailwind' },
+  { id: 'frontend-units', labelKey: 'SEARCH.DEST.UNITS', url: '/frontend/units', icon: '@tui.ruler', section: 'frontend', keywords: 'px rem em pt percent convert pixels root font size base 16 css converter' },
+  { id: 'frontend-viewport', labelKey: 'SEARCH.DEST.VIEWPORT', url: '/frontend/viewport', icon: '@tui.monitor-smartphone', section: 'frontend', keywords: 'vw vh vmin vmax dvh viewport units dpi ppi pixel density dpr retina android ios print resolution a4 300' },
+  { id: 'frontend-aspect', labelKey: 'SEARCH.DEST.ASPECT', url: '/frontend/aspect', icon: '@tui.proportions', section: 'frontend', keywords: 'aspect ratio 16:9 4:3 1:1 resize scale width height video image css aspect-ratio padding hack' },
   { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
   { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];

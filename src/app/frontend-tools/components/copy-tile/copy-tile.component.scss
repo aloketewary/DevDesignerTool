@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.tile {
+  display: grid;
+  gap: 0.25rem;
+  inline-size: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tile:hover {
+  border-color: var(--tui-border-focus);
+}
+
+.tile-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.tile-value {
+  overflow-wrap: anywhere;
+  font-family: var(--brand-mono);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}

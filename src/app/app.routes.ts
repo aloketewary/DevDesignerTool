@@ -100,6 +100,24 @@ export const routes: Routes = [
     loadComponent: () => import('./frontend-tools/components/flexbox/flexbox.component').then(m => m.FlexboxComponent)
   },
   {
+    path: 'frontend/units',
+    title: toolPage('units').title,
+    data: { description: toolPage('units').description },
+    loadComponent: () => import('./frontend-tools/components/units/units.component').then(m => m.UnitsComponent)
+  },
+  {
+    path: 'frontend/viewport',
+    title: toolPage('viewport').title,
+    data: { description: toolPage('viewport').description },
+    loadComponent: () => import('./frontend-tools/components/viewport/viewport.component').then(m => m.ViewportComponent)
+  },
+  {
+    path: 'frontend/aspect',
+    title: toolPage('aspect').title,
+    data: { description: toolPage('aspect').description },
+    loadComponent: () => import('./frontend-tools/components/aspect-ratio/aspect-ratio.component').then(m => m.AspectRatioComponent)
+  },
+  {
     path: 'frontend/fluid',
     title: toolPage('fluid').title,
     data: { description: toolPage('fluid').description },
