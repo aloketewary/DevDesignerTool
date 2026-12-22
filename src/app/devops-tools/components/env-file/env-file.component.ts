@@ -4,6 +4,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { ChoiceGroupComponent, ChoiceOption } from '../../../frontend-tools/components/choice-group/choice-group.component';
 import { CodeOutputComponent } from '../../../frontend-tools/components/code-output/code-output.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { receiveInput } from '../../../shared/services/tool-input.service';
 import { addMissing, compareEnv, DEFAULT_ENV_OPTIONS, EnvFormatOptions, formatEnv, parseEnv } from '../../utils/env-file';
 
 type Mode = 'format' | 'compare';
@@ -84,6 +85,13 @@ export class EnvFileComponent {
     const { missing, extra, empty } = this.diff();
     return missing.length === 0 && extra.length === 0 && empty.length === 0;
   });
+
+  constructor() {
+    receiveInput(() => '/devops/env', incoming => {
+      this.mode.set('format');
+      this.input.set(incoming.text);
+    });
+  }
 
   protected pickMode(id: string): void {
     this.mode.set(id as Mode);

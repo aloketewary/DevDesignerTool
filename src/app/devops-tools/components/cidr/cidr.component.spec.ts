@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
+import { ToolInputService } from '../../../shared/services/tool-input.service';
 import { CidrComponent } from './cidr.component';
 
 describe('CidrComponent', () => {
@@ -98,5 +99,16 @@ describe('CidrComponent', () => {
     expect(statuses()).toContain('192.168.2.1 is not inside 192.168.1.0/24.');
     await type('Address to check', '::1');
     expect(alerts()).toEqual(['::1 is an IPv6 address, but the range is IPv4.']);
+  });
+
+  it('takes text sent from a suggestion, and starts the split again', async () => {
+    await type('New prefix length', '28');
+    TestBed.inject(ToolInputService).send('/devops/cidr', { text: '10.0.0.0/8' });
+    TestBed.tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(tiles()[1]).toBe('Network 10.0.0.0');
+    expect(host().querySelector<HTMLInputElement>('input[tuiInput]')?.value).toBe('10.0.0.0/8');
+    expect(statuses().some(text => text?.startsWith('4 subnets of /10'))).toBeTrue();
   });
 });

@@ -63,6 +63,11 @@ export class GlobalSearchComponent {
     }
   }
 
+  /** Remembers what was pasted, with its line breaks, so the search can offer the tool that fits it. */
+  protected onPaste(event: ClipboardEvent): void {
+    void this.search.setPasted(event.clipboardData?.getData('text/plain') ?? '');
+  }
+
   protected onInput(value: string): void {
     this.search.query.set(value);
   }

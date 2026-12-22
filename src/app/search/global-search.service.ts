@@ -9,10 +9,13 @@ import { FontsData } from '../fonts/models/fonts-data';
 import { MainTabs } from '../shared/model/main-tabs';
 import { sectionOf } from '../shared/services/recent-sections.service';
 import { ThemeService } from '../shared/services/theme.service';
+import { PasteHintService } from '../shared/services/paste-hint.service';
+import { ToolInputService } from '../shared/services/tool-input.service';
 import { ToolShortcutsService } from '../shared/services/tool-shortcuts.service';
 import { UiService } from '../shared/services/ui.service';
 import { sectionIcon } from '../shared/utils/section-icons';
-import { ToolRef } from '../shared/utils/tool-nav';
+import type { Detection } from '../shared/utils/detect-input';
+import { ToolRef, toolRef } from '../shared/utils/tool-nav';
 import { rankMatches } from './search-ranking';
 import { IconSearchIndex, SearchGroup, SearchResult, SearchScope } from './search.model';
 
@@ -56,6 +59,9 @@ export const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'ai-prompt', labelKey: 'SEARCH.DEST.PROMPT', url: '/ai/prompt', icon: '@tui.sparkles', section: 'ai', keywords: 'ai prompt builder chatgpt claude copilot assistant request' },
   { id: 'ai-structured', labelKey: 'SEARCH.DEST.STRUCTURED', url: '/ai/structured', icon: '@tui.file-json', section: 'ai', keywords: 'structured output json schema function calling tool use response format openai anthropic gemini validate reply' },
   { id: 'ai-context', labelKey: 'SEARCH.DEST.CONTEXT', url: '/ai/context', icon: '@tui.gauge', section: 'ai', keywords: 'context window limit fit tokens room reply max length gpt claude gemini' },
+  { id: 'ai-mcp', labelKey: 'SEARCH.DEST.MCP', url: '/ai/mcp', icon: '@tui.plug', section: 'ai', keywords: 'mcp model context protocol tool schema builder function calling declaration openai anthropic claude gemini inputschema input_schema parameters server tools' },
+  { id: 'ai-window', labelKey: 'SEARCH.DEST.WINDOW', url: '/ai/window', icon: '@tui.chart-bar-stacked', section: 'ai', keywords: 'context window visualizer stacked bar system prompt rag chunks tool definitions chat history limit truncation pricing tier long prompt gpt claude gemini' },
+  { id: 'ai-chunks', labelKey: 'SEARCH.DEST.CHUNKS', url: '/ai/chunks', icon: '@tui.scissors', section: 'ai', keywords: 'rag chunking chunk size overlap splitter text splitter langchain retrieval embeddings vector split document characters words tokens' },
   { id: 'ai-tokens', labelKey: 'SEARCH.DEST.TOKENS', url: '/ai/tokens', icon: '@tui.coins', section: 'ai', keywords: 'token count counter tokenizer cost price pricing estimate openai gpt claude anthropic gemini llm prompt context window api budget' },
   { id: 'frontend-shadow', labelKey: 'SEARCH.DEST.SHADOW', url: '/frontend/shadow', icon: '@tui.layers', section: 'frontend', keywords: 'css box shadow drop elevation glow inset layered tailwind' },
   { id: 'frontend-radius', labelKey: 'SEARCH.DEST.RADIUS', url: '/frontend/radius', icon: '@tui.square-round-corner', section: 'frontend', keywords: 'css border radius rounded corners pill circle blob elliptical tailwind' },
@@ -94,10 +100,15 @@ export class GlobalSearchService {
   private readonly translate = inject(TranslateService);
   private readonly theme = inject(ThemeService);
   private readonly shortcuts = inject(ToolShortcutsService);
+  private readonly toolInput = inject(ToolInputService);
+  private readonly pasteHints = inject(PasteHintService);
 
   readonly isOpen = signal(false);
   readonly scope = signal<SearchScope>('all');
   readonly query = signal('');
+  /** The text last pasted into the field, as the clipboard held it. The field itself flattens line breaks. */
+  readonly pasted = signal('');
+  private readonly pastedDetections = signal<readonly Detection[]>([]);
 
   private readonly wanted = signal(false);
   private readonly tabs = toSignal(
@@ -131,8 +142,22 @@ export class GlobalSearchService {
   open(scope?: SearchScope): void {
     this.scope.set(scope ?? scopeForUrl(this.router.url));
     this.query.set('');
+    this.setPasted('');
     this.warm();
     this.isOpen.set(true);
+  }
+
+  /** Remembers the text pasted into the field and, once the detector has loaded, the tools that fit it. */
+  async setPasted(text: string): Promise<void> {
+    this.pasted.set(text);
+    this.pastedDetections.set([]);
+    if (!text.trim()) {
+      return;
+    }
+    const { detectInput } = await this.pasteHints.loadDetector();
+    if (this.pasted() === text) {
+      this.pastedDetections.set(detectInput(text));
+    }
   }
 
   close(): void {
@@ -153,6 +178,9 @@ export class GlobalSearchService {
     if (result.action === 'toggle-theme') {
       this.theme.toggle();
     } else if (result.url) {
+      if (result.handoff) {
+        this.toolInput.send(result.url, result.handoff);
+      }
       void this.router.navigate([result.url], {
         queryParams: result.queryParams,
         queryParamsHandling: result.merge ? 'merge' : undefined
@@ -167,7 +195,31 @@ export class GlobalSearchService {
   search(scope: SearchScope, query: string): SearchGroup[] {
     const term = query.trim();
     const groups = term ? this.matchGroups(scope, term) : this.idleGroups(scope);
-    return groups.filter(group => group.results.length > 0);
+    const detected = this.detectedGroup(scope, term);
+    return [...(detected ? [detected] : []), ...groups].filter(group => group.results.length > 0);
+  }
+
+  /**
+   * The tools that fit text pasted into the field, while the field still holds that text. The field drops line
+   * breaks, so the two are compared without whitespace. Colors are left out: the Colors group already offers them.
+   */
+  private detectedGroup(scope: SearchScope, term: string): SearchGroup | null {
+    const pasted = this.pasted();
+    if (scope !== 'all' || !pasted || pasted.replace(/\s+/g, '') !== term.replace(/\s+/g, '')) {
+      return null;
+    }
+    const results = this.pastedDetections()
+      .filter(item => !item.queryParams)
+      .map<SearchResult>(item => ({
+        id: `detected:${item.path}`,
+        group: 'detected',
+        title: this.translate.instant('DETECT.OPEN_IN', { tool: this.translate.instant(item.labelKey) }),
+        detail: this.translate.instant(`DETECT.KIND.${item.kind}`),
+        icon: toolRef(item.path)?.icon ?? '@tui.sparkles',
+        url: item.path,
+        handoff: { text: item.text ?? pasted, direction: item.direction },
+      }));
+    return { id: 'detected', label: 'DETECT.GROUP', results };
   }
 
   private matchGroups(scope: SearchScope, term: string): SearchGroup[] {

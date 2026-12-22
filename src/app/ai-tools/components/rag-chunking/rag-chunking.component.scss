@@ -1,0 +1,141 @@
+@use '../../../frontend-tools/components/tool';
+
+:host {
+  --chunk-0: hsl(35 90% 55% / 0.32);
+  --chunk-1: hsl(150 60% 45% / 0.32);
+  --chunk-2: hsl(210 85% 60% / 0.32);
+  --chunk-3: hsl(280 65% 65% / 0.32);
+  --chunk-4: hsl(340 80% 60% / 0.32);
+  --chunk-5: hsl(180 65% 42% / 0.32);
+}
+
+.io,
+.settings {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.settings {
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.text-area {
+  block-size: 12rem;
+}
+
+.options {
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem));
+}
+
+.doc {
+  max-block-size: 28rem;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  font-family: var(--brand-mono);
+  font-size: 0.85rem;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.doc:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 1px;
+}
+
+.seg {
+  background: var(--tone-a);
+  box-decoration-break: clone;
+}
+
+/* Text in two or more chunks alternates their tints in stripes, and is underlined so color is not the only cue. */
+.seg--overlap {
+  background: repeating-linear-gradient(135deg, var(--tone-a) 0 5px, var(--tone-b) 5px 10px);
+  border-block-end: 2px dashed var(--tui-text-secondary);
+}
+
+.seg--start::before {
+  content: attr(data-chunk);
+  margin-inline-end: 0.25rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--tui-background-neutral-2);
+  font-size: 0.65rem;
+  font-weight: 600;
+  vertical-align: 0.15rem;
+  color: var(--tui-text-primary);
+}
+
+.chunks {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chunk {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+
+.chunk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.chunk-index {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.75rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 6px;
+  background: var(--tone-a);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chunk-meta {
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-text-secondary);
+}
+
+.flag {
+  font-size: 0.75rem;
+  color: var(--tui-text-secondary);
+}
+
+.flag--warn {
+  color: var(--tui-status-warning);
+}
+
+.chunk-text {
+  max-block-size: 10rem;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--brand-mono);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  justify-self: start;
+}

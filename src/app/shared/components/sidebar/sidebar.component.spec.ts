@@ -57,7 +57,7 @@ describe('SidebarComponent', () => {
   });
   it('lists the AI tools directly under the AI caption, with no parent to unfold', () => {
     const links = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href')).filter(href => href?.startsWith('/ai/'));
-    expect(links).toEqual(['/ai/prompt', '/ai/structured', '/ai/tokens', '/ai/context']);
+    expect(links).toEqual(['/ai/prompt', '/ai/structured', '/ai/mcp', '/ai/tokens', '/ai/context', '/ai/window', '/ai/chunks']);
     const parents = Array.from(el().querySelectorAll('button[tuiAsideItem]')).filter(node => node.textContent?.includes('MAIN.TABS.ai'));
     expect(parents.length).toBe(0);
   });

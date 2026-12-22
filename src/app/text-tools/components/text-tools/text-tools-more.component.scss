@@ -103,3 +103,31 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.send-menu {
+  min-inline-size: 14rem;
+  max-block-size: 22rem;
+}
+
+.send-heading {
+  display: block;
+  padding: 0.5rem 0.75rem 0.25rem;
+  font-family: var(--brand-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+.send-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  inline-size: 100%;
+}
+
+.send-meta {
+  font-size: 0.75rem;
+  color: var(--tui-text-secondary);
+}

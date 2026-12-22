@@ -5,6 +5,7 @@ import { ChoiceGroupComponent, ChoiceOption } from '../../../frontend-tools/comp
 import { CodeOutputComponent } from '../../../frontend-tools/components/code-output/code-output.component';
 import { CopyTileComponent } from '../../../frontend-tools/components/copy-tile/copy-tile.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { receiveInput } from '../../../shared/services/tool-input.service';
 import { Cidr, cidrInfo, CidrInfo, describeCount, parseCidr, rangeContains, splitCidr, SplitResult } from '../../utils/cidr';
 
 const EXAMPLES: readonly ChoiceOption[] = ['192.168.1.0/24', '10.0.0.0/8', '172.16.0.0/12', '203.0.113.0/27', '2001:db8::/32', 'fe80::/10']
@@ -120,6 +121,13 @@ export class CidrComponent {
       return { inside: null, error: (error as Error).message };
     }
   });
+
+  constructor() {
+    receiveInput(() => '/devops/cidr', incoming => {
+      this.text.set(incoming.text);
+      this.splitPrefix.set(null);
+    });
+  }
 
   protected setSplit(value: unknown): void {
     this.splitPrefix.set(value === null || value === '' ? null : Number(value));

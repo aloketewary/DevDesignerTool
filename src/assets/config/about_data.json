@@ -1,5 +1,21 @@
 [
     {
+        "logDate": "Wed Dec 23 2026 06:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "AI TOOLS"
+        },
+        "description": "Three new tools in the AI section. Tool schema builder defines a tool's name, description and parameters in a form, including nested objects, arrays and lists of allowed values, and copies them as MCP tools, OpenAI functions (with an optional strict mode), Anthropic tools or Gemini function declarations. Notes list what a provider needed changed. Context window stacks your system prompt, tool definitions, RAG chunks and chat history as colored bars against the window of each model you pick, and warns when a request is nearly full, leaves no room for the reply, goes over the window, or crosses into a long-prompt price rate. RAG chunking splits a pasted document by characters, words or tokens with your chunk size and overlap, highlights each chunk and the text that repeats between chunks, and flags chunks that start in the middle of a word or a sentence. Both run in your browser."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 05:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "SMART PASTE"
+        },
+        "description": "Paste something and the app suggests the tool that fits it. Paste a token anywhere on a page and a small prompt offers the JWT decoder. Paste into a tool's input and a banner offers a better match. Paste into the Cmd or Ctrl and K search and the matching tool is the first result, so paste then Enter opens it. It recognises JWTs, JSON and OpenAPI specs, Base64, URLs, cURL and docker run commands, cron expressions, SQL, colors, Unix timestamps, file permissions, .env files, IP ranges and SVG. The text is handed over in memory only and never stored, put in an address or sent anywhere."
+    },
+    {
         "logDate": "Wed Dec 23 2026 04:00:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",

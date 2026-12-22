@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
+import { ToolInputService } from '../../../shared/services/tool-input.service';
 import { DockerComposeComponent } from './docker-compose.component';
 
 describe('DockerComposeComponent', () => {
@@ -63,5 +64,14 @@ describe('DockerComposeComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(code()).toContain('image: nginx:1.27-alpine');
+  });
+
+  it('takes a command sent from a suggestion', async () => {
+    TestBed.inject(ToolInputService).send('/devops/docker', { text: 'docker run -p 5432:5432 postgres:16' });
+    TestBed.tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(code()).toBe('services:\n  postgres:\n    image: postgres:16\n    ports:\n      - "5432:5432"\n');
+    expect(host().querySelector<HTMLTextAreaElement>('#docker-input')?.value).toBe('docker run -p 5432:5432 postgres:16');
   });
 });

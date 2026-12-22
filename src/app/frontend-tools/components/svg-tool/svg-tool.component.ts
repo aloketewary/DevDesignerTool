@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiSlider, TuiTextfield } from '@taiga-ui/core';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { receiveInput } from '../../../shared/services/tool-input.service';
 import { formatBytes } from '../../utils/data-uri';
 import { DEFAULT_SVG_OPTIONS, optimizeSvg, SAMPLE_SVG, SvgOptions } from '../../utils/svg-optimize';
 import { componentName, svgToBase64Uri, svgToCssBackground, svgToDataUri, svgToJsx } from '../../utils/svg-encode';
@@ -95,6 +96,12 @@ export class SvgToolComponent {
     }
   });
   protected readonly componentLabel = computed(() => componentName(this.name()));
+
+  constructor() {
+    receiveInput(() => '/frontend/svg', incoming => {
+      this.input.set(incoming.text);
+    });
+  }
 
   protected setToggle(key: Toggle): void {
     this.options.update(current => ({ ...current, [key]: !current[key] }));

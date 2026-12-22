@@ -7,7 +7,7 @@ describe('tool navigation', () => {
     expect(text.length).toBe(15);
     expect(text).not.toContain('tokens');
     expect(new Set(text).size).toBe(text.length);
-    expect(toolIds('ai')).toEqual(['prompt', 'structured', 'tokens', 'context']);
+    expect(toolIds('ai')).toEqual(['prompt', 'structured', 'mcp', 'tokens', 'context', 'window', 'chunks']);
     expect(toolIds('frontend')).toEqual(['shadow', 'radius', 'gradient', 'grid', 'flex', 'fluid', 'units', 'viewport', 'aspect', 'svg', 'image']);
     expect(toolIds('devops')).toEqual(['cidr', 'docker', 'env', 'http']);
     expect(toolIds('json')).toEqual(['format', 'compare', 'schema', 'openapi', 'yaml', 'code', 'mock']);
@@ -36,7 +36,7 @@ describe('tool navigation', () => {
 
   it('lists the AI tools straight under the AI group, with their own pages', () => {
     expect(FLAT_MENUS).toEqual(['ai']);
-    expect(TOOL_MENUS['ai'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/ai/prompt', '/ai/structured', '/ai/tokens', '/ai/context']);
+    expect(TOOL_MENUS['ai'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/ai/prompt', '/ai/structured', '/ai/mcp', '/ai/tokens', '/ai/context', '/ai/window', '/ai/chunks']);
   });
 
   it('lists the Frontend tools under an expandable parent, with their own pages', () => {

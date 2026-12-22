@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
+import { ToolInputService } from '../../../shared/services/tool-input.service';
 import { EnvFileComponent } from './env-file.component';
 
 describe('EnvFileComponent', () => {
@@ -109,5 +110,15 @@ describe('EnvFileComponent', () => {
       await type('env-example', 'A=1\nbad line');
       expect(host().querySelector('[role="alert"]')?.textContent).toContain('.env.example line 2: Expected KEY=value');
     });
+  });
+
+  it('takes a file sent from a suggestion and switches to the formatter', async () => {
+    mode('Compare with .env.example');
+    TestBed.inject(ToolInputService).send('/devops/env', { text: 'B = 2\nA=1' });
+    TestBed.tick();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(host().querySelector('#env-input')).not.toBeNull();
+    expect(code()).toBe('B=2\nA=1');
   });
 });

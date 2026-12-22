@@ -46,7 +46,10 @@ export const TOOL_ICONS: Readonly<Record<string, string>> = {
   openapi: '@tui.file-check',
   prompt: '@tui.sparkles',
   structured: '@tui.file-json',
+  mcp: '@tui.plug',
   context: '@tui.gauge',
+  window: '@tui.chart-bar-stacked',
+  chunks: '@tui.scissors',
   shadow: '@tui.layers',
   radius: '@tui.square-round-corner',
   gradient: '@tui.blend',
@@ -78,7 +81,7 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
     { labelKey: 'TEXT.GROUP.GENERATE', tools: ['mock'] },
   ],
   ai: [
-    { labelKey: 'TEXT.GROUP.AI', tools: ['prompt', 'structured', 'tokens', 'context'] },
+    { labelKey: 'TEXT.GROUP.AI', tools: ['prompt', 'structured', 'mcp', 'tokens', 'context', 'window', 'chunks'] },
   ],
   frontend: [
     { labelKey: 'TEXT.GROUP.CSS', tools: ['shadow', 'radius', 'gradient'] },

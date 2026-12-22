@@ -1,0 +1,21 @@
+<div class="hint" role="status">
+  <tui-icon class="icon" icon="@tui.sparkles" aria-hidden="true" />
+  <span class="message">{{ 'DETECT.LOOKS_LIKE' | translate: { kind: (('DETECT.KIND.' + kind()) | translate) } }}</span>
+  <span class="choices">
+    @for (detection of hint().detections; track detection.path; let first = $first) {
+      <button tuiButton type="button" size="s" [appearance]="first ? 'primary' : 'outline'" (click)="open.emit(detection)">
+        {{ 'DETECT.OPEN_IN' | translate: { tool: (detection.labelKey | translate) } }}
+      </button>
+    }
+  </span>
+  <button
+    tuiIconButton
+    type="button"
+    appearance="flat"
+    size="s"
+    iconStart="@tui.x"
+    [attr.aria-label]="'DETECT.DISMISS' | translate"
+    [title]="'DETECT.DISMISS' | translate"
+    (click)="dismiss.emit()"
+  ></button>
+</div>

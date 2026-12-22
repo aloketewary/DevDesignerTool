@@ -81,7 +81,7 @@
             "KIT": "Get colors, a font and a Tailwind config in one download.",
             "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
             "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages.",
-            "AI": "Build prompts, count tokens and cost, check context fit and shape structured output.",
+            "AI": "Build prompts, count tokens and cost, check context fit, see a context window filled, preview RAG chunks, build tool schemas and shape structured output.",
             "FRONTEND": "CSS generators, SVG and image encoders, and unit converters for frontend work.",
             "DEVOPS": "Subnet calculator, docker run to Compose converter, .env formatter and an HTTP status code and header reference for DevOps work."
         },
@@ -551,6 +551,11 @@
         "OUTPUT": "Output",
         "COPY": "Copy",
         "USE_OUTPUT": "Use output as input",
+        "SEND": {
+            "LABEL": "Send to",
+            "FITS": "Fits this output",
+            "ALL": "All tools"
+        },
         "CLEAR": "Clear",
         "JSON_MODE": "JSON mode",
         "JSON": {
@@ -627,6 +632,9 @@
             "prompt": "Prompt builder",
             "structured": "Structured output",
             "context": "Context fit",
+            "mcp": "Tool schema builder",
+            "window": "Context window",
+            "chunks": "RAG chunking",
             "shadow": "Box shadow",
             "radius": "Border radius",
             "gradient": "Gradient",
@@ -1074,6 +1082,9 @@
             "PROMPT": "AI prompt builder",
             "STRUCTURED": "Structured output schema for OpenAI, Anthropic and Gemini",
             "CONTEXT": "Context window fit checker for GPT, Claude and Gemini",
+            "MCP": "MCP and function calling tool schema builder for OpenAI, Anthropic and Gemini",
+            "WINDOW": "Context window visualizer: system prompt, RAG chunks, tools and history",
+            "CHUNKS": "RAG chunking visualizer: chunk size and overlap",
             "SHADOW": "CSS box-shadow generator",
             "RADIUS": "CSS border-radius generator",
             "GRADIENT": "CSS gradient generator",
@@ -1089,6 +1100,33 @@
             "DOCKER": "docker run to Compose converter",
             "ENV": ".env formatter and compare",
             "HTTP": "HTTP status codes and headers"
+        }
+    },
+    "DETECT": {
+        "LOOKS_LIKE": "Looks like {{kind}}.",
+        "OPEN_IN": "Open in {{tool}}",
+        "DISMISS": "Dismiss",
+        "GROUP": "Detected",
+        "KIND": {
+            "jwt": "a JWT",
+            "json": "JSON",
+            "openapi": "an OpenAPI spec",
+            "base64": "Base64",
+            "urlencoded": "URL-encoded text",
+            "url": "a URL",
+            "curl": "a cURL command",
+            "timestamp": "a Unix timestamp",
+            "isotime": "a date and time",
+            "cron": "a cron expression",
+            "sql": "an SQL query",
+            "color": "a color",
+            "number": "a number in hex, binary or octal",
+            "chmod": "file permissions",
+            "docker": "a docker run command",
+            "env": "a .env file",
+            "cidr": "an IP range",
+            "ip": "an IP address",
+            "svg": "an SVG"
         }
     },
     "NAV": {

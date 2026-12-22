@@ -114,3 +114,18 @@ export async function loadCounter(): Promise<CountTokens> {
   // Text such as "<|endoftext|>" is counted as the characters it is made of, not rejected.
   return text => countTokens(text, { allowedSpecial: new Set(), disallowedSpecial: new Set() });
 }
+
+/** The o200k_base encoder and decoder, for tools that need the tokens themselves and not only their number. */
+export interface Encoder {
+  readonly encode: (text: string) => number[];
+  readonly decode: (tokens: readonly number[]) => string;
+}
+
+/** Loads the same vocabulary as `loadCounter`, so a page that uses both downloads it once. */
+export async function loadEncoder(): Promise<Encoder> {
+  const { encode, decode } = await import('gpt-tokenizer/encoding/o200k_base');
+  return {
+    encode: text => encode(text, { allowedSpecial: new Set(), disallowedSpecial: new Set() }),
+    decode: tokens => decode(tokens as number[]),
+  };
+}

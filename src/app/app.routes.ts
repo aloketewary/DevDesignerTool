@@ -68,6 +68,24 @@ export const routes: Routes = [
     data: { description: toolPage('context').description },
     loadComponent: () => import('./ai-tools/components/context-fit/context-fit.component').then(m => m.ContextFitComponent)
   },
+  {
+    path: 'ai/mcp',
+    title: toolPage('mcp').title,
+    data: { description: toolPage('mcp').description },
+    loadComponent: () => import('./ai-tools/components/tool-schema/tool-schema.component').then(m => m.ToolSchemaComponent)
+  },
+  {
+    path: 'ai/window',
+    title: toolPage('window').title,
+    data: { description: toolPage('window').description },
+    loadComponent: () => import('./ai-tools/components/context-window/context-window.component').then(m => m.ContextWindowComponent)
+  },
+  {
+    path: 'ai/chunks',
+    title: toolPage('chunks').title,
+    data: { description: toolPage('chunks').description },
+    loadComponent: () => import('./ai-tools/components/rag-chunking/rag-chunking.component').then(m => m.RagChunkingComponent)
+  },
   { path: 'frontend', redirectTo: 'frontend/shadow', pathMatch: 'full' },
   {
     path: 'frontend/shadow',

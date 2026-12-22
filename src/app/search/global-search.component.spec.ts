@@ -5,6 +5,8 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { of } from 'rxjs';
 import { ThemeService } from '../shared/services/theme.service';
+import { PasteHintService } from '../shared/services/paste-hint.service';
+import { ToolInputService } from '../shared/services/tool-input.service';
 import { UiService } from '../shared/services/ui.service';
 import { GlobalSearchComponent } from './global-search.component';
 import { GlobalSearchService } from './global-search.service';
@@ -151,5 +153,26 @@ describe('GlobalSearchComponent', () => {
     await settle();
     expect(navigate).toHaveBeenCalledWith(['/icons'], { queryParams: { q: 'arrow up', set: 'lucide' }, queryParamsHandling: undefined });
     expect(search.isOpen()).toBeFalse();
+  });
+
+  it('offers the tool that fits pasted text first, and Enter opens it with the text', async () => {
+    const JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    press({ key: 'k', ctrlKey: true });
+    await settle();
+    search.scope.set('all');
+    const data = new DataTransfer();
+    data.setData('text/plain', JWT);
+    await TestBed.inject(PasteHintService).loadDetector();
+    field().dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve));
+    field().value = JWT;
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(el().querySelector('.heading')?.textContent?.trim()).toBe('DETECT.GROUP');
+    press({ key: 'Enter' }, field());
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/text/jwt'], jasmine.anything());
+    expect(TestBed.inject(ToolInputService).take('/text/jwt')?.text).toBe(JWT);
   });
 });

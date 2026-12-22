@@ -1,0 +1,119 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="window-title"
+  eyebrow="AI"
+  heading="Context window"
+  intro="Paste the parts of a request and see how they stack up against each model's context window, with warnings before the window fills or the price per token goes up. Counting runs in your browser, and nothing is sent anywhere."
+/>
+
+<section class="panel app-glass" aria-labelledby="window-title">
+  <div class="parts">
+    @for (section of sections; track section.id) {
+      <div class="part-input">
+        <div class="part-head">
+          <label class="label" [for]="'window-' + section.id"><span class="swatch" [class]="'swatch swatch--' + section.id" aria-hidden="true"></span>{{ section.label }}</label>
+          <span class="count">{{ number(tokensOf(section.id)) }} tokens</span>
+        </div>
+        <textarea [id]="'window-' + section.id" class="text-area" [placeholder]="section.placeholder"
+          [ngModel]="texts()[section.id]" (ngModelChange)="setText(section.id, $event)"></textarea>
+      </div>
+    }
+  </div>
+
+  <div class="options">
+    <label class="option">
+      <span class="option-label">Keep for the reply (tokens)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" inputmode="numeric" [ngModel]="reserve()" (ngModelChange)="setReserve($event)" />
+      </tui-textfield>
+    </label>
+    <div class="actions">
+      <button tuiButton type="button" appearance="outline" size="s" (click)="useSample()">Sample request</button>
+      <button tuiButton type="button" appearance="flat" size="s" [disabled]="!hasText()" (click)="clear()">Clear</button>
+    </div>
+  </div>
+
+  <div class="models" role="group" aria-label="Models to compare">
+    @for (group of modelGroups; track group.provider) {
+      <div class="model-group">
+        <span class="label">{{ group.name }}</span>
+        <div class="chips">
+          @for (model of group.models; track model.id) {
+            <button tuiButton type="button" size="s" [appearance]="selected().includes(model.id) ? 'primary' : 'outline'"
+              [attr.aria-pressed]="selected().includes(model.id)" (click)="toggle(model.id)">{{ model.label }}</button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (failed()) {
+    <p class="error" role="alert">Could not load the tokenizer. Check your connection and edit the text to try again.</p>
+  }
+
+  <p class="status" role="status">
+    {{ number(total()) }} tokens in the request (OpenAI count), and {{ number(reserve()) }} kept for the reply.
+    @if (total() > 0 && warned() > 0) {
+      {{ warned() }} of {{ rows().length }} models {{ warned() === 1 ? 'has' : 'have' }} a warning.
+    }
+  </p>
+
+  <ul class="legend" aria-label="Colors">
+    @for (section of sections; track section.id) {
+      <li><span [class]="'swatch swatch--' + section.id" aria-hidden="true"></span>{{ section.label }}</li>
+    }
+    <li><span class="swatch swatch--reserve" aria-hidden="true"></span>Reply reserve</li>
+    <li><span class="swatch swatch--tier" aria-hidden="true"></span>Long-prompt rate starts</li>
+  </ul>
+
+  @if (rows().length === 0) {
+    <p class="note">Choose at least one model to compare.</p>
+  } @else {
+    <ul class="windows">
+      @for (row of rows(); track row.model.id) {
+        <li class="win" [class]="'win win--' + row.status">
+          <div class="win-head">
+            <span class="win-name">{{ row.model.label }}</span>
+            <span class="win-window">{{ windowLabel(row.model.context) }} window</span>
+            <span [class]="'result result--' + row.status">{{ statusText(row) }}</span>
+          </div>
+          <div class="bar" role="img" [attr.aria-label]="barLabel(row)">
+            @for (segment of row.segments; track segment.id) {
+              @if (segment.tokens > 0) {
+                <span [class]="'seg seg--' + segment.id" [style.inline-size.%]="segment.width * 100"></span>
+              }
+            }
+            @if (row.reserve > 0) {
+              <span class="seg seg--reserve" [style.inline-size.%]="row.reserveWidth * 100"></span>
+            }
+            @if (row.limitAt < 1) {
+              <span class="overflow" [style.inset-inline-start.%]="row.limitAt * 100"></span>
+              <span class="limit" [style.inset-inline-start.%]="row.limitAt * 100"></span>
+            }
+            @if (row.tierAt !== null) {
+              <span class="tier" [style.inset-inline-start.%]="row.tierAt * 100"></span>
+            }
+          </div>
+          <p class="win-meta">
+            <span>{{ row.exact ? '' : '~' }}{{ number(row.prompt) }} tokens, {{ share(row) }} of the window</span>
+            <span>Room left: {{ roomText(row) }}</span>
+            <span>Prompt cost: {{ row.exact ? '' : '~' }}{{ cost(row) }}</span>
+          </p>
+          @if (row.warnings.length > 0) {
+            <ul class="warnings">
+              @for (warning of row.warnings; track warning.kind) {
+                <li [class]="'warning warning--' + warning.kind"><strong>{{ warningText(warning.kind) }}.</strong> {{ warning.text }}</li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <p class="note">
+    OpenAI counts are exact. Claude and Gemini counts (marked ~) are estimates, because those tokenizers are not public, and can be off by about 20%, so a warning near a limit is a prompt to measure with the provider's own token counter.
+    Tool definitions are counted as the text you paste, and providers add a few tokens of formatting per message and tool. Windows and rates are from the provider price lists checked {{ priceDate }}. The prompt cost is for the input only, at the standard rate.
+  </p>
+</section>

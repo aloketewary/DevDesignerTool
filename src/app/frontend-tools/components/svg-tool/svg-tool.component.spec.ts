@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
+import { ToolInputService } from '../../../shared/services/tool-input.service';
 import { SvgToolComponent } from './svg-tool.component';
 
 describe('SvgToolComponent', () => {
@@ -108,6 +109,15 @@ describe('SvgToolComponent', () => {
     await new Promise(resolve => setTimeout(resolve, 100));
     await settle();
     expect(host().querySelector<HTMLTextAreaElement>('#svg-input')?.value).toContain('<rect width="5"');
+    expect(code()).toContain('viewBox="0 0 10 10"');
+  });
+
+  it('takes markup sent from a suggestion', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg>';
+    TestBed.inject(ToolInputService).send('/frontend/svg', { text: svg });
+    TestBed.tick();
+    await settle();
+    expect(host().querySelector<HTMLTextAreaElement>('#svg-input')?.value).toBe(svg);
     expect(code()).toContain('viewBox="0 0 10 10"');
   });
 });

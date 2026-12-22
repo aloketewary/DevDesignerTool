@@ -27,7 +27,10 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
   chmod: { title: 'chmod calculator', description: `Turn a Unix file mode into octal, letters and plain words, or tick the boxes to build one. ${RUNS_LOCALLY}` },
   prompt: { title: 'Prompt builder', description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.' },
   structured: { title: 'Structured output schema helper', description: `Turn a JSON Schema into an OpenAI response format, an OpenAI or Anthropic tool, or a Gemini schema, and check a model reply against it. ${RUNS_LOCALLY}` },
+  mcp: { title: 'MCP and function calling schema builder', description: `Define a tool's name, description and parameters in a form and copy it as an MCP tool, an OpenAI function, an Anthropic tool or a Gemini function declaration. ${RUNS_LOCALLY}` },
   context: { title: 'Context window fit checker', description: `See how much of each GPT, Claude and Gemini context window a prompt uses, and how much room is left for the reply. ${RUNS_LOCALLY}` },
+  window: { title: 'Context window visualizer', description: `Stack your system prompt, tool definitions, RAG chunks and chat history against the context window of GPT, Claude and Gemini models, with warnings before the window fills or the price per token rises. ${RUNS_LOCALLY}` },
+  chunks: { title: 'RAG chunking visualizer', description: `Paste a document, set chunk size and overlap by characters, words or tokens, and see where each chunk starts and ends and which text is repeated. ${RUNS_LOCALLY}` },
   shadow: { title: 'CSS box-shadow generator', description: `Build layered CSS box shadows with sliders and a live preview, then copy the CSS or a Tailwind class. Paste an existing shadow to edit it. ${RUNS_LOCALLY}` },
   radius: { title: 'CSS border-radius generator', description: `Round each corner on its own with horizontal and vertical radii, in px or percent, and copy the CSS or a Tailwind class. ${RUNS_LOCALLY}` },
   gradient: { title: 'CSS gradient generator', description: `Build linear, radial and conic gradients from up to eight color stops, optionally blended in OKLCH, and copy the CSS or a Tailwind class. ${RUNS_LOCALLY}` },
@@ -56,7 +59,7 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
 const SECTION_FALLBACK: Readonly<Record<ToolBase, ToolPage>> = {
   frontend: { title: 'Frontend tools', description: 'Free browser tools for frontend work: CSS generators, SVG and image encoders, unit converters and more. Everything runs in your browser.' },
   devops: { title: 'DevOps tools', description: 'Free browser tools for DevOps work: CIDR and subnet calculator, docker run to Compose, .env formatter, HTTP status code and header reference and more. Everything runs in your browser.' },
-  ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit and shape structured output.' },
+  ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit, see a context window filled, preview RAG chunks, build tool schemas and shape structured output.' },
   text: { title: 'Text tools', description: 'Free browser tools for text: Base64, URL encoding, hashes, JWTs, timestamps, cron, regex, SQL, cURL and more.' },
   json: { title: 'JSON tools', description: 'Free browser tools for JSON: format, compare, validate, convert to YAML or code, and make mock data.' },
 };

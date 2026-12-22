@@ -1,0 +1,137 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="mcp-title"
+  eyebrow="AI"
+  heading="Tool schema builder"
+  intro="Define a tool's name, description and parameters in a form, then copy it as an MCP tool, an OpenAI function, an Anthropic tool or a Gemini function declaration. Everything runs in your browser, and nothing is sent anywhere."
+/>
+
+<ng-template #paramList let-params let-depth="depth" let-parent="parent">
+  <ul class="params">
+    @for (param of params; track param.id) {
+      <li class="param">
+        <div class="param-row">
+          <tui-textfield tuiTextfieldSize="s" class="param-name" [tuiTextfieldCleaner]="false">
+            <input tuiInput type="text" autocomplete="off" placeholder="name" aria-label="Parameter name" [ngModel]="param.name" (ngModelChange)="patchParam(param.id, { name: $event })" />
+          </tui-textfield>
+          <tui-textfield tuiTextfieldSize="s" class="param-type" [tuiTextfieldCleaner]="false">
+            <select tuiSelect aria-label="Type" [items]="paramTypes" [ngModel]="param.type" (ngModelChange)="setType(param.id, $event)"></select>
+          </tui-textfield>
+          <label class="required">
+            <input type="checkbox" [checked]="param.required" (change)="patchParam(param.id, { required: !param.required })" />
+            <span>Required</span>
+          </label>
+          <button tuiIconButton type="button" appearance="flat" size="s" iconStart="@tui.trash-2" aria-label="Remove parameter" title="Remove parameter" (click)="deleteParam(param.id)"></button>
+        </div>
+        <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+          <input tuiInput type="text" autocomplete="off" placeholder="What the model should put here" aria-label="Parameter description" [ngModel]="param.description" (ngModelChange)="patchParam(param.id, { description: $event })" />
+        </tui-textfield>
+        @if (takesEnum(param) || takesDefault(param) || param.type === 'array') {
+          <div class="param-extra">
+            @if (param.type === 'array') {
+              <div class="extra">
+                <span class="extra-label">Items are</span>
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <select tuiSelect aria-label="Item type" [items]="itemTypes" [ngModel]="param.itemType" (ngModelChange)="setItemType(param.id, $event)"></select>
+                </tui-textfield>
+              </div>
+            }
+            @if (takesEnum(param)) {
+              <label class="extra">
+                <span class="extra-label">Allowed values</span>
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <input tuiInput type="text" autocomplete="off" placeholder="low, medium, high" aria-label="Allowed values" [ngModel]="param.enumText" (ngModelChange)="patchParam(param.id, { enumText: $event })" />
+                </tui-textfield>
+              </label>
+            }
+            @if (takesDefault(param)) {
+              <label class="extra">
+                <span class="extra-label">Default</span>
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <input tuiInput type="text" autocomplete="off" aria-label="Default value" [ngModel]="param.defaultText" (ngModelChange)="patchParam(param.id, { defaultText: $event })" />
+                </tui-textfield>
+              </label>
+            }
+          </div>
+        }
+        @if (hasChildren(param)) {
+          <div class="nested">
+            <span class="extra-label">{{ param.type === 'array' ? 'Properties of each item' : 'Properties' }}</span>
+            <ng-container *ngTemplateOutlet="paramList; context: { $implicit: param.children, depth: depth + 1, parent: param.id }" />
+            @if (depth < maxDepth) {
+              <button tuiButton type="button" appearance="outline" size="s" class="add-property" (click)="addParam(param.id)">Add property</button>
+            } @else {
+              <span class="note">Properties stop at {{ maxDepth }} levels.</span>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
+
+<section class="panel app-glass" aria-labelledby="mcp-title">
+  <div class="workspace">
+    <div class="controls">
+      <app-choice-group label="Tool" [options]="toolOptions()" [value]="'' + active().id" (valueChange)="selectTool($event)" />
+      <div class="actions">
+        <button tuiButton type="button" appearance="outline" size="s" class="add-tool" (click)="addTool()">Add tool</button>
+        <button tuiButton type="button" appearance="flat" size="s" [disabled]="tools().length < 2" (click)="removeTool()">Remove tool</button>
+        <button tuiButton type="button" appearance="outline" size="s" (click)="useExample()">Example</button>
+        <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">Clear</button>
+      </div>
+
+      <label class="option" for="mcp-name">
+        <span class="option-label">Name</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input id="mcp-name" tuiInput type="text" autocomplete="off" placeholder="get_weather" [ngModel]="active().name" (ngModelChange)="setTool('name', $event)" />
+        </tui-textfield>
+      </label>
+      <div class="option">
+        <label class="option-label" for="mcp-description">Description</label>
+        <textarea id="mcp-description" class="text-area" placeholder="What the tool does and when to use it" [ngModel]="active().description" (ngModelChange)="setTool('description', $event)"></textarea>
+      </div>
+
+      <fieldset class="group">
+        <legend class="label">Parameters</legend>
+        @if (active().params.length === 0) {
+          <p class="note">This tool takes no parameters yet.</p>
+        }
+        <ng-container *ngTemplateOutlet="paramList; context: { $implicit: active().params, depth: 1, parent: null }" />
+        <button tuiButton type="button" appearance="outline" size="s" class="add-param" (click)="addParam(null)">Add parameter</button>
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <app-code-output label="Schema" [code]="exported().text" [formats]="targets" [format]="target()" (formatChange)="pickTarget($event)" />
+      <p class="where">{{ where() }}</p>
+      @if (target() === 'openai') {
+        <label class="strict">
+          <input type="checkbox" [checked]="strict()" (change)="strict.set(!strict())" />
+          <span>Strict mode: every parameter becomes required (optional ones may be null) and extra properties are refused</span>
+        </label>
+      }
+      @if (problems().length > 0) {
+        <section class="list" aria-label="Things to fix">
+          <h2 class="label">Check</h2>
+          <ul class="problems">
+            @for (problem of problems(); track $index) {
+              <li>{{ problem }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @if (exported().notes.length > 0) {
+        <section class="list" aria-label="Changes made for this provider">
+          <h2 class="label">Changes made</h2>
+          <ul class="problems">
+            @for (note of exported().notes; track $index) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+</section>

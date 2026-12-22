@@ -15,7 +15,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TuiButton, TuiFilterByInputPipe, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiButton, TuiDataList, TuiDropdown, TuiFilterByInputPipe, TuiInput, TuiOption, TuiTextfield } from '@taiga-ui/core';
 import { TuiChevron, TuiComboBox, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -60,7 +60,12 @@ import {
 } from '../../utils/text-tools';
 import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
 import { RegexDebuggerComponent } from '../regex-debugger/regex-debugger.component';
+import { DetectHintComponent } from '../../../shared/components/detect-hint/detect-hint.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { PasteHint, PasteHintService } from '../../../shared/services/paste-hint.service';
+import { receiveInput } from '../../../shared/services/tool-input.service';
+import type { Detection } from '../../../shared/utils/detect-input';
+import { SendTarget, sendTargets } from '../../../shared/utils/send-to';
 
 export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'] as const;
 export const AI_TOOLS = ['tokens'] as const;
@@ -206,11 +211,15 @@ const CONTEXT_ROWS = 2;
   imports: [
     CronBuilderComponent,
     RegexDebuggerComponent,
+    DetectHintComponent,
     PageHeaderComponent,
     FormsModule,
     TranslatePipe,
     TuiButton,
     TuiChevron,
+    TuiDataList,
+    TuiDropdown,
+    TuiOption,
     TuiComboBox,
     TuiDataListWrapper,
     TuiSelect,
@@ -244,6 +253,16 @@ export class TextToolsComponent {
   });
 
   protected readonly input = signal('');
+  /** A suggestion shown after pasting text that fits another tool better. */
+  protected readonly hint = signal<PasteHint | null>(null);
+  private readonly pasteHints = inject(PasteHintService);
+  /** Whether the "Send to" menu is open. */
+  protected readonly sendOpen = signal(false);
+  /** What the output looks like, worked out each time the menu opens. */
+  private readonly outputDetections = signal<readonly Detection[]>([]);
+  protected readonly sendView = computed(() => sendTargets(this.outputDetections(), this.path()));
+  /** The page of the tool on screen, such as `/text/jwt`. */
+  private readonly path = computed(() => `/${this.base()}/${this.tool()}`);
   /** Right-hand document for JSON compare. */
   protected readonly right = signal('');
   protected readonly separatorOptions = signal<SeparatorOptions>(DEFAULT_SEPARATOR);
@@ -561,6 +580,32 @@ export class TextToolsComponent {
   });
 
   constructor() {
+    // Text sent here from a suggestion, the palette or a paste prompt lands in the input, in decode mode when asked.
+    receiveInput(this.path, incoming => {
+      this.input.set(incoming.text);
+      if (incoming.direction) {
+        this.direction.set(incoming.direction);
+      }
+    });
+    // Each time the menu opens, look at the output to put the tools it fits first. Closing it forgets the answer.
+    effect(() => {
+      const open = this.sendOpen();
+      const text = untracked(() => this.result().text);
+      if (!open) {
+        untracked(() => this.outputDetections.set([]));
+        return;
+      }
+      void this.pasteHints.loadDetector().then(({ detectInput }) => {
+        if (this.sendOpen()) {
+          this.outputDetections.set(detectInput(text));
+        }
+      });
+    });
+    // A suggestion belongs to the tool it was shown in.
+    effect(() => {
+      this.path();
+      untracked(() => this.hint.set(null));
+    });
     // Hashing is asynchronous, so it runs in an effect and writes its result into a signal. A newer run wins.
     effect(() => {
       const text = this.input();
@@ -829,6 +874,30 @@ export class TextToolsComponent {
   }
 
   /** Moves the output into the input, so tools can be chained. */
+  /** Looks at pasted text and suggests the tool that fits it, when it is not this one. */
+  onPaste(event: ClipboardEvent): void {
+    const path = this.path();
+    void this.pasteHints.hintFor(event.clipboardData?.getData('text/plain') ?? '', path).then(hint => {
+      if (this.path() === path) {
+        this.hint.set(hint);
+      }
+    });
+  }
+
+  openHint(detection: Detection): void {
+    const hint = this.hint();
+    if (hint) {
+      this.hint.set(null);
+      this.pasteHints.open(detection, hint.text);
+    }
+  }
+
+  /** Opens the chosen tool with this tool's output in it. */
+  sendTo(target: SendTarget): void {
+    this.sendOpen.set(false);
+    this.pasteHints.open(target, this.result().text);
+  }
+
   useOutput(): void {
     this.input.set(this.result().text);
   }
