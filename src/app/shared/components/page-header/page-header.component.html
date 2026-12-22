@@ -13,6 +13,21 @@
     <ng-content />
   </div>
   <div class="actions">
+    @if (toolPath()) {
+      <button
+        tuiIconButton
+        type="button"
+        appearance="flat"
+        size="s"
+        class="pin"
+        [class.pinned]="pinned()"
+        [iconStart]="pinned() ? '@tui.star-filled' : '@tui.star'"
+        [attr.aria-pressed]="pinned()"
+        [attr.aria-label]="(pinned() ? 'DASHBOARD.UNPIN' : 'DASHBOARD.PIN') | translate: { name: heading() }"
+        [title]="(pinned() ? 'DASHBOARD.UNPIN' : 'DASHBOARD.PIN') | translate: { name: heading() }"
+        (click)="togglePin()"
+      ></button>
+    }
     <ng-content select="[pageActions]" />
   </div>
 </header>

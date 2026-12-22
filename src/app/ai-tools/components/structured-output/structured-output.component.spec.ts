@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { UtilService } from '../../../shared/services/util.service';
 import { StructuredOutputComponent } from './structured-output.component';
@@ -24,7 +25,7 @@ describe('StructuredOutputComponent', () => {
     copyMessage.calls.reset();
     await TestBed.configureTestingModule({
       imports: [StructuredOutputComponent],
-      providers: [provideTaiga(), { provide: UtilService, useValue: { copyMessage } }],
+      providers: [provideTaiga(), provideTranslateService(), { provide: UtilService, useValue: { copyMessage } }],
     }).compileComponents();
     fixture = TestBed.createComponent(StructuredOutputComponent);
     fixture.detectChanges();

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { PRICE_LIST } from '../../../text-tools/utils/token-cost';
 import { ContextFitComponent } from './context-fit.component';
@@ -21,7 +22,7 @@ describe('ContextFitComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContextFitComponent],
-      providers: [provideTaiga()],
+      providers: [provideTaiga(), provideTranslateService()],
     }).compileComponents();
     fixture = TestBed.createComponent(ContextFitComponent);
     fixture.detectChanges();

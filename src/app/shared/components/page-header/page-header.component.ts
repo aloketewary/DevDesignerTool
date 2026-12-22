@@ -1,6 +1,7 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, Injector, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { TuiIcon } from '@taiga-ui/core';
+import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 
 /**
  * The title block every tool screen starts with: a mono eyebrow, the page's only `<h1>`, an optional
@@ -11,7 +12,7 @@ import { TuiIcon } from '@taiga-ui/core';
   selector: 'app-page-header',
   templateUrl: './page-header.component.html',
   styleUrls: ['./page-header.component.scss'],
-  imports: [TranslatePipe, TuiIcon]
+  imports: [TranslatePipe, TuiButton, TuiIcon]
 })
 export class PageHeaderComponent {
   readonly eyebrow = input('');
@@ -24,4 +25,22 @@ export class PageHeaderComponent {
    * that make no request with user data. `scripts/verify-local-only.mjs` checks the tool folders for network calls.
    */
   readonly localOnly = input(false, { transform: booleanAttribute });
+  /** Shows a star that pins this tool. Set it on tool pages only. */
+  readonly pinnable = input(false, { transform: booleanAttribute });
+
+  private readonly injector = inject(Injector);
+  /** Looked up only on tool pages, so other pages never start the service or read the router. */
+  private readonly shortcuts = computed(() => (this.pinnable() ? this.injector.get(ToolShortcutsService) : null));
+  protected readonly toolPath = computed(() => this.shortcuts()?.currentTool() ?? null);
+  protected readonly pinned = computed(() => {
+    const path = this.toolPath();
+    return path !== null && (this.shortcuts()?.favorites().includes(path) ?? false);
+  });
+
+  protected togglePin(): void {
+    const path = this.toolPath();
+    if (path) {
+      this.shortcuts()?.toggle(path);
+    }
+  }
 }

@@ -114,6 +114,33 @@ export function toolNavGroups(base: ToolBase, only?: readonly string[]): ToolNav
     .filter(group => group.tools.length > 0);
 }
 
+/** A tool page that can be pinned or recalled: where it lives and how to show it. */
+export interface ToolRef {
+  /** `/text/jwt`. */
+  readonly path: string;
+  readonly id: string;
+  readonly base: ToolBase;
+  /** Translation key of the tool name. */
+  readonly labelKey: string;
+  readonly icon: string;
+}
+
+/** `/text/jwt` for `/text/jwt?x=1#top`, or null when the address is not the page of a tool. */
+export function toolPathOf(url: string): string | null {
+  const [base, id, ...rest] = url.split(/[?#]/)[0].split('/').filter(Boolean);
+  return rest.length === 0 && id !== undefined && isToolBase(base) && toolIds(base).includes(id) ? `/${base}/${id}` : null;
+}
+
+/** The tool a path points at, or null for anything that is not a tool page. */
+export function toolRef(path: string): ToolRef | null {
+  const clean = toolPathOf(path);
+  if (!clean) {
+    return null;
+  }
+  const [base, id] = clean.split('/').filter(Boolean) as [ToolBase, string];
+  return { path: clean, id, base, labelKey: `TEXT.TOOL.${id}`, icon: TOOL_ICONS[id] };
+}
+
 /** The menu of each section, as the sidebar and the drawer list it. */
 export const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
   json: toolNavGroups('json'),
