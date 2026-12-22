@@ -3,9 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import locale from '../../assets/i18n/locale-en.json';
 import { ThemeService } from '../shared/services/theme.service';
+import { ToolShortcutsService } from '../shared/services/tool-shortcuts.service';
 import { UiService } from '../shared/services/ui.service';
-import { GlobalSearchService, looksLikeColor, scopeForUrl } from './global-search.service';
+import { isToolBase, toolIds } from '../shared/utils/tool-nav';
+import { GlobalSearchService, looksLikeColor, scopeForUrl, SUB_DESTINATIONS } from './global-search.service';
 import { IconSearchIndex } from './search.model';
 
 const tabs = [
@@ -24,7 +27,8 @@ const fonts = [
 ];
 
 const TRANSLATIONS = {
-  MAIN: { TABS: { ICON: 'Icons', FONT: 'Fonts', COLOR: 'Colors' } },
+  MAIN: { TABS: { ICON: 'Icons', FONT: 'Fonts', COLOR: 'Colors', TEXT: 'Text', JSON: 'JSON' } },
+  TEXT: { TOOL: { jwt: 'JWT', format: 'Format & minify' } },
   SEARCH: {
     DEST: { CONTRAST: 'Contrast checker' },
     ACTION: { DARK: 'Switch to dark theme', LIGHT: 'Switch to light theme' },
@@ -44,6 +48,7 @@ describe('GlobalSearchService', () => {
   }
 
   beforeEach(async () => {
+    localStorage.clear();
     toggleTheme.calls.reset();
     TestBed.configureTestingModule({
       providers: [
@@ -173,6 +178,66 @@ describe('GlobalSearchService', () => {
     expect(service.search('all', '').map(group => group.id)).toEqual(['tools', 'actions']);
     expect(service.search('colors', '').map(group => group.id)).toEqual(['tools']);
     expect(service.search('icons', '')).toEqual([]);
+  });
+
+  describe('pinned and recent tools', () => {
+    let shortcuts: ToolShortcutsService;
+
+    beforeEach(() => {
+      shortcuts = TestBed.inject(ToolShortcutsService);
+      shortcuts.toggle('/text/jwt');
+      shortcuts.recent.set(['/text/jwt', '/json/format']);
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it('lists them first when the query is empty', () => {
+      const groups = service.search('all', '');
+      expect(groups.map(group => group.id)).toEqual(['pinned', 'recent', 'tools', 'actions']);
+      expect(groups[0].results.map(result => [result.title, result.detail, result.url])).toEqual([['JWT', 'Text', '/text/jwt']]);
+      expect(groups[1].results.map(result => [result.title, result.detail, result.url])).toEqual([['Format & minify', 'JSON', '/json/format']]);
+      expect(groups[0].label).toBe('SEARCH.GROUP.PINNED');
+      expect(groups[1].label).toBe('SEARCH.GROUP.RECENT');
+    });
+
+    it('gives each row its own id and the group it belongs to', () => {
+      const rows = service.search('all', '').filter(group => group.id === 'pinned' || group.id === 'recent').flatMap(group => group.results);
+      expect(rows.map(row => [row.id, row.group])).toEqual([['pinned:/text/jwt', 'pinned'], ['recent:/json/format', 'recent']]);
+    });
+
+    it('does not list them in a narrower scope or while searching', () => {
+      expect(service.search('colors', '').map(group => group.id)).toEqual(['tools']);
+      expect(service.search('all', 'icons').map(group => group.id)).not.toContain('pinned');
+    });
+
+    it('leaves the groups out when nothing is pinned or recent', () => {
+      shortcuts.toggle('/text/jwt');
+      shortcuts.recent.set([]);
+      expect(service.search('all', '').map(group => group.id)).toEqual(['tools', 'actions']);
+    });
+  });
+
+  describe('tool destinations', () => {
+    const resolve = (key: string): unknown => key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locale);
+
+    it('has a destination for every tool page', () => {
+      const urls = SUB_DESTINATIONS.map(item => item.url);
+      const missing = (['text', 'json', 'ai', 'frontend', 'devops'] as const)
+        .flatMap(base => toolIds(base).map(id => `/${base}/${id}`))
+        .filter(path => !urls.includes(path));
+      expect(missing).toEqual([]);
+    });
+
+    it('points only at tool pages that exist, and each id is used once', () => {
+      const toolUrls = SUB_DESTINATIONS.filter(item => isToolBase(item.section)).map(item => item.url);
+      const known = (['text', 'json', 'ai', 'frontend', 'devops'] as const).flatMap(base => toolIds(base).map(id => `/${base}/${id}`));
+      expect(toolUrls.filter(url => !known.includes(url))).toEqual([]);
+      expect(new Set(SUB_DESTINATIONS.map(item => item.id)).size).toBe(SUB_DESTINATIONS.length);
+    });
+
+    it('has a translation for every label, so no raw key is ever shown', () => {
+      expect(SUB_DESTINATIONS.filter(item => typeof resolve(item.labelKey) !== 'string').map(item => item.labelKey)).toEqual([]);
+    });
   });
 
   it('opens scoped to the current screen and resets the query', async () => {

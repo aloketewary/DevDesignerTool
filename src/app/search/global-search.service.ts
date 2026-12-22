@@ -16,7 +16,7 @@ import { ToolRef } from '../shared/utils/tool-nav';
 import { rankMatches } from './search-ranking';
 import { IconSearchIndex, SearchGroup, SearchResult, SearchScope } from './search.model';
 
-interface Destination {
+export interface Destination {
   readonly id: string;
   readonly labelKey: string;
   readonly url: string;
@@ -26,7 +26,8 @@ interface Destination {
 }
 
 /** Pages inside a section that are worth jumping to directly. Main sections come from `main_tabs.json`. */
-const SUB_DESTINATIONS: readonly Destination[] = [
+/** Pages inside a section, for search. Exported for the spec that checks every tool has one. */
+export const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'colors-inspector', labelKey: 'SEARCH.DEST.INSPECTOR', url: '/colors/inspector', icon: '@tui.pipette', section: 'colors', keywords: 'color picker hex rgb hsl oklch' },
   { id: 'colors-contrast', labelKey: 'SEARCH.DEST.CONTRAST', url: '/colors/contrast', icon: '@tui.contrast', section: 'colors', keywords: 'wcag accessibility ratio apca' },
   { id: 'colors-vision', labelKey: 'SEARCH.DEST.VISION', url: '/colors/vision', icon: '@tui.eye', section: 'colors', keywords: 'color blind blindness colorblind protanopia deuteranopia tritanopia achromatopsia simulator accessibility daltonism red green vision deficiency' },

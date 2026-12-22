@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { PageHeaderComponent } from './page-header.component';
@@ -97,5 +98,58 @@ describe('PageHeaderComponent local-only notice', () => {
     fixture.detectChanges();
     const order = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.copy > *')).map(item => item.className.split(' ')[0] || item.tagName.toLowerCase());
     expect(order).toEqual(['title', 'intro', 'local', 'extra']);
+  });
+});
+
+@Component({ template: '' })
+class BlankComponent { }
+
+describe('PageHeaderComponent pin star', () => {
+  const open = async (url: string, pinnable: boolean, pinned: string[] = []): Promise<{ el: HTMLElement; fixture: ComponentFixture<PageHeaderComponent> }> => {
+    localStorage.clear();
+    localStorage.setItem('favoriteTools', JSON.stringify(pinned));
+    await TestBed.configureTestingModule({
+      imports: [PageHeaderComponent],
+      providers: [provideRouter([{ path: '**', component: BlankComponent }]), provideTaiga(), provideTranslateService()],
+    }).compileComponents();
+    TestBed.inject(TranslateService).setTranslation('en', { DASHBOARD: { PIN: 'Pin {{name}}', UNPIN: 'Unpin {{name}}' } });
+    TestBed.inject(TranslateService).use('en');
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(PageHeaderComponent);
+    fixture.componentRef.setInput('heading', 'JWT');
+    fixture.componentRef.setInput('pinnable', pinnable);
+    fixture.detectChanges();
+    return { el: fixture.nativeElement as HTMLElement, fixture };
+  };
+  const star = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('button.pin');
+
+  afterEach(() => localStorage.clear());
+
+  it('pins and unpins the tool being shown, and says so for assistive tech', async () => {
+    const { el, fixture } = await open('/text/jwt', true);
+    expect(star(el)?.getAttribute('aria-label')).toBe('Pin JWT');
+    expect(star(el)?.getAttribute('aria-pressed')).toBe('false');
+    star(el)!.click();
+    fixture.detectChanges();
+    expect(star(el)?.getAttribute('aria-label')).toBe('Unpin JWT');
+    expect(star(el)?.getAttribute('aria-pressed')).toBe('true');
+    expect(star(el)?.classList).toContain('pinned');
+    expect(JSON.parse(localStorage.getItem('favoriteTools')!)).toEqual(['/text/jwt']);
+    star(el)!.click();
+    fixture.detectChanges();
+    expect(star(el)?.getAttribute('aria-pressed')).toBe('false');
+    expect(JSON.parse(localStorage.getItem('favoriteTools')!)).toEqual([]);
+  });
+
+  it('shows the tool as pinned when it already was', async () => {
+    const { el } = await open('/text/jwt', true, ['/text/jwt']);
+    expect(star(el)?.getAttribute('aria-pressed')).toBe('true');
+    expect(star(el)?.getAttribute('aria-label')).toBe('Unpin JWT');
+  });
+
+  it('has no star on a page that is not pinnable or is not a tool', async () => {
+    expect(star((await open('/text/jwt', false)).el)).toBeNull();
+    TestBed.resetTestingModule();
+    expect(star((await open('/fonts', true)).el)).toBeNull();
   });
 });

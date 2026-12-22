@@ -1,5 +1,13 @@
 [
     {
+        "logDate": "Wed Dec 23 2026 04:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "TOOLS"
+        },
+        "description": "You can now pin any tool with the star next to its title. Pinned tools get their own group at the top of the sidebar and the mobile menu, and appear first when you open search with Cmd or Ctrl and K, followed by the tools you opened last. Only the tool names are kept in your browser, never what you typed into them. The Privacy page lists both."
+    },
+    {
         "logDate": "Wed Dec 23 2026 03:00:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",

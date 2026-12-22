@@ -5,6 +5,7 @@ import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 import { of } from 'rxjs';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { SidebarComponent } from './sidebar.component';
 
@@ -21,6 +22,7 @@ describe('SidebarComponent', () => {
   const el = () => fixture.nativeElement as HTMLElement;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
@@ -32,7 +34,7 @@ describe('SidebarComponent', () => {
       ]
     }).compileComponents();
     TestBed.inject(TranslateService).setTranslation('en', {
-      NAV: { GROUP: { ASSETS: 'Assets', BUILD: 'Build', AI: 'AI', TOOLS: 'Tools', MORE: 'More' } }
+      NAV: { GROUP: { PINNED: 'Pinned', ASSETS: 'Assets', BUILD: 'Build', AI: 'AI', TOOLS: 'Tools', MORE: 'More' } }
     });
     TestBed.inject(TranslateService).use('en');
     fixture = TestBed.createComponent(HostComponent);
@@ -79,6 +81,30 @@ describe('SidebarComponent', () => {
     expect(el().querySelector('.version')).toBeNull();
   });
 
+  it('shows no Pinned group until a tool is pinned', () => {
+    expect(Array.from(el().querySelectorAll('.group-label'), node => node.textContent?.trim())).not.toContain('Pinned');
+  });
+  it('lists pinned tools under a Pinned caption right after Dashboard, and drops them when unpinned', () => {
+    const shortcuts = TestBed.inject(ToolShortcutsService);
+    shortcuts.toggle('/text/jwt');
+    shortcuts.toggle('/devops/cidr');
+    fixture.detectChanges();
+    const labels = Array.from(el().querySelectorAll('.group-label'), node => node.textContent?.trim());
+    expect(labels[0]).toBe('Pinned');
+    const hrefs = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href'));
+    expect(hrefs.slice(0, 3)).toEqual(['/', '/text/jwt', '/devops/cidr']);
+    shortcuts.toggle('/text/jwt');
+    fixture.detectChanges();
+    expect(Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href')).slice(0, 2)).toEqual(['/', '/devops/cidr']);
+  });
+  it('shows a rule for the pinned tools when collapsed', () => {
+    TestBed.inject(ToolShortcutsService).toggle('/text/jwt');
+    fixture.detectChanges();
+    el().querySelector<HTMLButtonElement>('footer button')!.click();
+    fixture.detectChanges();
+    expect(el().querySelectorAll('hr.group-rule').length).toBe(6);
+    expect(el().querySelector('a[tuiAsideItem][href="/text/jwt"]')).not.toBeNull();
+  });
   it('marks Dashboard active only on the home page', async () => {
     const router = TestBed.inject(Router);
     const active = () => el().querySelector('a[tuiAsideItem][href="/"]')?.classList.contains('_active') ?? false;
