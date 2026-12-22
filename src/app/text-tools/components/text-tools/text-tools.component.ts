@@ -62,9 +62,10 @@ import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
 import { RegexDebuggerComponent } from '../regex-debugger/regex-debugger.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
-export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod', 'tokens'] as const;
+export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'] as const;
+export const AI_TOOLS = ['tokens'] as const;
 export const JSON_TOOLS = ['format', 'compare', 'schema', 'openapi', 'code', 'yaml', 'mock'] as const;
-export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number];
+export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number] | (typeof AI_TOOLS)[number];
 
 type Direction = 'encode' | 'decode';
 type JsonMode = 'format' | 'minify';
@@ -227,8 +228,11 @@ export class TextToolsComponent {
 
   private readonly params = toSignal(this.route.paramMap.pipe(map(params => params.get('tool') ?? '')), { initialValue: '' });
   private readonly routeData = toSignal(this.route.data, { initialValue: {} as Data });
-  /** `json` or `text`. Decides the switcher links and the tool list. */
-  protected readonly base = computed(() => (this.routeData()['base'] === 'json' ? 'json' : 'text'));
+  /** `json`, `ai` or `text`. Decides the eyebrow and the tool list. */
+  protected readonly base = computed<'json' | 'ai' | 'text'>(() => {
+    const base = this.routeData()['base'];
+    return base === 'json' || base === 'ai' ? base : 'text';
+  });
   protected readonly tools = computed<readonly TextToolId[]>(() =>
     (this.routeData()['tools'] as readonly TextToolId[] | undefined) ?? TEXT_TOOLS
   );
@@ -249,6 +253,7 @@ export class TextToolsComponent {
   protected readonly jsonIndent = signal<JsonIndent>('2');
   protected readonly indents: readonly JsonIndent[] = ['2', '4', 'tab'];
   protected readonly isJson = computed(() => this.base() === 'json');
+  protected readonly eyebrowKey = computed(() => ({ json: 'TEXT.JSON_PAGE.EYEBROW', ai: 'TEXT.AI_PAGE.EYEBROW', text: 'TEXT.EYEBROW' })[this.base()]);
   protected readonly uuidCount = signal(5);
   protected readonly mockCount = signal(10);
   protected readonly mockSeed = signal(1);

@@ -14,13 +14,7 @@ import { ThemeService } from '../../services/theme.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
-import { injectCurrentSection, isToolBase, ToolNavGroup, toolNavGroups } from '../../utils/tool-nav';
-
-/** Sections whose tools are listed under them in the drawer. */
-const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
-  json: toolNavGroups('json'),
-  text: toolNavGroups('text'),
-};
+import { FLAT_MENUS, injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +47,7 @@ export class HeaderComponent {
   );
 
   protected readonly menus = TOOL_MENUS;
+  protected readonly flatMenus = FLAT_MENUS;
   protected readonly currentSection = injectCurrentSection();
   /** The section whose tools are listed. It follows the page and the user can fold it. */
   protected readonly unfolded = linkedSignal<string, string | null>({

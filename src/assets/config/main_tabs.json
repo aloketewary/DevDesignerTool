@@ -20,14 +20,14 @@
         "label": "MAIN.TABS.PALETTE"
     },
     {
-        "content": "PROMPT",
-        "href": "prompt",
-        "label": "MAIN.TABS.PROMPT"
-    },
-    {
         "content": "KIT",
         "href": "kit",
         "label": "MAIN.TABS.KIT"
+    },
+    {
+        "content": "AI",
+        "href": "ai",
+        "label": "MAIN.TABS.AI"
     },
     {
         "content": "JSON",

@@ -61,7 +61,7 @@ const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
   fonts: { icon: '@tui.type', description: 'DASHBOARD.SCREENS.FONTS' },
   colors: { icon: '@tui.palette', description: 'DASHBOARD.SCREENS.COLORS' },
   palette: { icon: '@tui.swatch-book', description: 'DASHBOARD.SCREENS.PALETTE' },
-  prompt: { icon: '@tui.sparkles', description: 'DASHBOARD.SCREENS.PROMPT' },
+  ai: { icon: '@tui.sparkles', description: 'DASHBOARD.SCREENS.AI' },
   kit: { icon: '@tui.package', description: 'DASHBOARD.SCREENS.KIT' },
   text: { icon: '@tui.text', description: 'DASHBOARD.SCREENS.TEXT' },
   json: { icon: '@tui.braces', description: 'DASHBOARD.SCREENS.JSON' },
@@ -294,14 +294,14 @@ export class DashboardComponent {
     }
   }
   private samplePreview(href: string, s: AppStats | null): Preview {
-    if (href === 'prompt') {
+    if (href === 'ai') {
       return { kind: 'prompt', caption: 'DASHBOARD.PREVIEW.PROMPT', example: 'DASHBOARD.PREVIEW.PROMPT_EXAMPLE' };
     }
     if (href === 'json') {
       return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };
     }
     if (href === 'text') {
-      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['SQL', 'Regex', 'Cron', 'cURL', 'JWT', 'Base64', 'HMAC', 'chmod', 'UUID', 'Tokens'] };
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['SQL', 'Regex', 'Cron', 'cURL', 'JWT', 'Base64', 'HMAC', 'chmod', 'UUID'] };
     }
     if (!s) {
       return NO_PREVIEW;

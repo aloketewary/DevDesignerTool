@@ -1,7 +1,7 @@
 <div class="tools">
   <app-page-header
     headingId="text-title"
-    [eyebrow]="(isJson() ? 'TEXT.JSON_PAGE.EYEBROW' : 'TEXT.EYEBROW') | translate"
+    [eyebrow]="eyebrowKey() | translate"
     [heading]="'TEXT.TOOL.' + tool() | translate"
     [intro]="'TEXT.HINT.' + tool() | translate"
   />

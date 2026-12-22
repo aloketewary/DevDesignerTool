@@ -16,7 +16,7 @@ const tab = (href: string) => ({ content: href.toUpperCase(), href, label: `MAIN
 const tabs = ['icons', 'fonts', 'colors', 'palette', 'kit', 'json', 'about'].map(tab);
 const stats = {
   generatedFrom: [],
-  version: '1.1.5',
+  version: '1.1.6',
   icons: { total: 1667, libraries: 2, listed: 3, sample: ['home', 'search'] },
   fonts: { families: 884, sample: ['Roboto'] },
   colors: { palettes: 19, swatches: [{ name: 'Red', hex: '#F44336' }, { name: 'Pink', hex: '#E91E63' }] }

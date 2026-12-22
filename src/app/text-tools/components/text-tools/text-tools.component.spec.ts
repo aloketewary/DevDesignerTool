@@ -11,11 +11,13 @@ describe('TextToolsComponent', () => {
   let fixture: ComponentFixture<TextToolsComponent>;
   const host = (): HTMLElement => fixture.nativeElement;
 
-  async function create(tool: string, base: 'text' | 'json' = 'text'): Promise<void> {
+  async function create(tool: string, base: 'text' | 'json' | 'ai' = 'text'): Promise<void> {
     const tools =
       base === 'json'
         ? ['format', 'compare', 'schema', 'openapi', 'code', 'yaml', 'mock']
-        : ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod', 'tokens'];
+        : base === 'ai'
+          ? ['tokens']
+          : ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'];
     await TestBed.configureTestingModule({
       imports: [TextToolsComponent],
       providers: [
@@ -549,7 +551,7 @@ describe('TextToolsComponent', () => {
   const cell = (row: number, column: number): string =>
     host().querySelectorAll('.tokens-table tbody tr:not(.tokens-provider)')[row].children[column].textContent!.replace(/\s+/g, ' ').trim();
   it('counts tokens and prices them per model', async () => {
-    await create('tokens');
+    await create('tokens', 'ai');
     expect(host().querySelector('.tokens-table')).toBeNull();
     type('#text-input', 'Hello, world!');
     await settleTokens();
@@ -564,7 +566,7 @@ describe('TextToolsComponent', () => {
     expect(host().querySelector('.tokens-table')!.textContent).toContain('~');
   });
   it('recalculates the cost when the output length changes', async () => {
-    await create('tokens');
+    await create('tokens', 'ai');
     type('#text-input', 'Hello, world!');
     await settleTokens();
     const before = cell(0, 4);
@@ -575,7 +577,7 @@ describe('TextToolsComponent', () => {
     expect(cell(0, 4)).not.toBe(before);
   });
   it('tells how many tokens minifying a JSON payload saves', async () => {
-    await create('tokens');
+    await create('tokens', 'ai');
     type('#text-input', JSON.stringify({ name: 'Ada', tags: ['a', 'b'], nested: { id: 1 } }, null, 4));
     await settleTokens();
     expect(host().querySelector('.tokens-tip')).not.toBeNull();
@@ -584,7 +586,7 @@ describe('TextToolsComponent', () => {
     expect(host().querySelector('.tokens-tip')).toBeNull();
   });
   it('clears the table when the input is emptied', async () => {
-    await create('tokens');
+    await create('tokens', 'ai');
     type('#text-input', 'Hello');
     await settleTokens();
     expect(host().querySelector('.tokens-table')).not.toBeNull();

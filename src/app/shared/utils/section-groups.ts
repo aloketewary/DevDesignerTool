@@ -14,7 +14,7 @@ const GROUP_OF_SECTION: Readonly<Record<string, string>> = {
   colors: 'assets',
   palette: 'build',
   kit: 'build',
-  prompt: 'build',
+  ai: 'ai',
   json: 'tools',
   text: 'tools'
 };
@@ -22,6 +22,7 @@ const GROUP_OF_SECTION: Readonly<Record<string, string>> = {
 const GROUPS: readonly { id: string; label: string }[] = [
   { id: 'assets', label: 'NAV.GROUP.ASSETS' },
   { id: 'build', label: 'NAV.GROUP.BUILD' },
+  { id: 'ai', label: 'NAV.GROUP.AI' },
   { id: 'tools', label: 'NAV.GROUP.TOOLS' },
   { id: 'more', label: 'NAV.GROUP.MORE' }
 ];

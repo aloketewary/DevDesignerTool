@@ -3,8 +3,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-/** The two sections whose tools get their own pages and a second-level menu entry. */
-export type ToolBase = 'text' | 'json';
+/** The sections whose tools get their own pages and a second-level menu entry. */
+export type ToolBase = 'text' | 'json' | 'ai';
 
 export interface ToolNavItem {
   readonly id: string;
@@ -44,6 +44,9 @@ export const TOOL_ICONS: Readonly<Record<string, string>> = {
   yaml: '@tui.arrow-left-right',
   mock: '@tui.dices',
   openapi: '@tui.file-check',
+  prompt: '@tui.sparkles',
+  structured: '@tui.file-json',
+  context: '@tui.gauge',
 };
 
 /** How the sidebar, the drawer and each tool page group their tools. The order here is the order shown. */
@@ -51,7 +54,7 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
   text: [
     { labelKey: 'TEXT.GROUP.TRANSFORM', tools: ['separator', 'lines', 'base64', 'url', 'sql'] },
     { labelKey: 'TEXT.GROUP.GENERATE', tools: ['uuid', 'hash'] },
-    { labelKey: 'TEXT.GROUP.INSPECT', tools: ['jwt', 'time', 'cron', 'regex', 'urlparts', 'tokens'] },
+    { labelKey: 'TEXT.GROUP.INSPECT', tools: ['jwt', 'time', 'cron', 'regex', 'urlparts'] },
     { labelKey: 'TEXT.GROUP.DEV', tools: ['curl', 'numbers', 'chmod'] },
   ],
   json: [
@@ -59,10 +62,13 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
     { labelKey: 'TEXT.GROUP.CONVERT', tools: ['yaml', 'code'] },
     { labelKey: 'TEXT.GROUP.GENERATE', tools: ['mock'] },
   ],
+  ai: [
+    { labelKey: 'TEXT.GROUP.AI', tools: ['prompt', 'structured', 'tokens', 'context'] },
+  ],
 };
 
 export function isToolBase(value: string): value is ToolBase {
-  return value === 'text' || value === 'json';
+  return value === 'text' || value === 'json' || value === 'ai';
 }
 
 /** Every tool id of a section, in menu order. */
@@ -81,6 +87,16 @@ export function toolNavGroups(base: ToolBase, only?: readonly string[]): ToolNav
     }))
     .filter(group => group.tools.length > 0);
 }
+
+/** The menu of each section, as the sidebar and the drawer list it. */
+export const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
+  json: toolNavGroups('json'),
+  text: toolNavGroups('text'),
+  ai: toolNavGroups('ai'),
+};
+
+/** Sections whose tools are listed straight under the group caption, with no parent item to unfold. */
+export const FLAT_MENUS: readonly string[] = ['ai'];
 
 /** First path segment of the current URL ("json" for `/json/format?x=1`), kept up to date on navigation. */
 export function injectCurrentSection() {

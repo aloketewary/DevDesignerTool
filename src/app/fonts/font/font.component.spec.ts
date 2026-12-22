@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { of, throwError } from 'rxjs';
 import { UiService } from '../../shared/services/ui.service';
@@ -26,7 +27,7 @@ describe('FontComponent', () => {
   async function create(getFontsData: () => unknown) {
     await TestBed.configureTestingModule({
       imports: [FontComponent],
-      providers: [provideTaiga(), provideRouter([]), { provide: UiService, useValue: { getFontsData } }]
+      providers: [provideTaiga(), provideTranslateService(), provideRouter([]), { provide: UiService, useValue: { getFontsData } }]
     }).compileComponents();
     fixture = TestBed.createComponent(FontComponent);
     fixture.detectChanges();

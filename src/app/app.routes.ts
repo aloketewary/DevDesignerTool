@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { toolIds } from './shared/utils/tool-nav';
-import { toolPageDescription, toolPageTitle } from './shared/utils/tool-pages';
+import { toolPage, toolPageDescription, toolPageTitle } from './shared/utils/tool-pages';
 export const routes: Routes = [
   {
     path: '',
@@ -42,13 +42,31 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
+  { path: 'prompt', redirectTo: 'ai/prompt', pathMatch: 'full' },
+  { path: 'ai', redirectTo: 'ai/prompt', pathMatch: 'full' },
   {
-    path: 'prompt',
-    title: 'Prompt',
-    data: {
-      description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.'
-    },
+    path: 'ai/prompt',
+    title: toolPage('prompt').title,
+    data: { description: toolPage('prompt').description },
     loadComponent: () => import('./prompt/components/prompt/prompt.component').then(m => m.PromptComponent)
+  },
+  {
+    path: 'ai/tokens',
+    title: toolPage('tokens').title,
+    data: { base: 'ai', tool: 'tokens', tools: ['tokens'], description: toolPage('tokens').description },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
+  {
+    path: 'ai/structured',
+    title: toolPage('structured').title,
+    data: { description: toolPage('structured').description },
+    loadComponent: () => import('./ai-tools/components/structured-output/structured-output.component').then(m => m.StructuredOutputComponent)
+  },
+  {
+    path: 'ai/context',
+    title: toolPage('context').title,
+    data: { description: toolPage('context').description },
+    loadComponent: () => import('./ai-tools/components/context-fit/context-fit.component').then(m => m.ContextFitComponent)
   },
   {
     path: 'about/terms',
@@ -141,6 +159,7 @@ export const routes: Routes = [
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
   { path: 'text', redirectTo: 'text/separator', pathMatch: 'full' },
+  { path: 'text/tokens', redirectTo: 'ai/tokens', pathMatch: 'full' },
   {
     path: 'text/:tool',
     title: toolPageTitle('text'),

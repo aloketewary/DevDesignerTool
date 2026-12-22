@@ -1,5 +1,13 @@
 [
     {
+        "logDate": "Tue Dec 22 2026 21:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "AI TOOLS"
+        },
+        "description": "Added an AI section to the sidebar. Prompt builder and Tokens and cost moved into it (old links still work), and two tools are new. Context fit shows how much of each GPT, Claude and Gemini context window a prompt uses and how much room is left for the reply. Structured output turns a JSON Schema into an OpenAI response format or tool, an Anthropic tool or a Gemini schema, and checks a model reply against it."
+    },
+    {
         "logDate": "Tue Dec 22 2026 19:30:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",

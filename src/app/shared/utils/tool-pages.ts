@@ -1,7 +1,7 @@
 import { ResolveFn } from '@angular/router';
 import { ToolBase } from './tool-nav';
 
-interface ToolPage {
+export interface ToolPage {
   readonly title: string;
   readonly description: string;
 }
@@ -25,6 +25,9 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
   curl: { title: 'cURL to code converter', description: `Turn a cURL command into code for fetch, axios, Python requests or Go. ${RUNS_LOCALLY}` },
   numbers: { title: 'Number base converter', description: `Convert a whole number between binary, octal, decimal and hex, with its size in bits and bytes. Big numbers work. ${RUNS_LOCALLY}` },
   chmod: { title: 'chmod calculator', description: `Turn a Unix file mode into octal, letters and plain words, or tick the boxes to build one. ${RUNS_LOCALLY}` },
+  prompt: { title: 'Prompt builder', description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.' },
+  structured: { title: 'Structured output schema helper', description: `Turn a JSON Schema into an OpenAI response format, an OpenAI or Anthropic tool, or a Gemini schema, and check a model reply against it. ${RUNS_LOCALLY}` },
+  context: { title: 'Context window fit checker', description: `See how much of each GPT, Claude and Gemini context window a prompt uses, and how much room is left for the reply. ${RUNS_LOCALLY}` },
   tokens: { title: 'Token counter and API cost', description: `Count the tokens in a prompt or JSON payload and see what it costs to send to GPT, Claude and Gemini. ${RUNS_LOCALLY}` },
   format: { title: 'JSON formatter and minifier', description: `Format or minify JSON with a choice of indent. Errors show the parser message. ${RUNS_LOCALLY}` },
   compare: { title: 'JSON compare', description: `Compare two JSON documents side by side, with changed, added and removed values highlighted. ${RUNS_LOCALLY}` },
@@ -36,9 +39,15 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
 };
 
 const SECTION_FALLBACK: Readonly<Record<ToolBase, ToolPage>> = {
+  ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit and shape structured output.' },
   text: { title: 'Text tools', description: 'Free browser tools for text: Base64, URL encoding, hashes, JWTs, timestamps, cron, regex, SQL, cURL and more.' },
   json: { title: 'JSON tools', description: 'Free browser tools for JSON: format, compare, validate, convert to YAML or code, and make mock data.' },
 };
+
+/** Title and description of one tool, for routes that are not a `:tool` route. */
+export function toolPage(id: string): ToolPage {
+  return TOOL_PAGES[id];
+}
 
 function pageOf(base: ToolBase, id: string | null): ToolPage {
   return (id ? TOOL_PAGES[id] : undefined) ?? SECTION_FALLBACK[base];

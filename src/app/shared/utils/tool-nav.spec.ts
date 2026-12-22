@@ -1,11 +1,13 @@
-import { isToolBase, toolIds, toolNavGroups } from './tool-nav';
+import { FLAT_MENUS, isToolBase, toolIds, toolNavGroups, TOOL_MENUS } from './tool-nav';
 import { toolPageDescription, toolPageTitle } from './tool-pages';
 
 describe('tool navigation', () => {
   it('lists every tool of a section once, in menu order', () => {
     const text = toolIds('text');
-    expect(text.length).toBe(16);
+    expect(text.length).toBe(15);
+    expect(text).not.toContain('tokens');
     expect(new Set(text).size).toBe(text.length);
+    expect(toolIds('ai')).toEqual(['prompt', 'structured', 'tokens', 'context']);
     expect(toolIds('json')).toEqual(['format', 'compare', 'schema', 'openapi', 'yaml', 'code', 'mock']);
   });
 
@@ -24,12 +26,18 @@ describe('tool navigation', () => {
 
   it('recognises the two tool sections', () => {
     expect(isToolBase('json')).toBeTrue();
+    expect(isToolBase('ai')).toBeTrue();
     expect(isToolBase('icons')).toBeFalse();
+  });
+
+  it('lists the AI tools straight under the AI group, with their own pages', () => {
+    expect(FLAT_MENUS).toEqual(['ai']);
+    expect(TOOL_MENUS['ai'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/ai/prompt', '/ai/structured', '/ai/tokens', '/ai/context']);
   });
 
   it('has a title and description for every tool', () => {
     const route = (tool: string | null) => ({ paramMap: { get: () => tool } }) as never;
-    for (const base of ['text', 'json'] as const) {
+    for (const base of ['text', 'json', 'ai'] as const) {
       for (const id of toolIds(base)) {
         const title = (toolPageTitle(base) as (r: never) => string)(route(id));
         const description = (toolPageDescription(base) as (r: never) => string)(route(id));

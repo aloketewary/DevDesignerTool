@@ -77,7 +77,8 @@
             "PROMPT": "Turn a short request into a structured AI prompt.",
             "KIT": "Get colors, a font and a Tailwind config in one download.",
             "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
-            "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages."
+            "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages.",
+            "AI": "Build prompts, count tokens and cost, check context fit and shape structured output."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
@@ -202,7 +203,8 @@
             "KIT": "Kit",
             "DASHBOARD": "Dashboard",
             "TEXT": "Text",
-            "JSON": "JSON"
+            "JSON": "JSON",
+            "AI": "AI"
         }
     },
     "ICONS": {
@@ -614,7 +616,10 @@
             "yaml": "YAML \u2194 JSON",
             "mock": "Mock data",
             "openapi": "OpenAPI check",
-            "tokens": "Tokens and cost"
+            "tokens": "Tokens and cost",
+            "prompt": "Prompt builder",
+            "structured": "Structured output",
+            "context": "Context fit"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -941,10 +946,14 @@
             "INSPECT": "Inspect and test",
             "VIEW": "Inspect",
             "DEV": "Developer",
+            "AI": "AI",
             "CONVERT": "Convert"
         },
         "JSON_PAGE": {
             "EYEBROW": "JSON"
+        },
+        "AI_PAGE": {
+            "EYEBROW": "AI"
         }
     },
     "SEARCH": {
@@ -1029,13 +1038,17 @@
             "SEPARATOR": "List separator and joiner",
             "LINES": "Line sorter and cleaner",
             "URL": "URL encode and decode",
-            "TIME": "Unix timestamp converter"
+            "TIME": "Unix timestamp converter",
+            "PROMPT": "AI prompt builder",
+            "STRUCTURED": "Structured output schema for OpenAI, Anthropic and Gemini",
+            "CONTEXT": "Context window fit checker for GPT, Claude and Gemini"
         }
     },
     "NAV": {
         "GROUP": {
             "ASSETS": "Assets",
             "BUILD": "Build",
+            "AI": "AI",
             "TOOLS": "Tools",
             "MORE": "More"
         }

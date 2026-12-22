@@ -49,7 +49,10 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'text-curl', labelKey: 'SEARCH.DEST.CURL', url: '/text/curl', icon: '@tui.text', section: 'text', keywords: 'fetch axios requests http request convert' },
   { id: 'text-urlparts', labelKey: 'SEARCH.DEST.URLPARTS', url: '/text/urlparts', icon: '@tui.text', section: 'text', keywords: 'url parse query string params host path' },
   { id: 'text-numbers', labelKey: 'SEARCH.DEST.NUMBERS', url: '/text/numbers', icon: '@tui.text', section: 'text', keywords: 'hex binary octal decimal base convert bits bytes' },
-  { id: 'text-tokens', labelKey: 'SEARCH.DEST.TOKENS', url: '/text/tokens', icon: '@tui.text', section: 'text', keywords: 'token count counter tokenizer cost price pricing estimate openai gpt claude anthropic gemini llm prompt context window api budget' },
+  { id: 'ai-prompt', labelKey: 'SEARCH.DEST.PROMPT', url: '/ai/prompt', icon: '@tui.sparkles', section: 'ai', keywords: 'ai prompt builder chatgpt claude copilot assistant request' },
+  { id: 'ai-structured', labelKey: 'SEARCH.DEST.STRUCTURED', url: '/ai/structured', icon: '@tui.file-json', section: 'ai', keywords: 'structured output json schema function calling tool use response format openai anthropic gemini validate reply' },
+  { id: 'ai-context', labelKey: 'SEARCH.DEST.CONTEXT', url: '/ai/context', icon: '@tui.gauge', section: 'ai', keywords: 'context window limit fit tokens room reply max length gpt claude gemini' },
+  { id: 'ai-tokens', labelKey: 'SEARCH.DEST.TOKENS', url: '/ai/tokens', icon: '@tui.coins', section: 'ai', keywords: 'token count counter tokenizer cost price pricing estimate openai gpt claude anthropic gemini llm prompt context window api budget' },
   { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
   { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];
