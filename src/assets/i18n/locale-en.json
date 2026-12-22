@@ -2,6 +2,7 @@
     "APP": {
         "NAME": "Dev Designer Tool",
         "LOADING": "Loading",
+        "LOCAL_ONLY": "Processed locally. Nothing is sent to a server.",
 "SUBNAME": {
             "1": "Made with",
             "HEART": "♥",

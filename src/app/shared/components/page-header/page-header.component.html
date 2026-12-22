@@ -7,6 +7,9 @@
     @if (intro()) {
       <p class="intro">{{ intro() }}</p>
     }
+    @if (localOnly()) {
+      <p class="local"><tui-icon class="local-icon" icon="@tui.lock-keyhole" aria-hidden="true" /><span>{{ 'APP.LOCAL_ONLY' | translate }}</span></p>
+    }
     <ng-content />
   </div>
   <div class="actions">

@@ -27,6 +27,8 @@ jobs:
       - name: Lint
         run: yarn lint
 
+      - name: Local-only check
+        run: yarn verify:local
       - name: Unit tests
         run: yarn test:ci
 
