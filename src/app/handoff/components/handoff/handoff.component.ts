@@ -44,7 +44,12 @@ export class HandoffComponent {
   protected readonly scheme = computed(() => decodeScheme(this.params().get('p')));
   protected readonly familyName = computed(() => this.params().get('font') ?? '');
 
-  protected readonly fonts = rxResource({
+  /** Heading family from the link. Empty when headings use the body font. */
+  protected readonly headingName = computed(() => {
+    const heading = this.params().get('heading') ?? '';
+    return heading !== this.familyName() ? heading : '';
+  });
+    protected readonly fonts = rxResource({
     stream: () => this.uiService.getFontsData(),
     defaultValue: [] as FontsData[]
   });
@@ -55,7 +60,13 @@ export class HandoffComponent {
     return family ? `"${family}", sans-serif` : 'system-ui, sans-serif';
   });
 
-  /** Each role with its usage text. `on-<family>` roles share one note that names the family. */
+  protected readonly headingFont = computed(() => this.fonts.value().find(font => font.family === this.headingName()) ?? null);
+  protected readonly headingStack = computed(() => {
+    const family = this.headingName().replace(/"/g, '');
+    return family ? `"${family}", sans-serif` : this.fontStack();
+  });
+
+    /** Each role with its usage text. `on-<family>` roles share one note that names the family. */
   protected readonly roles = computed(() => (this.scheme()?.roles ?? []).map(role => {
     if (FIXED_ROLE_KEYS.has(role.name)) {
       return { name: role.name, hex: role.hex, usageKey: `HANDOFF.USE.${role.name}`, usageParams: undefined };
@@ -72,9 +83,10 @@ export class HandoffComponent {
 
   constructor() {
     effect(() => {
-      const font = this.font();
-      if (font) {
-        void this.fontLoader.load(font);
+      for (const font of [this.font(), this.headingFont()]) {
+        if (font) {
+          void this.fontLoader.load(font);
+        }
       }
     });
   }
@@ -87,7 +99,11 @@ export class HandoffComponent {
     this.util.copyMessage(`font-family: ${this.fontStack()};`);
   }
 
-  copyLink(): void {
+  copyHeadingStack(): void {
+    this.util.copyMessage(`font-family: ${this.headingStack()};`);
+  }
+
+    copyLink(): void {
     const url = this.document.location.href;
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url).then(
@@ -100,7 +116,7 @@ export class HandoffComponent {
   /** Opens the kit with the same palette and font, so editing continues from this sheet. */
   openKit(): void {
     void this.router.navigate(['/kit'], {
-      queryParams: { p: this.params().get('p'), font: this.familyName() || null },
+      queryParams: { p: this.params().get('p'), font: this.familyName() || null, heading: this.headingName() || null },
     });
   }
 }

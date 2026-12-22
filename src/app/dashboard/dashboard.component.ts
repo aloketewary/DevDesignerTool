@@ -113,8 +113,8 @@ export class DashboardComponent {
   );
   /** Query params for the Handoff sheet: the project palette and font. */
   protected readonly projectParams = computed(() => {
-    const { palette, font } = this.project.project();
-    return { ...(palette ? { p: palette } : {}), ...(font ? { font } : {}) };
+    const { palette, font, headingFont } = this.project.project();
+    return { ...(palette ? { p: palette } : {}), ...(font ? { font } : {}), ...(headingFont ? { heading: headingFont } : {}) };
   });
   protected readonly globalSearch = inject(GlobalSearchService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -301,7 +301,7 @@ export class DashboardComponent {
       return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };
     }
     if (href === 'text') {
-      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['Separator', 'Base64', 'URL', 'Lines', 'UUID', 'SHA-256'] };
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['SQL', 'Regex', 'Cron', 'cURL', 'JWT', 'Base64', 'HMAC', 'chmod', 'UUID'] };
     }
     if (!s) {
       return NO_PREVIEW;

@@ -45,6 +45,7 @@ describe('CopyFormatsComponent', () => {
         HEADING: 'Copy and export', HTML: 'HTML', NAME: 'Icon name', SVG: 'SVG file',
         REACT: 'React component', ANDROID: 'Android vector drawable', FLUTTER: 'Flutter widget',
         SIZE: 'Size', COLOR: 'Color', COLOR_AUTO: 'Inherited', COLOR_RESET: 'Use the inherited color',
+        PROJECT: 'Project', PROJECT_HINT: 'Keep this icon', PROJECT_FULL: 'Project is full', ADD_TO_PROJECT: 'Add', IN_PROJECT: 'In project',
         COPIED: '{{label}} copied to clipboard', FAILED: 'Could not copy {{label}}.',
         COPY_ACTION: 'Copy {{label}}', DOWNLOAD_ACTION: 'Download {{label}}', MANUAL_LABEL: '{{label}} text'
       } }
@@ -154,6 +155,33 @@ describe('CopyFormatsComponent', () => {
       host().querySelector<HTMLButtonElement>('button[aria-label="Use the inherited color"]')!.click();
       fixture.detectChanges();
       expect(host().querySelector('button[aria-label="Use the inherited color"]')).toBeNull();
+    });
+  });
+  describe('project', () => {
+    const sourceSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M0 0h24v24H0z"/></svg>';
+    const svgEntry = (): CatalogEntry => ({
+      ...entryWith([html, name, svg], 'lucide:star'), renderer: { kind: 'inline-svg', value: sourceSvg }, sourceSvg
+    });
+    beforeEach(() => localStorage.removeItem('project'));
+    afterEach(() => localStorage.removeItem('project'));
+
+    it('adds the icon to the project and removes it on a second press', async () => {
+      await render(svgEntry());
+      const button = () => host().querySelector<HTMLButtonElement>('.project-row button')!;
+      button().click();
+      fixture.detectChanges();
+      const saved = JSON.parse(localStorage.getItem('project')!);
+      expect(saved.icons[0]).toEqual(jasmine.objectContaining({ id: 'lucide:star', name: 'home', exportable: true }));
+      expect(button().getAttribute('aria-pressed')).toBe('true');
+      button().click();
+      fixture.detectChanges();
+      expect(localStorage.getItem('project')).toBeNull();
+      expect(button().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('offers no project button for an entry without SVG source', async () => {
+      await render(entryWith([html, name]));
+      expect(host().querySelector('.project-row')).toBeNull();
     });
   });
 });

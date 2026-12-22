@@ -33,13 +33,6 @@ export const routes: Routes = [
     loadComponent: () => import('./fonts/preview/font-preview.component').then(m => m.FontPreviewComponent)
   },
   {
-    path: 'palletes',
-    title: 'Palette',
-    // Unfinished screen, hidden from navigation. Keep it out of search results.
-    data: { noindex: true },
-    loadComponent: () => import('./palletes/components/palletes/palletes.component').then(m => m.PalletesComponent)
-  },
-  {
     path: 'about',
     title: 'About',
     data: {
@@ -123,13 +116,6 @@ export const routes: Routes = [
     loadComponent: () => import('./colors/components/palette/palette.component').then(m => m.PaletteComponent)
   },
   {
-    path: 'templates',
-    title: 'Templates',
-    // Unfinished screen, hidden from navigation. Keep it out of search results.
-    data: { noindex: true },
-    loadComponent: () => import('./templates/components/blog-posts/blog-posts.component').then(m => m.BlogPostsComponent)
-  },
-  {
     path: 'kit',
     title: 'Project kit',
     data: {
@@ -150,8 +136,8 @@ export const routes: Routes = [
     title: 'JSON tools',
     data: {
       base: 'json',
-      tools: ['format', 'compare'],
-      description: 'Free browser tools for JSON: format, minify and compare two documents, with the differences listed by path.'
+      tools: ['format', 'compare', 'schema', 'code', 'yaml'],
+      description: 'Free browser tools for JSON: format, minify and compare two documents, check JSON against a JSON Schema, convert between JSON and YAML, and turn a sample into types for TypeScript, Kotlin, Swift, Rust, C#, Go, Dart, Python and more.'
     },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
@@ -161,8 +147,8 @@ export const routes: Routes = [
     title: 'Text tools',
     data: {
       base: 'text',
-      tools: ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'],
-      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs and SHA-256 hashes.'
+      tools: ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'],
+      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs, SHA-256 hashes, JWTs, timestamps, cron schedules, regular expressions, SQL, cURL commands, URLs, number bases and file modes.'
     },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },

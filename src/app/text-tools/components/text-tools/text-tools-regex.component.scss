@@ -1,0 +1,168 @@
+.regex {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.regex-pattern {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.regex-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.regex-line tui-textfield {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.regex-line input {
+  font-family: var(--brand-mono);
+}
+
+.regex-slash {
+  font-family: var(--brand-mono);
+  font-size: 1.1rem;
+  color: var(--tui-text-secondary);
+}
+
+.regex-text {
+  min-block-size: 7rem;
+  block-size: 9rem;
+}
+
+.regex-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.regex-count {
+  margin: 0;
+  font-weight: 600;
+  color: var(--tui-text-primary);
+}
+
+.regex-note {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--tui-text-secondary);
+}
+
+.regex-section {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.regex-section h3 {
+  margin: 0;
+}
+
+.regex-view {
+  max-block-size: 18rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+  font-family: var(--brand-mono);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--tui-text-primary);
+}
+
+.regex-view:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 1px;
+}
+
+/* Neighbouring matches alternate between two tints, so two matches in a row stay apart. */
+.regex-view mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tui-status-warning) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tui-status-warning) 70%, transparent);
+  color: inherit;
+}
+
+.regex-view mark.alt {
+  background: color-mix(in srgb, var(--tui-status-info, #4f8cff) 40%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tui-status-info, #4f8cff) 70%, transparent);
+}
+
+.regex-matches {
+  display: grid;
+  gap: 0.5rem;
+  max-block-size: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.regex-match {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 8px;
+  background: var(--tui-background-base);
+}
+
+.regex-pos {
+  font-family: var(--brand-mono);
+  font-size: 0.78rem;
+  color: var(--tui-text-secondary);
+}
+
+.regex-match code {
+  font-family: var(--brand-mono);
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.regex-groups {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.125rem 0.75rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.regex-groups dt {
+  font-family: var(--brand-mono);
+  color: var(--tui-text-secondary);
+}
+
+.regex-groups dd {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.regex-groups em {
+  color: var(--tui-text-tertiary);
+}
+
+@media (max-width: 599.98px) {
+  .regex-match {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .regex-groups {
+    grid-column: 1;
+  }
+}

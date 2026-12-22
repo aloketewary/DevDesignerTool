@@ -1,0 +1,237 @@
+$wide: 960px;
+
+/* Two inputs side by side, then the result. The result gets the full panel width. */
+.compare {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.compare-inputs {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+@media (min-width: $wide) {
+  .compare-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.compare-area {
+  min-block-size: 5rem;
+  block-size: 7.5rem;
+}
+
+.diff {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.diff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.diff-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diff-same {
+  margin: 0;
+  font-weight: 600;
+  color: var(--tui-status-positive);
+}
+
+.diff-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.diff-position {
+  margin-inline-end: 0.25rem;
+  font-family: var(--brand-mono);
+  font-size: 0.8rem;
+  color: var(--tui-text-secondary);
+}
+
+.diff-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tui-text-primary);
+}
+
+.diff-chip::before {
+  content: '';
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 3px;
+}
+
+.diff-chip--removed::before {
+  background: var(--tui-status-negative);
+}
+
+.diff-chip--added::before {
+  background: var(--tui-status-positive);
+}
+
+.diff-chip--changed::before {
+  background: var(--tui-status-warning);
+}
+
+/* The aligned view. It scrolls inside its own box so a long document does not push the page down, and
+   scrolls sideways on a narrow screen instead of squeezing each side. */
+.diff-scroll {
+  max-block-size: min(72vh, 60rem);
+  min-block-size: 10rem;
+  overflow: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+}
+
+.diff-scroll:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 1px;
+}
+
+.diff-grid {
+  min-inline-size: 44rem;
+  font-family: var(--brand-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.diff-head,
+.diff-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem minmax(0, 1fr);
+}
+
+.diff-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  border-block-end: 1px solid var(--tui-border-normal);
+  background: var(--tui-background-base);
+}
+
+.diff-title {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.diff-no {
+  padding: 0 0.5rem;
+  text-align: end;
+  color: var(--tui-text-tertiary);
+  user-select: none;
+}
+
+.diff-code {
+  position: relative;
+  min-inline-size: 0;
+  padding: 0 0.75rem 0 1.5rem;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--tui-text-primary);
+}
+
+.diff-code--right {
+  border-inline-start: 1px solid var(--tui-border-normal);
+}
+
+/* A sign in front of each changed line, so the kind does not rest on color alone. */
+.diff-code::before {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  font-weight: 700;
+}
+
+.diff-row[data-kind='removed'] .diff-code--left,
+.diff-row[data-kind='added'] .diff-code--right,
+.diff-row[data-kind='changed'] .diff-code {
+  box-shadow: inset 3px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.diff-row[data-kind='removed'] {
+  --accent: var(--tui-status-negative);
+}
+
+.diff-row[data-kind='added'] {
+  --accent: var(--tui-status-positive);
+}
+
+.diff-row[data-kind='changed'] {
+  --accent: var(--tui-status-warning);
+}
+
+.diff-row[data-kind='removed'] .diff-code--left::before {
+  content: '\2212';
+}
+
+.diff-row[data-kind='added'] .diff-code--right::before {
+  content: '+';
+}
+
+.diff-row[data-kind='changed'] .diff-code::before {
+  content: '~';
+}
+
+/* The side with no line at this row. */
+.diff-row[data-kind='removed'] .diff-code--right,
+.diff-row[data-kind='added'] .diff-code--left {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--tui-text-tertiary) 16%, transparent) 6px 7px);
+}
+
+.diff-code mark {
+  padding: 0 0.15rem;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tui-status-warning) 55%, transparent);
+  color: inherit;
+}
+
+.diff-hint {
+  margin-inline-start: 0.75rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tui-status-warning) 30%, transparent);
+  font-size: 0.72rem;
+  user-select: none;
+}
+
+.diff-row--current .diff-code {
+  outline: 1px solid var(--tui-border-focus);
+  outline-offset: -1px;
+}
+
+.diff-fold {
+  padding: 0.25rem 0.75rem;
+  border-block: 1px dashed var(--tui-border-normal);
+  background: color-mix(in srgb, var(--tui-text-tertiary) 8%, transparent);
+  font-size: 0.78rem;
+  text-align: center;
+  color: var(--tui-text-secondary);
+}

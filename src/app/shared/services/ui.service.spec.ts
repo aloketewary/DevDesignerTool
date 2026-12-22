@@ -57,7 +57,6 @@ describe('UiService', () => {
 
   it('returns empty lists for datasets unavailable in the repository', () => {
     service.getLanguageData().subscribe(data => expect(data).toEqual([]));
-    service.getPopupColorsData().subscribe(data => expect(data).toEqual([]));
     httpMock.expectNone(() => true);
   });
 });

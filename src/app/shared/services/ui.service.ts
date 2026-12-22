@@ -1,4 +1,3 @@
-import { PopColorsModel } from './../../palletes/model/popup-color.model';
 import { LanguageDataModel } from './../model/language.model';
 import { ColorsModel } from './../../colors/models/colors.model';
 import { AboutModel } from './../../about/model/about.model';
@@ -65,9 +64,6 @@ export class UiService {
     return this.http.get<ColorsModel[]>(this.config['PALETTE_DATA_URL']).pipe(catchError(this.handleError));
   }
   public getLanguageData(): Observable<LanguageDataModel[]> {
-    return of([]);
-  }
-  public getPopupColorsData(): Observable<PopColorsModel[]> {
     return of([]);
   }
   public handleError(error: HttpErrorResponse) {

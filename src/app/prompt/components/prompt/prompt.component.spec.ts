@@ -43,4 +43,19 @@ describe('PromptComponent', () => {
     fixture.detectChanges();
     expect(host().querySelector('pre.prompt-output')?.textContent).toContain('patient technical teacher');
   });
+  it('groups the task types as tabs and marks the chosen one', () => {
+    expect(host().querySelectorAll('app-tool-tabs .group').length).toBe(2);
+    const tabs = [...host().querySelectorAll<HTMLButtonElement>('app-tool-tabs button.tab')];
+    expect(tabs.map(tab => tab.textContent?.trim())).toEqual(['New feature', 'UI revamp', 'Write tests', 'Bug fix', 'Code review', 'Explain']);
+    expect(tabs.filter(tab => tab.getAttribute('aria-pressed') === 'true').map(tab => tab.textContent?.trim())).toEqual(['UI revamp']);
+  });
+  it('switches the task when a tab is clicked', () => {
+    component.request.set('Why is this slow?');
+    const bug = [...host().querySelectorAll<HTMLButtonElement>('app-tool-tabs button.tab')].find(tab => tab.textContent?.includes('Bug fix'))!;
+    bug.click();
+    fixture.detectChanges();
+    expect(component.task()).toBe('bug-fix');
+    expect(bug.getAttribute('aria-pressed')).toBe('true');
+    expect(host().querySelector('pre.prompt-output')?.textContent).toContain('debugs problems to their root cause');
+  });
 });

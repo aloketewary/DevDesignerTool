@@ -6,19 +6,32 @@ import {
   effect,
   ElementRef,
   HostListener,
+  linkedSignal,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Data, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { ActivatedRoute, Data, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TuiButton, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiButton, TuiFilterByInputPipe, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
+import { TuiChevron, TuiComboBox, TuiDataListWrapper } from '@taiga-ui/kit';
 import { map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UtilService } from '../../../shared/services/util.service';
-import { decodeJwt, describeTime, formatDiff, jsonDiff, parseTime } from '../../utils/dev-tools';
-import { diffLines, DiffLine, LineDiff } from '../../utils/line-diff';
+import { describeMode, formatOctal, Mode, ModeClass, modeFromNumber, parseMode } from '../../utils/chmod';
+import { CURL_TARGETS, curlToCode, CurlTarget } from '../../utils/curl';
+import { SchemaResult, validateAgainstSchema } from '../../utils/json-schema';
+import { describeNumber, formatNumberInfo, NumberBase, parseNumber } from '../../utils/number-base';
+import { DEFAULT_SQL, formatSql, SqlOptions } from '../../utils/sql';
+import { formatUrlParts, parseUrl } from '../../utils/url-parts';
+import { CronZone, describeCron, formatRun, nextRuns, parseCron } from '../../utils/cron';
+import { decodeJwt, describeTime, parseTime } from '../../utils/dev-tools';
+import { highlightSegments, HighlightSegment, RegexResponse } from '../../utils/regex-run';
+import { RegexRunner } from '../../utils/regex-runner';
+import { firstLine, jsonToYaml, yamlToJson } from '../../utils/yaml';
+import { CODE_LANGUAGES, CodeLanguage, CodeLanguageOption, jsonToCode } from '../../utils/json-to-code';
+import { compareJson, DiffCell, DiffItem, foldRows, formatReport, JsonComparison } from '../../utils/json-compare';
 import {
   base64Decode,
   base64Encode,
@@ -29,7 +42,10 @@ import {
   minifyJson,
   separate,
   SeparatorOptions,
-  sha256Hex,
+  digest,
+  DIGEST_ALGORITHMS,
+  DigestAlgorithm,
+  DigestFormat,
   transformLines,
   urlDecode,
   urlEncode,
@@ -37,12 +53,52 @@ import {
   uuids,
 } from '../../utils/text-tools';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { ToolTabGroup, ToolTabsComponent } from '../../../shared/components/tool-tabs/tool-tabs.component';
 
-export const TEXT_TOOLS = ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'] as const;
-export const JSON_TOOLS = ['format', 'compare'] as const;
+export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'] as const;
+export const JSON_TOOLS = ['format', 'compare', 'schema', 'code', 'yaml'] as const;
 export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number];
+
+const TOOL_ICONS: Readonly<Record<string, string>> = {
+  separator: '@tui.list',
+  lines: '@tui.list-ordered',
+  base64: '@tui.binary',
+  url: '@tui.link',
+  uuid: '@tui.fingerprint',
+  hash: '@tui.hash',
+  jwt: '@tui.key-round',
+  time: '@tui.clock',
+  cron: '@tui.calendar-clock',
+  regex: '@tui.regex',
+  sql: '@tui.database',
+  curl: '@tui.terminal',
+  urlparts: '@tui.globe',
+  numbers: '@tui.calculator',
+  chmod: '@tui.lock-keyhole',
+  schema: '@tui.shield-check',
+  format: '@tui.braces',
+  compare: '@tui.git-compare',
+  code: '@tui.code-xml',
+  yaml: '@tui.arrow-left-right',
+};
+
+/** How each page groups its tools. Tools a route does not list are left out. */
+const TOOL_GROUPS: Readonly<Record<'text' | 'json', readonly { readonly labelKey: string; readonly tools: readonly string[] }[]>> = {
+  text: [
+    { labelKey: 'TEXT.GROUP.TRANSFORM', tools: ['separator', 'lines', 'base64', 'url', 'sql'] },
+    { labelKey: 'TEXT.GROUP.GENERATE', tools: ['uuid', 'hash'] },
+    { labelKey: 'TEXT.GROUP.INSPECT', tools: ['jwt', 'time', 'cron', 'regex', 'urlparts'] },
+    { labelKey: 'TEXT.GROUP.DEV', tools: ['curl', 'numbers', 'chmod'] },
+  ],
+  json: [
+    { labelKey: 'TEXT.GROUP.VIEW', tools: ['format', 'compare', 'schema'] },
+    { labelKey: 'TEXT.GROUP.CONVERT', tools: ['yaml', 'code'] },
+  ],
+};
+
 type Direction = 'encode' | 'decode';
 type JsonMode = 'format' | 'minify';
+type YamlDirection = 'toYaml' | 'toJson';
 type JsonIndent = '2' | '4' | 'tab';
 
 const INDENTS: Readonly<Record<JsonIndent, number | '\t'>> = { '2': 2, '4': 4, tab: '\t' };
@@ -52,15 +108,51 @@ interface ToolResult {
   readonly error: string | null;
 }
 
+/** How many upcoming runs the cron tool lists. */
+const CRON_RUNS = 10;
+
 const NO_RESULT: ToolResult = { text: '', error: null };
+
+interface CompareState {
+  readonly comparison: JsonComparison | null;
+  readonly error: string | null;
+}
+
+const NO_COMPARE: CompareState = { comparison: null, error: null };
+/** Match rows listed under the highlighted text. The rest are counted but not drawn. */
+const REGEX_LIST_LIMIT = 100;
+const REGEX_FLAGS = ['g', 'i', 'm', 's', 'u'] as const;
+const REGEX_EXAMPLES: readonly { readonly id: string; readonly pattern: string; readonly flags: string }[] = [
+  { id: 'email', pattern: '[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+', flags: 'g' },
+  { id: 'url', pattern: 'https?:\\/\\/[^\\s/$.?#][^\\s]*', flags: 'gi' },
+  { id: 'uuid', pattern: '\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b', flags: 'gi' },
+  { id: 'date', pattern: '(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})', flags: 'g' },
+  { id: 'ipv4', pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b', flags: 'g' },
+  { id: 'hex', pattern: '#(?:[0-9a-f]{3}){1,2}\\b', flags: 'gi' },
+];
+/** Unchanged rows kept on each side of a change when only differences are shown. */
+const CONTEXT_ROWS = 2;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-text-tools',
   host: { class: 'page' },
   templateUrl: './text-tools.component.html',
-  styleUrls: ['./text-tools.component.scss'],
-  imports: [PageHeaderComponent, FormsModule, RouterLink, RouterLinkActive, TranslatePipe, TuiButton, TuiInput, TuiTextfield, TuiTitle]
+  styleUrls: ['./text-tools.component.scss', './text-tools-compare.component.scss', './text-tools-regex.component.scss', './text-tools-more.component.scss'],
+  imports: [
+    PageHeaderComponent,
+    ToolTabsComponent,
+    FormsModule,
+    TranslatePipe,
+    TuiButton,
+    TuiChevron,
+    TuiComboBox,
+    TuiDataListWrapper,
+    TuiFilterByInputPipe,
+    TuiInput,
+    TuiTextfield,
+    TuiTitle,
+  ]
 })
 export class TextToolsComponent {
   private readonly route = inject(ActivatedRoute);
@@ -76,6 +168,18 @@ export class TextToolsComponent {
   protected readonly tools = computed<readonly TextToolId[]>(() =>
     (this.routeData()['tools'] as readonly TextToolId[] | undefined) ?? TEXT_TOOLS
   );
+  protected readonly tabGroups = computed<readonly ToolTabGroup[]>(() => {
+    const base = this.base();
+    const available = this.tools() as readonly string[];
+    return TOOL_GROUPS[base]
+      .map(group => ({
+        labelKey: group.labelKey,
+        tabs: group.tools
+          .filter(id => available.includes(id))
+          .map(id => ({ id, labelKey: `TEXT.TOOL.${id}`, icon: TOOL_ICONS[id], link: `/${base}/${id}` })),
+      }))
+      .filter(group => group.tabs.length > 0);
+  });
   /** Unknown tool names fall back to the first tool of the tab. */
   protected readonly tool = computed<TextToolId>(() => {
     const id = this.params();
@@ -96,6 +200,14 @@ export class TextToolsComponent {
   protected readonly uuidCount = signal(5);
   protected readonly uuidVersion = signal<UuidVersion>('v4');
   protected readonly uuidVersions: readonly UuidVersion[] = ['v4', 'v7', 'v8'];
+  protected readonly yamlDirection = signal<YamlDirection>('toYaml');
+  protected readonly codeLanguage = signal<CodeLanguage>('typescript');
+  protected readonly codeLanguages = CODE_LANGUAGES;
+  protected readonly codeLanguageOption = computed(() => CODE_LANGUAGES.find(option => option.id === this.codeLanguage()) ?? null);
+  protected readonly languageLabel = (option: CodeLanguageOption): string => option.label;
+  protected readonly codeRoot = signal('Root');
+  protected readonly cronZone = signal<CronZone>('utc');
+  protected readonly cronExamples: readonly string[] = ['*/5 * * * *', '0 * * * *', '0 0 * * *', '30 9 * * 1-5', '0 0 1 * *', '*/10 * * * * *'];
   private readonly uuidSeed = signal(0);
   private readonly hashOutput = signal('');
   /** Horizontal track holding the JSON panes. On wide screens the panes sit side by side. */
@@ -103,17 +215,134 @@ export class TextToolsComponent {
   protected readonly canScrollBack = signal(false);
   protected readonly canScrollForward = signal(false);
 
-  /** Line diff of the two compare documents. Null when the tool is not compare or the input is too large. */
-  protected readonly diff = computed<LineDiff | null>(() =>
-    this.tool() === 'compare' ? diffLines(this.input(), this.right()) : null
-  );
-  protected readonly leftLines = computed<readonly DiffLine[]>(() => this.diff()?.left ?? []);
-  protected readonly rightLines = computed<readonly DiffLine[]>(() => this.diff()?.right ?? []);
-  /** True when there is text to highlight. Empty panes keep the plain textarea. */
-  protected readonly showDiff = computed(() => {
-    const diff = this.diff();
-    return diff !== null && (diff.left.length > 0 || diff.right.length > 0);
+  protected readonly sqlOptions = signal<SqlOptions>(DEFAULT_SQL);
+  protected readonly curlTarget = signal<CurlTarget>('fetch');
+  protected readonly curlTargets = CURL_TARGETS;
+  protected readonly numberBase = signal<NumberBase>('auto');
+  protected readonly numberBases: readonly { readonly id: NumberBase; readonly labelKey: string }[] = [
+    { id: 'auto', labelKey: 'TEXT.NUMBERS.AUTO' },
+    { id: 2, labelKey: 'TEXT.NUMBERS.BIN' },
+    { id: 8, labelKey: 'TEXT.NUMBERS.OCT' },
+    { id: 10, labelKey: 'TEXT.NUMBERS.DEC' },
+    { id: 16, labelKey: 'TEXT.NUMBERS.HEX' },
+  ];
+  protected readonly digestAlgorithms = DIGEST_ALGORITHMS;
+  protected readonly digestAlgorithm = signal<DigestAlgorithm>('SHA-256');
+  protected readonly digestFormat = signal<DigestFormat>('hex');
+  protected readonly hmacKey = signal('');
+  private hashRun = 0;
+  /** The mode behind the chmod boxes, or null while the input is empty or not a mode. */
+  protected readonly chmodMode = computed<Mode | null>(() => {
+    if (this.tool() !== 'chmod' || !this.input().trim()) {
+      return null;
+    }
+    try {
+      return parseMode(this.input());
+    } catch {
+      return null;
+    }
   });
+  protected readonly chmodClasses: readonly { readonly id: ModeClass; readonly labelKey: string }[] = [
+    { id: 'owner', labelKey: 'TEXT.CHMOD.OWNER' },
+    { id: 'group', labelKey: 'TEXT.CHMOD.GROUP' },
+    { id: 'other', labelKey: 'TEXT.CHMOD.OTHERS' },
+  ];
+  protected readonly chmodBits = [
+    { id: 'r', labelKey: 'TEXT.CHMOD.READ' },
+    { id: 'w', labelKey: 'TEXT.CHMOD.WRITE' },
+    { id: 'x', labelKey: 'TEXT.CHMOD.EXECUTE' },
+  ] as const;
+  protected readonly chmodSpecials = [
+    { id: 'setuid', labelKey: 'TEXT.CHMOD.SETUID' },
+    { id: 'setgid', labelKey: 'TEXT.CHMOD.SETGID' },
+    { id: 'sticky', labelKey: 'TEXT.CHMOD.STICKY' },
+  ] as const;
+  /** The answer for the current schema and data. Null before the first check. */
+  protected readonly schemaResult = signal<SchemaResult | null>(null);
+  private schemaRun = 0;
+  protected readonly ignoreArrayOrder = signal(false);
+  protected readonly onlyDifferences = signal(false);
+  protected readonly inputsOpen = signal(true);
+
+  protected readonly regexFlagOptions = REGEX_FLAGS;
+  protected readonly regexExamples = REGEX_EXAMPLES;
+  protected readonly regexPattern = signal('');
+  protected readonly regexFlags = signal('g');
+  protected readonly regexReplacement = signal('');
+  private readonly regexRunner = inject(RegexRunner);
+  /** The worker's answer for the current pattern and text. Null while there is nothing to run. */
+  private readonly regexResponse = signal<RegexResponse | null>(null);
+  /** The text the current response was computed for. The highlight uses it, so it never lags behind the matches. */
+  protected readonly regexSource = signal('');
+  private regexRun = 0;
+  private readonly regexRequest = computed(() =>
+    this.tool() === 'regex' && this.regexPattern() !== ''
+      ? {
+          pattern: this.regexPattern(),
+          flags: this.regexFlags(),
+          text: this.input(),
+          replacement: this.regexReplacement() === '' ? null : this.regexReplacement(),
+        }
+      : null
+  );
+  protected readonly regexMatches = computed(() => {
+    const response = this.regexResponse();
+    return response?.ok ? response.matches : [];
+  });
+  protected readonly regexShown = computed(() => this.regexMatches().slice(0, REGEX_LIST_LIMIT));
+  protected readonly regexTruncated = computed(() => {
+    const response = this.regexResponse();
+    return response?.ok === true && response.truncated;
+  });
+  protected readonly regexReplaced = computed(() => {
+    const response = this.regexResponse();
+    return response?.ok ? response.replaced : null;
+  });
+  protected readonly regexSegments = computed<readonly HighlightSegment[]>(() => highlightSegments(this.regexSource(), this.regexMatches()));
+  protected readonly regexError = computed(() => {
+    const response = this.regexResponse();
+    if (response === null || response.ok === true) {
+      return null;
+    }
+    return response.kind === 'timeout' ? this.translate.instant('TEXT.REGEX.TIMEOUT') : response.message;
+  });
+  /** True once the pattern has run, so "no matches" is not shown before the first answer. */
+  protected readonly regexReady = computed(() => this.regexResponse() !== null);
+
+  private readonly compareState = computed<CompareState>(() => {
+    if (this.tool() !== 'compare') {
+      return NO_COMPARE;
+    }
+    const left = this.input();
+    const right = this.right();
+    if (!left.trim() && !right.trim()) {
+      return NO_COMPARE;
+    }
+    let leftValue: unknown;
+    let rightValue: unknown;
+    try {
+      leftValue = JSON.parse(left);
+    } catch (error) {
+      return { comparison: null, error: this.sideError('TEXT.COMPARE.LEFT', error) };
+    }
+    try {
+      rightValue = JSON.parse(right);
+    } catch (error) {
+      return { comparison: null, error: this.sideError('TEXT.COMPARE.RIGHT', error) };
+    }
+    return { comparison: compareJson(leftValue, rightValue, { ignoreArrayOrder: this.ignoreArrayOrder() }), error: null };
+  });
+  protected readonly comparison = computed(() => this.compareState().comparison);
+  /** Rows to draw: all of them, or only the changes with a little context and a fold for each hidden run. */
+  protected readonly compareItems = computed<readonly DiffItem[]>(() => {
+    const comparison = this.comparison();
+    if (!comparison) {
+      return [];
+    }
+    return this.onlyDifferences() ? foldRows(comparison.rows, CONTEXT_ROWS) : comparison.rows;
+  });
+  /** The change run the Previous and Next buttons are on, counted from 1. 0 before the first jump. */
+  protected readonly currentBlock = linkedSignal<JsonComparison | null, number>({ source: this.comparison, computation: () => 0 });
 
   protected readonly result = computed<ToolResult>(() => {
     const text = this.input();
@@ -127,11 +356,19 @@ export class TextToolsComponent {
       case 'format':
         return this.json(text);
       case 'compare':
-        return this.compare(text, this.right());
+        return this.compareResult();
+      case 'regex':
+        return { text: this.regexReplaced() ?? this.regexMatches().map(match => match.text).join('\n'), error: this.regexError() };
+      case 'code':
+        return this.code(text);
+      case 'yaml':
+        return this.yaml(text);
       case 'jwt':
         return this.jwt(text);
       case 'time':
         return this.time(text);
+      case 'cron':
+        return this.cron(text);
       case 'lines':
         return text ? { text: transformLines(text, this.lineOptions()), error: null } : NO_RESULT;
       case 'uuid':
@@ -140,58 +377,81 @@ export class TextToolsComponent {
         return { text: uuids(this.uuidCount(), this.uuidVersion()), error: null };
       case 'hash':
         return { text: this.hashOutput(), error: null };
+      case 'sql':
+        return text.trim() ? { text: formatSql(text, this.sqlOptions()), error: null } : NO_RESULT;
+      case 'curl':
+        return this.attempt(text, () => curlToCode(text, this.curlTarget()), 'TEXT.ERROR.CURL');
+      case 'urlparts':
+        return this.attempt(text, () => formatUrlParts(parseUrl(text)), 'TEXT.ERROR.URLPARTS');
+      case 'numbers':
+        return this.attempt(text, () => formatNumberInfo(describeNumber(parseNumber(text, this.numberBase()))), 'TEXT.ERROR.NUMBER');
+      case 'chmod':
+        return this.attempt(text, () => describeMode(parseMode(text)), 'TEXT.ERROR.CHMOD');
+      case 'schema':
+        return this.schemaReport();
     }
   });
 
   constructor() {
-    // Hashing is asynchronous, so it runs in an effect and writes its result into a signal.
+    // Hashing is asynchronous, so it runs in an effect and writes its result into a signal. A newer run wins.
     effect(() => {
       const text = this.input();
+      const algorithm = this.digestAlgorithm();
+      const format = this.digestFormat();
+      const key = this.hmacKey();
       if (this.tool() !== 'hash') {
         return;
       }
-      void sha256Hex(text).then(hash => this.hashOutput.set(text ? hash : ''));
+      const run = ++this.hashRun;
+      void digest(text, algorithm, format, key).then(
+        hash => run === this.hashRun && this.hashOutput.set(text ? hash : ''),
+        () => run === this.hashRun && this.hashOutput.set('')
+      );
+    });
+
+    // Checking data against a schema loads a large library on first use, so it is asynchronous too.
+    effect(() => {
+      const schema = this.input();
+      const data = this.right();
+      if (this.tool() !== 'schema') {
+        return;
+      }
+      const run = ++this.schemaRun;
+      if (!schema.trim() && !data.trim()) {
+        this.schemaResult.set(null);
+        return;
+      }
+      void validateAgainstSchema(schema, data).then(result => run === this.schemaRun && this.schemaResult.set(result));
+    });
+
+    // The pattern runs in a worker so a runaway pattern can be stopped. A newer run replaces an older one.
+    effect(() => {
+      const request = this.regexRequest();
+      const run = ++this.regexRun;
+      if (!request) {
+        this.regexResponse.set(null);
+        return;
+      }
+      void this.regexRunner.run(request).then(response => {
+        if (response && run === this.regexRun) {
+          this.regexSource.set(request.text);
+          this.regexResponse.set(response);
+        }
+      });
     });
 
     // Switching tools changes how many panes the track holds, so the arrow state is refreshed after each render.
-    // Typing can add or remove a scrollbar, which changes the width the highlight layer must match.
     afterRenderEffect(() => {
       this.tool();
       this.base();
       this.input();
-      this.right();
       this.updatePaneScroll();
-      this.syncDiffPanes();
     });
   }
 
   @HostListener('window:resize')
   onWindowResize(): void {
     this.updatePaneScroll();
-    this.syncDiffPanes();
-  }
-
-  /** Moves the highlight layer with its textarea. Both are scrolled the same amount. */
-  followScroll(layer: HTMLElement, event: Event): void {
-    layer.scrollTop = (event.target as HTMLElement).scrollTop;
-  }
-
-  /**
-   * The highlight layer must wrap text at the same width as its textarea. A visible textarea
-   * scrollbar takes width away from the text, so the layer gets the same amount as end padding.
-   */
-  private syncDiffPanes(): void {
-    const panes = this.host.nativeElement.querySelectorAll<HTMLElement>('.diff-field');
-    for (const pane of panes) {
-      const area = pane.querySelector('textarea');
-      const layer = pane.querySelector<HTMLElement>('.diff-layer');
-      if (!area || !layer) {
-        continue;
-      }
-      const scrollbar = area.offsetWidth - area.clientWidth;
-      layer.style.paddingInlineEnd = `calc(1rem + ${scrollbar}px)`;
-      layer.scrollTop = area.scrollTop;
-    }
   }
 
   updatePaneScroll(): void {
@@ -227,6 +487,85 @@ export class TextToolsComponent {
     this.uuidSeed.update(seed => seed + 1);
   }
 
+  patchSql<K extends keyof SqlOptions>(key: K, value: SqlOptions[K]): void {
+    this.sqlOptions.update(options => ({ ...options, [key]: value }));
+  }
+
+  /** Flips one permission box and writes the new mode into the input as octal. */
+  toggleChmod(who: ModeClass, bit: 'r' | 'w' | 'x'): void {
+    const mode = structuredClone(this.chmodMode() ?? modeFromNumber(0));
+    mode[who][bit] = !mode[who][bit];
+    this.input.set(formatOctal(mode));
+  }
+
+  toggleChmodSpecial(bit: 'setuid' | 'setgid' | 'sticky'): void {
+    const mode = structuredClone(this.chmodMode() ?? modeFromNumber(0));
+    mode[bit] = !mode[bit];
+    this.input.set(formatOctal(mode));
+  }
+
+  toggleRegexFlag(flag: string): void {
+    this.regexFlags.update(flags => REGEX_FLAGS.filter(option => (option === flag ? !flags.includes(option) : flags.includes(option))).join(''));
+  }
+
+  useRegexExample(example: { readonly pattern: string; readonly flags: string }): void {
+    this.regexPattern.set(example.pattern);
+    this.regexFlags.set(example.flags);
+  }
+
+  copyRegexReplaced(): void {
+    const text = this.regexReplaced();
+    if (text !== null) {
+      this.util.copyMessage(text);
+    }
+  }
+
+  /** The combo box also hands back the text being typed. Only a chosen option changes the language. */
+  pickLanguage(value: CodeLanguageOption | string | null): void {
+    if (value !== null && typeof value === 'object') {
+      this.codeLanguage.set(value.id);
+    }
+  }
+
+  swapSides(): void {
+    const left = this.input();
+    this.input.set(this.right());
+    this.right.set(left);
+  }
+
+  /** Rewrites each side as two-space JSON. A side that does not parse is left as typed. */
+  formatBoth(): void {
+    const pretty = (text: string): string => {
+      try {
+        return JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        return text;
+      }
+    };
+    this.input.update(pretty);
+    this.right.update(pretty);
+  }
+
+  /** Moves to the next or previous run of changes and scrolls it into view. */
+  jumpToChange(step: 1 | -1): void {
+    const total = this.comparison()?.blocks ?? 0;
+    if (!total) {
+      return;
+    }
+    const current = this.currentBlock();
+    const next = current === 0 ? (step === 1 ? 1 : total) : ((current - 1 + step + total) % total) + 1;
+    this.currentBlock.set(next);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.host.nativeElement.querySelector(`[data-block="${next}"]`)?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  /** Splits a line around its changed value so the value can be drawn highlighted. */
+  protected parts(line: DiffCell): { before: string; marked: string; after: string } {
+    return line.markStart < 0
+      ? { before: line.text, marked: '', after: '' }
+      : { before: line.text.slice(0, line.markStart), marked: line.text.slice(line.markStart, line.markEnd), after: line.text.slice(line.markEnd) };
+  }
+
   copy(): void {
     const text = this.result().text;
     if (text) {
@@ -242,6 +581,8 @@ export class TextToolsComponent {
   clear(): void {
     this.input.set('');
     this.right.set('');
+    this.regexPattern.set('');
+    this.regexReplacement.set('');
   }
 
   useNow(): void {
@@ -291,24 +632,41 @@ export class TextToolsComponent {
     }
   }
 
-  private compare(left: string, right: string): ToolResult {
-    if (!left.trim() && !right.trim()) {
+  private yaml(text: string): ToolResult {
+    if (!text.trim()) {
       return NO_RESULT;
     }
-    let leftValue: unknown;
-    let rightValue: unknown;
     try {
-      leftValue = JSON.parse(left);
+      return {
+        text: this.yamlDirection() === 'toYaml' ? jsonToYaml(text) : yamlToJson(text, INDENTS[this.jsonIndent()]),
+        error: null,
+      };
     } catch (error) {
-      return { text: '', error: this.sideError('TEXT.COMPARE.LEFT', error) };
+      return { text: '', error: firstLine(error, this.translate.instant('TEXT.ERROR.YAML')) };
+    }
+  }
+
+  private code(text: string): ToolResult {
+    if (!text.trim()) {
+      return NO_RESULT;
     }
     try {
-      rightValue = JSON.parse(right);
+      return { text: jsonToCode(text, this.codeLanguage(), this.codeRoot()), error: null };
     } catch (error) {
-      return { text: '', error: this.sideError('TEXT.COMPARE.RIGHT', error) };
+      return { text: '', error: error instanceof Error ? error.message : this.translate.instant('TEXT.ERROR.JSON') };
     }
-    const diff = jsonDiff(leftValue, rightValue);
-    return { text: diff.length ? formatDiff(diff) : this.translate.instant('TEXT.COMPARE.SAME'), error: null };
+  }
+
+  /** The text report behind the Copy button: one line per difference, by path. */
+  private compareResult(): ToolResult {
+    const { comparison, error } = this.compareState();
+    if (error) {
+      return { text: '', error };
+    }
+    if (!comparison) {
+      return NO_RESULT;
+    }
+    return { text: comparison.entries.length ? formatReport(comparison.entries) : this.translate.instant('TEXT.COMPARE.SAME'), error: null };
   }
 
   private sideError(labelKey: string, error: unknown): string {
@@ -333,6 +691,49 @@ export class TextToolsComponent {
       return { text: [body, ...times].join('\n\n'), error: null };
     } catch {
       return { text: '', error: this.translate.instant('TEXT.ERROR.JWT') };
+    }
+  }
+
+  /** Runs a conversion for a tool that has one input and one text result. Empty input gives no result. */
+  private attempt(text: string, convert: () => string, fallbackKey: string): ToolResult {
+    if (!text.trim()) {
+      return NO_RESULT;
+    }
+    try {
+      return { text: convert(), error: null };
+    } catch (error) {
+      return { text: '', error: error instanceof Error && error.message ? error.message : this.translate.instant(fallbackKey) };
+    }
+  }
+
+  /** The schema check as text, for the Copy button. */
+  private schemaReport(): ToolResult {
+    const result = this.schemaResult();
+    if (result === null) {
+      return NO_RESULT;
+    }
+    if (result.kind === 'valid') {
+      return { text: this.translate.instant('TEXT.SCHEMA.VALID'), error: null };
+    }
+    if (result.kind === 'error') {
+      return { text: '', error: `${this.translate.instant(result.side === 'schema' ? 'TEXT.SCHEMA.SCHEMA' : 'TEXT.SCHEMA.DATA')}: ${result.message}` };
+    }
+    return { text: result.issues.map(issue => `${issue.path} ${issue.message}`).join('\n'), error: null };
+  }
+
+  private cron(text: string): ToolResult {
+    if (!text.trim()) {
+      return NO_RESULT;
+    }
+    try {
+      const schedule = parseCron(text);
+      const zone = this.cronZone();
+      const upcoming = nextRuns(schedule, new Date(), CRON_RUNS, zone);
+      const heading = this.translate.instant(upcoming.length ? (zone === 'utc' ? 'TEXT.CRON.NEXT_UTC' : 'TEXT.CRON.NEXT_LOCAL') : 'TEXT.CRON.NEVER');
+      const lines = upcoming.map(date => formatRun(date, zone, schedule.hasSeconds));
+      return { text: [describeCron(schedule), '', heading, ...lines].join('\n'), error: null };
+    } catch (error) {
+      return { text: '', error: error instanceof Error ? error.message : this.translate.instant('TEXT.ERROR.CRON') };
     }
   }
 

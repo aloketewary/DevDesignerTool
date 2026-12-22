@@ -101,4 +101,22 @@ describe('project kit', () => {
       expect(files.find(file => file.path === 'styles/typography.css')?.text).toContain('--font-family-heading');
     });
   });
+  describe('icons', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
+    const star = { id: 'lucide:star', name: 'star', libraryName: 'Lucide', svg, exportable: true };
+    const locked = { id: 'fa6-solid:home', name: 'home', libraryName: 'Font Awesome 6', svg, exportable: false };
+
+    it('adds one SVG per exportable icon and a notice naming the libraries', () => {
+      const files = buildProjectKit(scheme, font, null, [star, locked]);
+      expect(files.map(file => file.path).filter(path => path.startsWith('icons/'))).toEqual(['icons/lucide-star.svg', 'icons/NOTICE.txt']);
+      expect(files.find(file => file.path === 'icons/NOTICE.txt')?.text).toContain('- Lucide');
+      expect(files.find(file => file.path === 'icons/NOTICE.txt')?.text).not.toContain('Font Awesome');
+      expect(files.find(file => file.path === 'README.md')?.text).toContain('`icons/`');
+    });
+
+    it('adds no icons folder when none can be exported', () => {
+      expect(buildProjectKit(scheme, font, null, [locked]).some(file => file.path.startsWith('icons/'))).toBeFalse();
+      expect(buildProjectKit(scheme, font).some(file => file.path.startsWith('icons/'))).toBeFalse();
+    });
+  });
 });

@@ -3,17 +3,5 @@
   heading="Colors"
   intro="Inspect a color, check contrast, generate scales and browse the Material palette."
 />
-<nav class="tool-nav" aria-label="Color tools">
-  @for (section of sections; track section.path) {
-    <a
-      tuiButton
-      size="s"
-      #active="routerLinkActive"
-      [routerLink]="section.path"
-      routerLinkActive
-      ariaCurrentWhenActive="page"
-      [appearance]="active.isActive ? 'primary' : 'flat'"
-    >{{ section.label }}</a>
-  }
-</nav>
+<app-tool-tabs label="Color tools" [groups]="groups" />
 <router-outlet />

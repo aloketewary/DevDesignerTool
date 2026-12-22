@@ -31,10 +31,20 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'colors-material', labelKey: 'SEARCH.DEST.MATERIAL', url: '/colors/material', icon: '@tui.swatch-book', section: 'colors', keywords: 'google palettes' },
   { id: 'json-format', labelKey: 'SEARCH.DEST.JSON_FORMAT', url: '/json/format', icon: '@tui.braces', section: 'json', keywords: 'prettify minify beautify' },
   { id: 'json-compare', labelKey: 'SEARCH.DEST.JSON_COMPARE', url: '/json/compare', icon: '@tui.git-compare', section: 'json', keywords: 'diff' },
+  { id: 'json-yaml', labelKey: 'SEARCH.DEST.JSON_YAML', url: '/json/yaml', icon: '@tui.braces', section: 'json', keywords: 'yml convert kubernetes k8s config openapi' },
+  { id: 'json-schema', labelKey: 'SEARCH.DEST.JSON_SCHEMA', url: '/json/schema', icon: '@tui.braces', section: 'json', keywords: 'validate validator ajv schema check' },
+  { id: 'json-code', labelKey: 'SEARCH.DEST.JSON_CODE', url: '/json/code', icon: '@tui.braces', section: 'json', keywords: 'typescript zod java kotlin swift rust csharp dotnet go dart flutter python pydantic php json schema interface record struct dataclass types model generate' },
   { id: 'text-base64', labelKey: 'SEARCH.DEST.BASE64', url: '/text/base64', icon: '@tui.text', section: 'text', keywords: 'encode decode' },
-  { id: 'text-hash', labelKey: 'SEARCH.DEST.HASH', url: '/text/hash', icon: '@tui.text', section: 'text', keywords: 'sha256 checksum' },
+  { id: 'text-hash', labelKey: 'SEARCH.DEST.HASH', url: '/text/hash', icon: '@tui.text', section: 'text', keywords: 'sha256 sha512 sha1 hmac checksum digest' },
   { id: 'text-uuid', labelKey: 'SEARCH.DEST.UUID', url: '/text/uuid', icon: '@tui.text', section: 'text', keywords: 'guid random id' },
   { id: 'text-jwt', labelKey: 'SEARCH.DEST.JWT', url: '/text/jwt', icon: '@tui.text', section: 'text', keywords: 'token decode' },
+  { id: 'text-regex', labelKey: 'SEARCH.DEST.REGEX', url: '/text/regex', icon: '@tui.text', section: 'text', keywords: 'regexp regular expression match pattern replace test' },
+  { id: 'text-sql', labelKey: 'SEARCH.DEST.SQL', url: '/text/sql', icon: '@tui.text', section: 'text', keywords: 'format beautify pretty query minify' },
+  { id: 'text-curl', labelKey: 'SEARCH.DEST.CURL', url: '/text/curl', icon: '@tui.text', section: 'text', keywords: 'fetch axios requests http request convert' },
+  { id: 'text-urlparts', labelKey: 'SEARCH.DEST.URLPARTS', url: '/text/urlparts', icon: '@tui.text', section: 'text', keywords: 'url parse query string params host path' },
+  { id: 'text-numbers', labelKey: 'SEARCH.DEST.NUMBERS', url: '/text/numbers', icon: '@tui.text', section: 'text', keywords: 'hex binary octal decimal base convert bits bytes' },
+  { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
+  { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];
 
 /** Results shown per group while searching everything, and when a single screen is the scope. */

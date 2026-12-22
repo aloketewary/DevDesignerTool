@@ -21,6 +21,9 @@
         @if (project.project().font; as font) {
           <p class="project-font"><span class="project-font-label">{{ 'DASHBOARD.PROJECT.FONT' | translate }}</span> {{ font }}@if (project.project().headingFont; as heading) { <span class="project-font-label">{{ 'DASHBOARD.PROJECT.HEADINGS' | translate }}</span> {{ heading }}}</p>
         }
+        @if (project.project().icons.length; as count) {
+          <p class="project-font"><span class="project-font-label">{{ 'DASHBOARD.PROJECT.ICONS' | translate }}</span> {{ count }}</p>
+        }
       </div>
       <div class="project-actions">
         @if (project.project().palette) {

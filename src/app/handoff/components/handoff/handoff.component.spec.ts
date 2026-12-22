@@ -9,7 +9,10 @@ import { UiService } from '../../../shared/services/ui.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { HandoffComponent } from './handoff.component';
 
-const fonts = [{ family: 'Roboto', category: 'sans-serif', variants: ['regular', '700'], files: {} }];
+const fonts = [
+  { family: 'Roboto', category: 'sans-serif', variants: ['regular', '700'], files: {} },
+  { family: 'Lora', category: 'serif', variants: ['regular'], files: {} },
+];
 const palette = encodeScheme(generateScheme(() => 0.5, '#3340FF'));
 
 describe('HandoffComponent', () => {
@@ -62,5 +65,17 @@ describe('HandoffComponent', () => {
     await create({ p: 'not-a-palette' });
     expect(host().querySelector('app-state-message')).not.toBeNull();
     expect(host().querySelectorAll('.family').length).toBe(0);
+  });
+  it('shows the heading font and copies its stack when the link names one', async () => {
+    await create({ p: palette, font: 'Roboto', heading: 'Lora' });
+    expect(host().querySelector('.heading-label')).not.toBeNull();
+    expect(host().textContent).toContain('font-family: "Lora", sans-serif;');
+    const buttons = Array.from(host().querySelectorAll<HTMLButtonElement>('.stack button'));
+    buttons[1].click();
+    expect(copyMessage).toHaveBeenCalledWith('font-family: "Lora", sans-serif;');
+  });
+  it('shows no heading font block without a heading or when it matches the body font', async () => {
+    await create({ p: palette, font: 'Roboto', heading: 'Roboto' });
+    expect(host().querySelector('.heading-label')).toBeNull();
   });
 });

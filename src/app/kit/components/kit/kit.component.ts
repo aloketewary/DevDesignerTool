@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
 import { TuiSelect } from '@taiga-ui/kit';
+import { SafeSvgPipe } from '../../../icons/safe-svg.pipe';
 import { FontLoaderService } from '../../../fonts/font/font-loader.service';
 import { FontsData } from '../../../fonts/models/fonts-data';
 import { decodeScheme, encodeScheme, generateScheme, GeneratedScheme } from '../../../colors/utils/palette-generator';
@@ -37,7 +38,7 @@ function stackOf(font: FontsData | null): string {
   host: { class: 'page' },
   templateUrl: './kit.component.html',
   styleUrls: ['./kit.component.scss'],
-  imports: [FormsModule, PageHeaderComponent, KitPreviewComponent, RouterLink, TranslatePipe, TuiButton, TuiInput, TuiSelect, TuiTextfield, TuiTitle]
+  imports: [FormsModule, SafeSvgPipe, PageHeaderComponent, KitPreviewComponent, RouterLink, TranslatePipe, TuiButton, TuiInput, TuiSelect, TuiTextfield, TuiTitle]
 })
 export class KitComponent {
   private readonly uiService = inject(UiService);
@@ -85,11 +86,19 @@ export class KitComponent {
   private readonly kitFont = computed<KitFont | null>(() => toKitFont(this.selectedFont()));
   private readonly kitHeadingFont = computed<KitFont | null>(() => toKitFont(this.headingFont()));
 
+  /** Icons kept in the project from the Icons screen. */
+  protected readonly icons = computed(() => this.project.project().icons);
+  protected readonly exportableCount = computed(() => this.icons().filter(icon => icon.exportable).length);
+
   protected readonly scheme = signal<GeneratedScheme>(
     decodeScheme(this.route.snapshot.queryParamMap.get('p')) ?? this.project.scheme() ?? generateScheme()
   );
   /** Query params that open the handoff sheet with the current colors and font. */
-  protected readonly handoffParams = computed(() => ({ p: encodeScheme(this.scheme()), font: this.family() }));
+  protected readonly handoffParams = computed(() => ({
+    p: encodeScheme(this.scheme()),
+    font: this.family(),
+    ...(this.headingFont() ? { heading: this.headingFont()!.family } : {})
+  }));
   protected readonly hexInvalid = signal(false);
   /** Text in the color field: the current primary color, or what the user applied. */
   protected readonly hexText = linkedSignal(() => this.swatches()[0]?.hex ?? '');
@@ -100,7 +109,7 @@ export class KitComponent {
     })
   );
 
-  protected readonly files = computed<KitFile[]>(() => buildProjectKit(this.scheme(), this.kitFont(), this.kitHeadingFont()));
+  protected readonly files = computed<KitFile[]>(() => buildProjectKit(this.scheme(), this.kitFont(), this.kitHeadingFont(), this.icons()));
   protected readonly cssText = computed(() => this.files().find(file => file.path === 'tokens/colors.css')?.text ?? '');
   protected readonly stackOf = stackOf;
 
@@ -119,6 +128,10 @@ export class KitComponent {
         }
       });
     });
+  }
+
+  removeIcon(id: string): void {
+    this.project.removeIcon(id);
   }
 
   onFamily(value: string): void {

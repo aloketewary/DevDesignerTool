@@ -5,14 +5,7 @@
     [heading]="(isJson() ? 'TEXT.JSON_PAGE.TITLE' : 'TEXT.TITLE') | translate"
     [intro]="(isJson() ? 'TEXT.JSON_PAGE.INTRO' : 'TEXT.INTRO') | translate"
   />
-  <nav class="switcher" [attr.aria-label]="'TEXT.TOOLS' | translate">
-    @for (id of tools(); track id) {
-      <a tuiButton size="s" routerLink="/{{ base() }}/{{ id }}" routerLinkActive #active="routerLinkActive"
-        [appearance]="active.isActive ? 'primary' : 'flat'" ariaCurrentWhenActive="page">
-        {{ 'TEXT.TOOL.' + id | translate }}
-      </a>
-    }
-  </nav>
+  <app-tool-tabs [groups]="tabGroups()" [labelKey]="isJson() ? 'TEXT.JSON_PAGE.TOOLS' : 'TEXT.TOOLS'" />
 
   <section class="panel app-glass" [attr.aria-labelledby]="'text-tool-' + tool()">
     <h2 tuiTitle [id]="'text-tool-' + tool()" class="panel-title">{{ 'TEXT.TOOL.' + tool() | translate }}</h2>
@@ -108,6 +101,172 @@
           }
         </div>
       }
+      @case ('compare') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.COMPARE.IGNORE_ORDER' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.COMPARE.IGNORE_ORDER' | translate">
+              <button tuiButton type="button" size="s" [appearance]="ignoreArrayOrder() ? 'primary' : 'outline'" [attr.aria-pressed]="ignoreArrayOrder()" (click)="ignoreArrayOrder.set(true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!ignoreArrayOrder() ? 'primary' : 'outline'" [attr.aria-pressed]="!ignoreArrayOrder()" (click)="ignoreArrayOrder.set(false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.COMPARE.ONLY_DIFFERENCES' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.COMPARE.ONLY_DIFFERENCES' | translate">
+              <button tuiButton type="button" size="s" [appearance]="onlyDifferences() ? 'primary' : 'outline'" [attr.aria-pressed]="onlyDifferences()" (click)="onlyDifferences.set(true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!onlyDifferences() ? 'primary' : 'outline'" [attr.aria-pressed]="!onlyDifferences()" (click)="onlyDifferences.set(false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+          <div class="segments">
+            <button tuiButton type="button" size="s" appearance="outline" (click)="swapSides()">{{ 'TEXT.COMPARE.SWAP' | translate }}</button>
+            <button tuiButton type="button" size="s" appearance="outline" (click)="formatBoth()">{{ 'TEXT.COMPARE.FORMAT_BOTH' | translate }}</button>
+            <button tuiButton type="button" size="s" appearance="outline" [attr.aria-expanded]="inputsOpen()" aria-controls="compare-inputs" (click)="inputsOpen.set(!inputsOpen())">{{ (inputsOpen() ? 'TEXT.COMPARE.HIDE_INPUTS' : 'TEXT.COMPARE.SHOW_INPUTS') | translate }}</button>
+          </div>
+        </div>
+      }
+      @case ('sql') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SQL.MODE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SQL.MODE' | translate">
+              <button tuiButton type="button" size="s" [appearance]="sqlOptions().mode === 'format' ? 'primary' : 'outline'" [attr.aria-pressed]="sqlOptions().mode === 'format'" (click)="patchSql('mode', 'format')">{{ 'TEXT.SQL.FORMAT' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="sqlOptions().mode === 'compact' ? 'primary' : 'outline'" [attr.aria-pressed]="sqlOptions().mode === 'compact'" (click)="patchSql('mode', 'compact')">{{ 'TEXT.SQL.COMPACT' | translate }}</button>
+            </div>
+          </div>
+          @if (sqlOptions().mode === 'format') {
+            <div class="option">
+              <span class="option-label">{{ 'TEXT.SQL.INDENT' | translate }}</span>
+              <div class="segments" role="group" [attr.aria-label]="'TEXT.SQL.INDENT' | translate">
+                <button tuiButton type="button" size="s" [appearance]="sqlOptions().indent === 2 ? 'primary' : 'outline'" [attr.aria-pressed]="sqlOptions().indent === 2" (click)="patchSql('indent', 2)">{{ 'TEXT.JSON.INDENT_2' | translate }}</button>
+                <button tuiButton type="button" size="s" [appearance]="sqlOptions().indent === 4 ? 'primary' : 'outline'" [attr.aria-pressed]="sqlOptions().indent === 4" (click)="patchSql('indent', 4)">{{ 'TEXT.JSON.INDENT_4' | translate }}</button>
+              </div>
+            </div>
+          }
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.SQL.UPPERCASE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.SQL.UPPERCASE' | translate">
+              <button tuiButton type="button" size="s" [appearance]="sqlOptions().uppercase ? 'primary' : 'outline'" [attr.aria-pressed]="sqlOptions().uppercase" (click)="patchSql('uppercase', true)">{{ 'TEXT.YES' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="!sqlOptions().uppercase ? 'primary' : 'outline'" [attr.aria-pressed]="!sqlOptions().uppercase" (click)="patchSql('uppercase', false)">{{ 'TEXT.NO' | translate }}</button>
+            </div>
+          </div>
+        </div>
+      }
+      @case ('curl') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.CURL.TARGET' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.CURL.TARGET' | translate">
+              @for (target of curlTargets; track target.id) {
+                <button tuiButton type="button" size="s" [appearance]="curlTarget() === target.id ? 'primary' : 'outline'" [attr.aria-pressed]="curlTarget() === target.id" (click)="curlTarget.set(target.id)">{{ target.label }}</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      @case ('hash') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.HASH.ALGORITHM' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.HASH.ALGORITHM' | translate">
+              @for (algorithm of digestAlgorithms; track algorithm) {
+                <button tuiButton type="button" size="s" [appearance]="digestAlgorithm() === algorithm ? 'primary' : 'outline'" [attr.aria-pressed]="digestAlgorithm() === algorithm" (click)="digestAlgorithm.set(algorithm)">{{ algorithm }}</button>
+              }
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.HASH.FORMAT' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.HASH.FORMAT' | translate">
+              <button tuiButton type="button" size="s" [appearance]="digestFormat() === 'hex' ? 'primary' : 'outline'" [attr.aria-pressed]="digestFormat() === 'hex'" (click)="digestFormat.set('hex')">{{ 'TEXT.HASH.HEX' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="digestFormat() === 'base64' ? 'primary' : 'outline'" [attr.aria-pressed]="digestFormat() === 'base64'" (click)="digestFormat.set('base64')">{{ 'TEXT.HASH.BASE64' | translate }}</button>
+            </div>
+          </div>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.HASH.KEY' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <input tuiInput type="text" autocomplete="off" spellcheck="false" [ngModel]="hmacKey()" (ngModelChange)="hmacKey.set($event)" [attr.placeholder]="'TEXT.HASH.KEY_PLACEHOLDER' | translate" />
+            </tui-textfield>
+          </label>
+        </div>
+      }
+      @case ('numbers') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.NUMBERS.BASE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.NUMBERS.BASE' | translate">
+              @for (base of numberBases; track base.id) {
+                <button tuiButton type="button" size="s" [appearance]="numberBase() === base.id ? 'primary' : 'outline'" [attr.aria-pressed]="numberBase() === base.id" (click)="numberBase.set(base.id)">{{ base.labelKey | translate }}</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      @case ('chmod') {
+        <div class="options">
+          <table class="chmod-grid">
+            <caption class="visually-hidden">{{ 'TEXT.CHMOD.GRID' | translate }}</caption>
+            <thead>
+              <tr>
+                <th scope="col"><span class="visually-hidden">{{ 'TEXT.CHMOD.CLASS' | translate }}</span></th>
+                @for (bit of chmodBits; track bit.id) {
+                  <th scope="col">{{ bit.labelKey | translate }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (who of chmodClasses; track who.id) {
+                <tr>
+                  <th scope="row">{{ who.labelKey | translate }}</th>
+                  @for (bit of chmodBits; track bit.id) {
+                    <td>
+                      <input type="checkbox" class="chmod-box" [checked]="chmodMode()?.[who.id]?.[bit.id] === true"
+                        [attr.aria-label]="(who.labelKey | translate) + ': ' + (bit.labelKey | translate)" (change)="toggleChmod(who.id, bit.id)" />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="chmod-special" role="group" [attr.aria-label]="'TEXT.CHMOD.SPECIAL' | translate">
+            @for (special of chmodSpecials; track special.id) {
+              <label class="chmod-check">
+                <input type="checkbox" class="chmod-box" [checked]="chmodMode()?.[special.id] === true" (change)="toggleChmodSpecial(special.id)" />
+                <span>{{ special.labelKey | translate }}</span>
+              </label>
+            }
+          </div>
+        </div>
+      }
+      @case ('yaml') {
+        <div class="options">
+          <div class="segments" role="group" [attr.aria-label]="'TEXT.DIRECTION' | translate">
+            <button tuiButton type="button" size="s" [appearance]="yamlDirection() === 'toYaml' ? 'primary' : 'outline'" [attr.aria-pressed]="yamlDirection() === 'toYaml'" (click)="yamlDirection.set('toYaml')">{{ 'TEXT.YAML.TO_YAML' | translate }}</button>
+            <button tuiButton type="button" size="s" [appearance]="yamlDirection() === 'toJson' ? 'primary' : 'outline'" [attr.aria-pressed]="yamlDirection() === 'toJson'" (click)="yamlDirection.set('toJson')">{{ 'TEXT.YAML.TO_JSON' | translate }}</button>
+          </div>
+          @if (yamlDirection() === 'toJson') {
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.JSON.INDENT' | translate">
+              @for (indent of indents; track indent) {
+                <button tuiButton type="button" size="s" [appearance]="jsonIndent() === indent ? 'primary' : 'outline'" [attr.aria-pressed]="jsonIndent() === indent" (click)="jsonIndent.set(indent)">{{ 'TEXT.JSON.INDENT_' + indent | translate }}</button>
+              }
+            </div>
+          }
+        </div>
+      }
+      @case ('code') {
+        <div class="options">
+          <div class="code-language">
+            <tui-textfield tuiChevron [stringify]="languageLabel" [tuiTextfieldCleaner]="false">
+              <label tuiLabel for="code-language">{{ 'TEXT.CODE.LANGUAGE' | translate }}</label>
+              <input tuiComboBox id="code-language" autocomplete="off" spellcheck="false"
+                [ngModel]="codeLanguageOption()" (ngModelChange)="pickLanguage($event)" (focus)="$any($event.target).select()" />
+              <tui-data-list-wrapper *tuiDropdown [items]="codeLanguages | tuiFilterByInput" />
+            </tui-textfield>
+          </div>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.CODE.ROOT' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" [ngModel]="codeRoot()" (ngModelChange)="codeRoot.set($event)" /></tui-textfield>
+          </label>
+        </div>
+      }
       @case ('lines') {
         <div class="options">
           <div class="option">
@@ -146,6 +305,25 @@
           <button tuiButton type="button" appearance="outline" size="s" (click)="useNow()">{{ 'TEXT.TIME.NOW' | translate }}</button>
         </div>
       }
+      @case ('cron') {
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.CRON.ZONE' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.CRON.ZONE' | translate">
+              <button tuiButton type="button" size="s" [appearance]="cronZone() === 'utc' ? 'primary' : 'outline'" [attr.aria-pressed]="cronZone() === 'utc'" (click)="cronZone.set('utc')">{{ 'TEXT.CRON.UTC' | translate }}</button>
+              <button tuiButton type="button" size="s" [appearance]="cronZone() === 'local' ? 'primary' : 'outline'" [attr.aria-pressed]="cronZone() === 'local'" (click)="cronZone.set('local')">{{ 'TEXT.CRON.LOCAL' | translate }}</button>
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.CRON.EXAMPLES' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.CRON.EXAMPLES' | translate">
+              @for (example of cronExamples; track example) {
+                <button tuiButton type="button" size="s" appearance="outline" (click)="input.set(example)">{{ example }}</button>
+              }
+            </div>
+          </div>
+        </div>
+      }
       @case ('uuid') {
         <div class="options">
           <label class="option">
@@ -165,14 +343,256 @@
       }
     }
 
-    @if (showDiff()) {
-      <ul class="diff-legend" [attr.aria-label]="'TEXT.DIFF.LEGEND' | translate">
-        <li class="diff-chip diff-chip--removed">{{ 'TEXT.DIFF.REMOVED' | translate }}</li>
-        <li class="diff-chip diff-chip--changed">{{ 'TEXT.DIFF.CHANGED' | translate }}</li>
-        <li class="diff-chip diff-chip--added">{{ 'TEXT.DIFF.ADDED' | translate }}</li>
-      </ul>
-    }
+    @if (tool() === 'compare') {
+      <div class="compare">
+        @if (inputsOpen()) {
+          <div class="compare-inputs" id="compare-inputs">
+            <div class="io">
+              <label class="io-label" for="text-input">{{ 'TEXT.COMPARE.LEFT' | translate }}</label>
+              <textarea id="text-input" class="text-area compare-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+                [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+            </div>
+            <div class="io">
+              <label class="io-label" for="text-right">{{ 'TEXT.COMPARE.RIGHT' | translate }}</label>
+              <textarea id="text-right" class="text-area compare-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
+                [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
+            </div>
+          </div>
+        }
+        @if (result().error; as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        }
+        @if (comparison(); as cmp) {
+          <section class="diff" [attr.aria-label]="'TEXT.COMPARE.RESULT' | translate">
+            <div class="diff-bar">
+              @if (cmp.entries.length) {
+                <ul class="diff-summary" [attr.aria-label]="'TEXT.DIFF.LEGEND' | translate">
+                  @if (cmp.changed) {
+                    <li class="diff-chip diff-chip--changed">{{ 'TEXT.COMPARE.N_CHANGED' | translate: { count: cmp.changed } }}</li>
+                  }
+                  @if (cmp.added) {
+                    <li class="diff-chip diff-chip--added">{{ 'TEXT.COMPARE.N_ADDED' | translate: { count: cmp.added } }}</li>
+                  }
+                  @if (cmp.removed) {
+                    <li class="diff-chip diff-chip--removed">{{ 'TEXT.COMPARE.N_REMOVED' | translate: { count: cmp.removed } }}</li>
+                  }
+                </ul>
+              } @else {
+                <p class="diff-same" role="status">{{ 'TEXT.COMPARE.SAME' | translate }}</p>
+              }
+              <div class="diff-tools">
+                @if (cmp.blocks) {
+                  <span class="diff-position" aria-live="polite">{{ (currentBlock() ? 'TEXT.COMPARE.POSITION' : 'TEXT.COMPARE.TOTAL') | translate: { current: currentBlock(), total: cmp.blocks } }}</span>
+                  <button tuiButton type="button" size="s" appearance="outline" (click)="jumpToChange(-1)">{{ 'TEXT.COMPARE.PREVIOUS' | translate }}</button>
+                  <button tuiButton type="button" size="s" appearance="outline" (click)="jumpToChange(1)">{{ 'TEXT.COMPARE.NEXT' | translate }}</button>
+                }
+                <button tuiButton type="button" size="s" appearance="primary" [disabled]="!cmp.entries.length" (click)="copy()">{{ 'TEXT.COMPARE.COPY_REPORT' | translate }}</button>
+                <button tuiButton type="button" size="s" appearance="flat" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+              </div>
+            </div>
+            <div class="diff-scroll" tabindex="0">
+              <div class="diff-grid">
+                <div class="diff-head">
+                  <span></span><span class="diff-title">{{ 'TEXT.COMPARE.LEFT' | translate }}</span>
+                  <span></span><span class="diff-title">{{ 'TEXT.COMPARE.RIGHT' | translate }}</span>
+                </div>
+                @for (item of compareItems(); track $index) {
+                  @if (item.kind === 'fold') {
+                    <div class="diff-fold">{{ 'TEXT.COMPARE.FOLDED' | translate: { count: item.count } }}</div>
+                  } @else {
+                    <div class="diff-row" [attr.data-kind]="item.kind" [attr.data-block]="item.blockStart ? item.block : null"
+                      [class.diff-row--current]="item.block !== null && item.block === currentBlock()">
+                      <span class="diff-no" aria-hidden="true">{{ item.left?.no }}</span>
+                      <code class="diff-code diff-code--left">
+                        @if (item.left; as line) {
+                          @let part = parts(line);
+                          <span>{{ part.before }}</span>
+                          @if (part.marked) {
+                            <mark>{{ part.marked }}</mark><span>{{ part.after }}</span>
+                          }
+                        }
+                      </code>
+                      <span class="diff-no" aria-hidden="true">{{ item.right?.no }}</span>
+                      <code class="diff-code diff-code--right">
+                        @if (item.right; as line) {
+                          @let part = parts(line);
+                          <span>{{ part.before }}</span>
+                          @if (part.marked) {
+                            <mark>{{ part.marked }}</mark><span>{{ part.after }}</span>
+                          }
+                          @if (item.hint) {
+                            <small class="diff-hint">{{ item.hint }}</small>
+                          }
+                        }
+                      </code>
+                      @if (item.kind !== 'same') {
+                        <span class="visually-hidden">{{ 'TEXT.DIFF.' + item.kind.toUpperCase() | translate }}</span>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+    } @else if (tool() === 'regex') {
+      <div class="regex">
+        <label class="regex-pattern">
+          <span class="option-label">{{ 'TEXT.REGEX.PATTERN' | translate }}</span>
+          <span class="regex-line">
+            <span class="regex-slash" aria-hidden="true">/</span>
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <input tuiInput type="text" spellcheck="false" autocomplete="off" autocapitalize="off"
+                [ngModel]="regexPattern()" (ngModelChange)="regexPattern.set($event)" [attr.placeholder]="'TEXT.PLACEHOLDER.regex' | translate" />
+            </tui-textfield>
+            <span class="regex-slash" aria-hidden="true">/{{ regexFlags() }}</span>
+          </span>
+        </label>
+        <div class="options">
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.REGEX.FLAGS' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.REGEX.FLAGS' | translate">
+              @for (flag of regexFlagOptions; track flag) {
+                <button tuiButton type="button" size="s" [appearance]="regexFlags().includes(flag) ? 'primary' : 'outline'"
+                  [attr.aria-pressed]="regexFlags().includes(flag)" [attr.aria-label]="'TEXT.REGEX.FLAG_' + flag | translate"
+                  [title]="'TEXT.REGEX.FLAG_' + flag | translate" (click)="toggleRegexFlag(flag)">{{ flag }}</button>
+              }
+            </div>
+          </div>
+          <div class="option">
+            <span class="option-label">{{ 'TEXT.EXAMPLES' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.EXAMPLES' | translate">
+              @for (example of regexExamples; track example.id) {
+                <button tuiButton type="button" size="s" appearance="outline" (click)="useRegexExample(example)">{{ 'TEXT.REGEX.EX_' + example.id | translate }}</button>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="io">
+          <label class="io-label" for="text-input">{{ 'TEXT.REGEX.TEXT' | translate }}</label>
+          <textarea id="text-input" class="text-area regex-text" [ngModel]="input()" (ngModelChange)="input.set($event)"
+            [attr.placeholder]="'TEXT.REGEX.TEXT_PLACEHOLDER' | translate"></textarea>
+        </div>
+        <label class="option">
+          <span class="option-label">{{ 'TEXT.REGEX.REPLACE' | translate }}</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput type="text" spellcheck="false" autocomplete="off" [ngModel]="regexReplacement()" (ngModelChange)="regexReplacement.set($event)"
+              [attr.placeholder]="'TEXT.REGEX.REPLACE_PLACEHOLDER' | translate" />
+          </tui-textfield>
+        </label>
 
+        @if (regexError(); as error) {
+          <p class="error" role="alert">{{ error }}</p>
+        } @else if (regexReady()) {
+          <div class="regex-summary">
+            <p class="regex-count" role="status">
+              @if (regexMatches().length === 0) {
+                {{ 'TEXT.REGEX.NONE' | translate }}
+              } @else if (regexMatches().length === 1 && !regexTruncated()) {
+                {{ 'TEXT.REGEX.ONE' | translate }}
+              } @else {
+                {{ 'TEXT.REGEX.COUNT' | translate: { count: regexMatches().length } }}
+              }
+              @if (regexTruncated()) {
+                <span class="regex-note">{{ 'TEXT.REGEX.TRUNCATED' | translate }}</span>
+              }
+            </p>
+            <div class="actions">
+              <button tuiButton type="button" appearance="primary" size="s" [disabled]="!regexMatches().length" (click)="copy()">{{ 'TEXT.REGEX.COPY_MATCHES' | translate }}</button>
+              @if (regexReplaced() !== null) {
+                <button tuiButton type="button" appearance="outline" size="s" (click)="copyRegexReplaced()">{{ 'TEXT.REGEX.COPY_REPLACED' | translate }}</button>
+              }
+              <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+            </div>
+          </div>
+
+          @if (regexMatches().length) {
+            <section class="regex-section">
+              <h3 class="option-label">{{ 'TEXT.REGEX.HIGHLIGHT' | translate }}</h3>
+              <pre class="regex-view" tabindex="0">@for (segment of regexSegments(); track $index) {@if (segment.match < 0) {<span>{{ segment.text }}</span>} @else {<mark [class.alt]="segment.match % 2 === 1">{{ segment.text }}</mark>}}</pre>
+            </section>
+            <section class="regex-section">
+              <h3 class="option-label">{{ 'TEXT.REGEX.DETAILS' | translate }}</h3>
+              <ol class="regex-matches">
+                @for (match of regexShown(); track $index) {
+                  <li class="regex-match">
+                    <span class="regex-pos">{{ $index + 1 }} &middot; {{ match.index }}&ndash;{{ match.end }}</span>
+                    <code class="regex-text-value">{{ match.text }}</code>
+                    @if (match.groups.length || match.named.length) {
+                      <dl class="regex-groups">
+                        @for (group of match.groups; track $index; let n = $index) {
+                          <dt>{{ 'TEXT.REGEX.GROUP' | translate: { n: n + 1 } }}</dt>
+                          <dd>@if (group === null) {<em>{{ 'TEXT.REGEX.UNMATCHED' | translate }}</em>} @else {<code>{{ group }}</code>}</dd>
+                        }
+                        @for (group of match.named; track group.name) {
+                          <dt>{{ group.name }}</dt>
+                          <dd>@if (group.value === null) {<em>{{ 'TEXT.REGEX.UNMATCHED' | translate }}</em>} @else {<code>{{ group.value }}</code>}</dd>
+                        }
+                      </dl>
+                    }
+                  </li>
+                }
+              </ol>
+              @if (regexMatches().length > regexShown().length) {
+                <p class="regex-note">{{ 'TEXT.REGEX.LIST_LIMIT' | translate: { shown: regexShown().length, total: regexMatches().length } }}</p>
+              }
+            </section>
+          }
+
+          @if (regexReplaced() !== null) {
+            <section class="regex-section">
+              <h3 class="option-label">{{ 'TEXT.REGEX.REPLACED' | translate }}</h3>
+              <pre class="regex-view" tabindex="0">{{ regexReplaced() }}</pre>
+            </section>
+          }
+        }
+      </div>
+    } @else if (tool() === 'schema') {
+      <div class="compare">
+        <div class="compare-inputs">
+          <div class="io">
+            <label class="io-label" for="text-input">{{ 'TEXT.SCHEMA.SCHEMA' | translate }}</label>
+            <textarea id="text-input" class="text-area compare-area schema-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+              spellcheck="false" [attr.placeholder]="'TEXT.PLACEHOLDER.schema' | translate"></textarea>
+          </div>
+          <div class="io">
+            <label class="io-label" for="text-right">{{ 'TEXT.SCHEMA.DATA' | translate }}</label>
+            <textarea id="text-right" class="text-area compare-area schema-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
+              spellcheck="false" [attr.placeholder]="'TEXT.SCHEMA.DATA_PLACEHOLDER' | translate"></textarea>
+          </div>
+        </div>
+        @if (schemaResult(); as outcome) {
+          <section class="schema-result" [attr.aria-label]="'TEXT.SCHEMA.RESULT' | translate">
+            @switch (outcome.kind) {
+              @case ('valid') {
+                <p class="diff-same" role="status">{{ 'TEXT.SCHEMA.VALID' | translate }}</p>
+              }
+              @case ('error') {
+                <p class="error" role="alert">{{ (outcome.side === 'schema' ? 'TEXT.SCHEMA.SCHEMA' : 'TEXT.SCHEMA.DATA') | translate }}: {{ outcome.message }}</p>
+              }
+              @case ('invalid') {
+                <div class="schema-head">
+                  <p class="schema-count" role="status">{{ 'TEXT.SCHEMA.PROBLEMS' | translate: { count: outcome.issues.length } }}</p>
+                  <div class="actions">
+                    <button tuiButton type="button" appearance="primary" size="s" (click)="copy()">{{ 'TEXT.SCHEMA.COPY' | translate }}</button>
+                    <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+                  </div>
+                </div>
+                <ul class="schema-issues">
+                  @for (issue of outcome.issues; track $index) {
+                    <li class="schema-issue">
+                      <code class="schema-path">{{ issue.path }}</code>
+                      <span>{{ issue.message }}</span>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+        }
+      </div>
+    } @else {
     @if (tool() !== 'uuid') {
       <div class="pane-nav" role="group" [attr.aria-label]="'TEXT.PANE.NAV' | translate">
         <button tuiButton type="button" appearance="outline" size="s" [disabled]="!canScrollBack()"
@@ -183,32 +603,7 @@
     }
 
     <div class="io-track io-track--panes" #paneTrack (scroll)="updatePaneScroll()">
-      @if (tool() === 'compare') {
-        <div class="io">
-          <label class="io-label" for="text-input">{{ 'TEXT.COMPARE.LEFT' | translate }}</label>
-          <div class="diff-field" [class.diff-field--active]="showDiff()">
-            <div class="diff-layer" aria-hidden="true" #leftLayer>
-              @for (line of leftLines(); track $index) {
-                <div class="diff-line" [attr.data-kind]="line.kind">{{ line.text || ' ' }}</div>
-              }
-            </div>
-            <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
-              (scroll)="followScroll(leftLayer, $event)" [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
-          </div>
-        </div>
-        <div class="io">
-          <label class="io-label" for="text-right">{{ 'TEXT.COMPARE.RIGHT' | translate }}</label>
-          <div class="diff-field" [class.diff-field--active]="showDiff()">
-            <div class="diff-layer" aria-hidden="true" #rightLayer>
-              @for (line of rightLines(); track $index) {
-                <div class="diff-line" [attr.data-kind]="line.kind">{{ line.text || ' ' }}</div>
-              }
-            </div>
-            <textarea id="text-right" class="text-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
-              (scroll)="followScroll(rightLayer, $event)" [attr.placeholder]="'TEXT.PLACEHOLDER.compare' | translate"></textarea>
-          </div>
-        </div>
-      } @else if (tool() !== 'uuid') {
+      @if (tool() !== 'uuid') {
         <div class="io">
           <label class="io-label" for="text-input">{{ 'TEXT.INPUT' | translate }}</label>
           <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
@@ -229,5 +624,6 @@
         </div>
       </div>
     </div>
+    }
   </section>
 </div>

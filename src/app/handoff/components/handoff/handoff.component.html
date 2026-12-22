@@ -123,6 +123,14 @@
         <pre class="code"><code>font-family: {{ fontStack() }};</code></pre>
         <button tuiButton type="button" appearance="outline" size="s" (click)="copyFontStack()">{{ 'HANDOFF.COPY_STACK' | translate }}</button>
       </div>
+      @if (headingName()) {
+        <h3 class="heading-label">{{ 'HANDOFF.HEADING_FONT' | translate }}</h3>
+        <p class="font-name" [style.font-family]="headingStack()">{{ headingName() }}</p>
+        <div class="stack">
+          <pre class="code"><code>font-family: {{ headingStack() }};</code></pre>
+          <button tuiButton type="button" appearance="outline" size="s" (click)="copyHeadingStack()">{{ 'HANDOFF.COPY_HEADING_STACK' | translate }}</button>
+        </div>
+      }
     </section>
 
     <p class="footnote">{{ 'HANDOFF.FOOTNOTE' | translate }}</p>

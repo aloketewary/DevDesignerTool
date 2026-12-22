@@ -470,5 +470,45 @@
             "secondText": "HEADING FONTS AND IMAGE COLORS"
         },
         "description": "The Kit suggests heading fonts for your body font and ships them in typography.css and the Tailwind config. The color generator can take its brand color from an image, read in your browser."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 03:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PROJECT ICONS AND OFFLINE"
+        },
+        "description": "Add icons to your project from the Icons screen and ship them in the kit's icons folder. Handoff links carry the heading font. Catalogs and font files are cached for offline use."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 12:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "JSON COMPARE REWORK"
+        },
+        "description": "Compare now shows an aligned side-by-side view with changed values, additions and removals highlighted. Array items match by id or name, key order is ignored, and you can jump between changes, swap sides and hide unchanged lines."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 12:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "JSON TO CODE IN 13 LANGUAGES"
+        },
+        "description": "Turn a JSON sample into TypeScript, Zod, Java, Kotlin, C#, Go, Rust, Swift, Dart, Python, Pydantic, PHP or JSON Schema types, with a searchable language picker."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 13:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "MORE TEXT AND JSON TOOLS"
+        },
+        "description": "New tools: YAML and JSON converter, JSON Schema check, cron explainer, regex tester that stops runaway patterns, SQL formatter, cURL to code, URL parser, number base, chmod, and SHA-1, SHA-512 and HMAC hashes. All run in your browser."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 13:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "GROUPED TOOL TABS"
+        },
+        "description": "Text, JSON, Colors and Prompt now use grouped tabs with icons instead of a flat row of buttons."
     }
 ]

@@ -37,6 +37,7 @@
             "COLORS": "Project colors",
             "FONT": "Font",
             "HEADINGS": "Headings",
+            "ICONS": "Icons",
             "PALETTE": "Palette",
             "KIT": "Kit",
             "HANDOFF": "Handoff",
@@ -51,8 +52,8 @@
             "PROMPT_EXAMPLE": "Settings screen with a dark mode toggle",
             "ABOUT": "Latest release",
             "KIT": "Colors, font, Tailwind",
-            "JSON": "Format, minify, compare",
-            "TEXT": "Encode, clean, hash",
+            "JSON": "Format, compare, convert, validate",
+            "TEXT": "Format, inspect, convert, hash",
             "LAST_SEARCH": "Last search: {{term}}",
             "LAST_COLOR": "Last color {{hex}}",
             "LAST_PALETTE": "Your last palette",
@@ -74,8 +75,8 @@
             "ABOUT": "Read the changelog and project details.",
             "PROMPT": "Turn a short request into a structured AI prompt.",
             "KIT": "Get colors, a font and a Tailwind config in one download.",
-            "TEXT": "Encode, decode, clean and hash text and lists.",
-            "JSON": "Format, minify and compare JSON documents."
+            "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
+            "JSON": "Format, compare, validate and convert JSON, including YAML and types for 13 languages."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
@@ -102,6 +103,11 @@
         "APPLY": "Apply",
         "SHUFFLE": "Shuffle colors",
         "FONT": "Font",
+        "ICONS": "Icons",
+        "ICONS_EMPTY": "Icons you add on the Icons screen are kept here and shipped in the kit.",
+        "ICONS_OPEN": "Open icons",
+        "ICONS_SKIPPED": "Icons from libraries without verified SVG export rights are not put in the kit files.",
+        "ICON_REMOVE": "Remove {{name}}",
         "HEADING_FONT": "Heading font",
         "HEADING_PLACEHOLDER": "Same as the font",
         "PAIRS": "Suggested heading fonts",
@@ -158,6 +164,8 @@
         "WEIGHTS": "Available weights",
         "SAMPLE": "The quick brown fox jumps over the lazy dog",
         "COPY_STACK": "Copy font stack",
+        "HEADING_FONT": "Heading font",
+        "COPY_HEADING_STACK": "Copy heading stack",
         "FOOTNOTE": "Values come from the link in the address bar. Changing colors or the font in the kit creates a new link.",
         "EMPTY": {
             "HEADING": "No palette in this link",
@@ -250,6 +258,11 @@
             "HTML": "HTML",
             "NAME": "Icon name",
             "SVG": "SVG file",
+            "PROJECT": "Project",
+            "PROJECT_HINT": "Keep this icon in your project and ship it in the Kit",
+            "PROJECT_FULL": "The project already has 24 icons. Remove one first.",
+            "ADD_TO_PROJECT": "Add",
+            "IN_PROJECT": "In project",
             "REACT": "React component",
             "ANDROID": "Android vector drawable",
             "FLUTTER": "Flutter widget",
@@ -583,14 +596,24 @@
         "TOOL": {
             "separator": "Separator",
             "base64": "Base64",
-            "url": "URL",
+            "url": "URL encode",
             "lines": "Lines",
             "uuid": "UUID",
-            "hash": "SHA-256",
+            "hash": "Hash and HMAC",
             "jwt": "JWT",
             "time": "Timestamp",
+            "cron": "Cron",
+            "regex": "Regex",
+            "sql": "SQL",
+            "curl": "cURL to code",
+            "urlparts": "URL parser",
+            "numbers": "Number base",
+            "chmod": "chmod",
+            "schema": "JSON Schema",
             "format": "Format & minify",
-            "compare": "JSON compare"
+            "compare": "JSON compare",
+            "code": "JSON to code",
+            "yaml": "YAML \u2194 JSON"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -598,11 +621,21 @@
             "url": "Encode or decode URL components.",
             "lines": "Trim, filter, de-duplicate and sort lines.",
             "uuid": "Random UUIDs. v4 is fully random, v7 starts with a timestamp so ids sort by creation time, and v8 is random bits with the version set.",
-            "hash": "SHA-256 hash of the input text.",
-            "compare": "Compare two JSON documents. Output lists added, removed and changed values by path.",
+            "hash": "SHA-1, SHA-256, SHA-384 or SHA-512 of the text, as hex or Base64. Add a key to get an HMAC instead. Nothing is sent anywhere. MD5 is not offered because browsers do not provide it.",
+            "compare": "Compare two JSON documents side by side. Changed, added and removed values are highlighted. Object keys match by name, and array items match by id or name where they have one.",
             "jwt": "Decode a JWT header and payload, and convert its dates. The signature is not verified.",
             "time": "Convert Unix seconds or milliseconds, or a date string, to ISO, UTC and local time.",
-            "format": "Format or minify JSON. Errors show the parser message."
+            "sql": "Lay out an SQL query: one clause per line, one column per line, indented subqueries. Or compact it to one line. Runs in your browser and does not check the SQL.",
+            "curl": "Turn a cURL command into code for fetch, axios, Python requests or Go. Paste a command copied from your browser's network tab.",
+            "urlparts": "Split a URL into scheme, host, port, path, query and fragment, with each query parameter decoded.",
+            "numbers": "Convert a whole number between binary, octal, decimal and hex, with its size in bits and bytes. Big numbers work.",
+            "chmod": "Turn a Unix file mode into octal, letters and plain words, or tick the boxes to build one.",
+            "schema": "Check JSON data against a JSON Schema (draft 2020-12 or draft-07) and list every problem with its path. String formats such as email are not checked.",
+            "regex": "Test a regular expression against text. Matches are highlighted live, with their groups and an optional replacement. Runs in your browser and is stopped if it takes too long.",
+            "cron": "Explain a cron expression in plain English and list its next runs. Takes 5 fields, or 6 with seconds first.",
+            "format": "Format or minify JSON. Errors show the parser message.",
+            "yaml": "Convert JSON to YAML, or YAML to JSON. Anchors are expanded, and a file with several documents becomes a JSON array.",
+            "code": "Turn a JSON sample into types for TypeScript, Zod, Java, Kotlin, C#, Go, Rust, Swift, Dart, Python, PHP or JSON Schema. Objects in an array are merged, a missing key becomes optional and a null becomes nullable."
         },
         "PLACEHOLDER": {
             "separator": "One record per line, for example alpha, beta, gamma",
@@ -614,19 +647,52 @@
             "compare": "{\"name\": \"old\"}",
             "jwt": "eyJhbGciOiJIUzI1NiJ9...",
             "time": "1700000000, 1700000000123, or 2023-11-14T22:13:20Z",
-            "format": "Paste JSON here"
+            "cron": "*/15 9-17 * * 1-5",
+            "regex": "\\b\\w+@\\w+\\.com\\b",
+            "sql": "select id, name from users where active = 1 order by name",
+            "curl": "curl -X POST https://api.example.com/users -H 'Content-Type: application/json' -d '{\"name\": \"Ada\"}'",
+            "urlparts": "https://example.com:8080/path/to?x=1&y=two#top",
+            "numbers": "255, 0xFF or 0b1010",
+            "chmod": "755 or rwxr-xr-x",
+            "schema": "{\"type\": \"object\", \"required\": [\"id\"], \"properties\": {\"id\": {\"type\": \"integer\"}}}",
+            "format": "Paste JSON here",
+            "yaml": "Paste JSON or YAML here",
+            "code": "{\"id\": 1, \"name\": \"Ada\", \"tags\": [\"a\"]}"
         },
         "ERROR": {
             "BASE64": "Not valid Base64 text.",
             "URL": "Malformed percent escape.",
             "JSON": "Invalid JSON.",
             "JWT": "Not a valid JWT.",
-            "TIME": "Not a recognized time."
+            "TIME": "Not a recognized time.",
+            "CRON": "Not a valid cron expression.",
+            "REGEX": "Not a valid regular expression.",
+            "YAML": "Invalid YAML.",
+            "CURL": "Not a cURL command.",
+            "URLPARTS": "Not a valid URL.",
+            "NUMBER": "Not a valid number.",
+            "CHMOD": "Not a valid file mode."
         },
         "COMPARE": {
             "LEFT": "Left (original)",
             "RIGHT": "Right (changed)",
-            "SAME": "No differences."
+            "SAME": "No differences.",
+            "RESULT": "Differences",
+            "IGNORE_ORDER": "Ignore array order",
+            "ONLY_DIFFERENCES": "Only differences",
+            "SWAP": "Swap sides",
+            "FORMAT_BOTH": "Format both",
+            "HIDE_INPUTS": "Hide inputs",
+            "SHOW_INPUTS": "Show inputs",
+            "N_CHANGED": "{{count}} changed",
+            "N_ADDED": "{{count}} added",
+            "N_REMOVED": "{{count}} removed",
+            "POSITION": "{{current}} of {{total}}",
+            "TOTAL": "{{total}} places differ",
+            "PREVIOUS": "Previous",
+            "NEXT": "Next",
+            "COPY_REPORT": "Copy report",
+            "FOLDED": "{{count}} unchanged lines"
         },
         "JWT": {
             "EXPIRED": "expired",
@@ -634,6 +700,106 @@
         },
         "TIME": {
             "NOW": "Now"
+        },
+        "YAML": {
+            "TO_YAML": "JSON to YAML",
+            "TO_JSON": "YAML to JSON"
+        },
+        "EXAMPLES": "Examples",
+        "SQL": {
+            "MODE": "Layout",
+            "FORMAT": "Formatted",
+            "COMPACT": "One line",
+            "INDENT": "Indent",
+            "UPPERCASE": "Capital keywords"
+        },
+        "CURL": {
+            "TARGET": "Language"
+        },
+        "HASH": {
+            "ALGORITHM": "Algorithm",
+            "FORMAT": "Output",
+            "HEX": "Hex",
+            "BASE64": "Base64",
+            "KEY": "HMAC key (optional)",
+            "KEY_PLACEHOLDER": "Leave empty for a plain hash"
+        },
+        "NUMBERS": {
+            "BASE": "Input base",
+            "AUTO": "Auto",
+            "BIN": "Binary",
+            "OCT": "Octal",
+            "DEC": "Decimal",
+            "HEX": "Hex"
+        },
+        "CHMOD": {
+            "GRID": "File permissions",
+            "CLASS": "Who",
+            "OWNER": "Owner",
+            "GROUP": "Group",
+            "OTHERS": "Others",
+            "READ": "Read",
+            "WRITE": "Write",
+            "EXECUTE": "Execute",
+            "SPECIAL": "Special bits",
+            "SETUID": "Setuid",
+            "SETGID": "Setgid",
+            "STICKY": "Sticky"
+        },
+        "SCHEMA": {
+            "SCHEMA": "JSON Schema",
+            "DATA": "Data to check",
+            "DATA_PLACEHOLDER": "{\"id\": \"1\"}",
+            "RESULT": "Result",
+            "VALID": "The data matches the schema.",
+            "PROBLEMS": "{{count}} problems",
+            "COPY": "Copy problems"
+        },
+        "REGEX": {
+            "PATTERN": "Pattern",
+            "FLAGS": "Flags",
+            "FLAG_g": "g: find every match",
+            "FLAG_i": "i: ignore case",
+            "FLAG_m": "m: ^ and $ match at each line",
+            "FLAG_s": "s: dot also matches a line break",
+            "FLAG_u": "u: Unicode mode",
+            "EX_email": "Email",
+            "EX_url": "URL",
+            "EX_uuid": "UUID",
+            "EX_date": "Date",
+            "EX_ipv4": "IPv4",
+            "EX_hex": "Hex color",
+            "TEXT": "Text to test",
+            "TEXT_PLACEHOLDER": "Paste or type the text to search",
+            "REPLACE": "Replace with (optional)",
+            "REPLACE_PLACEHOLDER": "Use $1, $<name> or $& for matched parts",
+            "NONE": "No matches",
+            "ONE": "1 match",
+            "COUNT": "{{count}} matches",
+            "TRUNCATED": "Only the first 1000 are kept.",
+            "HIGHLIGHT": "Matches in your text",
+            "DETAILS": "Match details",
+            "GROUP": "Group {{n}}",
+            "UNMATCHED": "did not take part",
+            "LIST_LIMIT": "Showing the first {{shown}} of {{total}} matches.",
+            "REPLACED": "After replacement",
+            "COPY_MATCHES": "Copy matches",
+            "COPY_REPLACED": "Copy replaced text",
+            "TIMEOUT": "This pattern took too long and was stopped. It probably backtracks too much, for example nested quantifiers such as (a+)+."
+        },
+        "CODE": {
+            "LANGUAGE": "Language",
+            "SEARCH": "Search languages",
+            "ROOT": "Root type name"
+        },
+        "CRON": {
+            "ZONE": "Show runs in",
+            "UTC": "UTC",
+            "LOCAL": "Local time",
+            "EXAMPLES": "Examples",
+            "NEXT_UTC": "Next runs (UTC):",
+            "NEXT_LOCAL": "Next runs (local time):",
+            "NEVER": "No run in the next 10 years."
         },
         "DIFF": {
             "LEGEND": "Line highlights",
@@ -646,10 +812,19 @@
             "PREV": "Show previous pane",
             "NEXT": "Show next pane"
         },
+        "GROUP": {
+            "TRANSFORM": "Transform",
+            "GENERATE": "Generate",
+            "INSPECT": "Inspect and test",
+            "VIEW": "Inspect",
+            "DEV": "Developer",
+            "CONVERT": "Convert"
+        },
         "JSON_PAGE": {
+            "TOOLS": "JSON tools",
             "EYEBROW": "JSON",
             "TITLE": "JSON tools",
-            "INTRO": "Format, minify and compare JSON. Everything runs in your browser, and nothing is sent anywhere."
+            "INTRO": "Format, minify and compare JSON, convert it to and from YAML, or turn a sample into types for a dozen languages. Everything runs in your browser, and nothing is sent anywhere."
         }
     },
     "SEARCH": {
@@ -714,10 +889,20 @@
             "MATERIAL": "Material palette",
             "JSON_FORMAT": "JSON format and minify",
             "JSON_COMPARE": "JSON compare",
+            "REGEX": "Regex tester",
+            "JSON_YAML": "YAML and JSON converter",
+            "JSON_SCHEMA": "JSON Schema validator",
+            "SQL": "SQL formatter",
+            "CURL": "cURL to fetch, axios, Python and Go",
+            "URLPARTS": "URL parser",
+            "NUMBERS": "Number base converter",
+            "CHMOD": "chmod calculator",
+            "JSON_CODE": "JSON to code: TypeScript, Kotlin, Swift, Rust, C#, Go, Dart and more",
             "BASE64": "Base64 encode and decode",
-            "HASH": "SHA-256 hash",
+            "HASH": "Hash and HMAC (SHA-1, SHA-256, SHA-512)",
             "UUID": "UUID generator",
-            "JWT": "JWT decoder"
+            "JWT": "JWT decoder",
+            "CRON": "Cron expression explainer"
         }
     },
     "NAV": {

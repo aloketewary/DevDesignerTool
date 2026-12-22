@@ -146,7 +146,7 @@ describe('KitComponent heading font', () => {
 });
 
 describe('KitComponent and the saved project', () => {
-  async function create(saved?: { palette: string | null; font: string | null; headingFont?: string | null }) {
+  async function create(saved?: { palette: string | null; font: string | null; headingFont?: string | null; icons?: unknown[] }) {
     localStorage.removeItem('project');
     if (saved) {
       localStorage.setItem('project', JSON.stringify(saved));
@@ -190,5 +190,19 @@ describe('KitComponent and the saved project', () => {
   it('does not touch the project just by opening the kit', async () => {
     await create();
     expect(localStorage.getItem('project')).toBeNull();
+  });
+  it('lists the project icons, ships them in the files and removes one on request', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
+    const fixture = await create({
+      palette: null, font: null,
+      icons: [{ id: 'lucide:star', name: 'star', libraryName: 'Lucide', svg, exportable: true }]
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.kit-icon').length).toBe(1);
+    expect(Array.from(host.querySelectorAll('.files code'), code => code.textContent?.trim())).toContain('icons/lucide-star.svg');
+    host.querySelector<HTMLButtonElement>('.kit-icon button')!.click();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.kit-icon').length).toBe(0);
+    expect(Array.from(host.querySelectorAll('.files code'), code => code.textContent?.trim()).some(path => path?.startsWith('icons/'))).toBeFalse();
   });
 });

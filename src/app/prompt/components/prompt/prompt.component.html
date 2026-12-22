@@ -7,14 +7,7 @@
     />
     <div class="prompt-layout">
       <section class="form-col app-glass" aria-label="Prompt details">
-        <div class="task-row" role="group" aria-label="Task type">
-          @for (item of tasks; track item.id) {
-            <button tuiButton type="button" size="s" class="task-chip"
-              [appearance]="item.id === task() ? 'primary' : 'outline'"
-              [attr.aria-pressed]="item.id === task()" (click)="selectTask(item.id)">{{item.label}}</button>
-          }
-        </div>
-
+        <app-tool-tabs label="Task type" [groups]="taskGroups" [selected]="task()" (selectedChange)="selectTask($event)" />
         <div class="field">
           <label class="field-label" for="prompt-request">What do you need?</label>
           <tui-textfield multi class="field-input">

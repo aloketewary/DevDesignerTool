@@ -34,7 +34,7 @@ const LIMITS = ['FONT_FILES', 'FONTSHARE', 'CJK_TYPING', 'SAMPLES', 'OFFLINE', '
 const ROADMAP = ['COMPARE', 'FAVORITES', 'LANGUAGES'] as const;
 
 /** What the project is built with. Names only, so nothing here drifts out of date. */
-const BUILT_WITH = ['Angular 22', 'Taiga UI 5', 'TypeScript', 'Signals and zoneless', 'culori', 'Fontsource', 'Google Fonts', 'Fontshare'];
+const BUILT_WITH = ['Angular 22', 'Taiga UI 5', 'TypeScript', 'Signals and zoneless', 'culori', 'js-yaml', 'Ajv', 'Fontsource', 'Google Fonts', 'Fontshare'];
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

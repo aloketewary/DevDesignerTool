@@ -6,6 +6,7 @@ import {
   formatJson,
   minifyJson,
   separate,
+  digest,
   sha256Hex,
   splitRecords,
   transformLines,
@@ -134,5 +135,22 @@ describe('uuid and hash', () => {
 
   it('hashes with SHA-256', async () => {
     expect(await sha256Hex('abc')).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
+
+  it('hashes with SHA-1, SHA-384 and SHA-512 as hex', async () => {
+    expect(await digest('abc', 'SHA-1', 'hex')).toBe('a9993e364706816aba3e25717850c26c9cd0d89d');
+    expect(await digest('abc', 'SHA-384', 'hex')).toMatch(/^cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed/);
+    expect(await digest('abc', 'SHA-512', 'hex')).toMatch(/^ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a/);
+  });
+
+  it('writes a hash as base64', async () => {
+    expect(await digest('abc', 'SHA-256', 'base64')).toBe('ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=');
+  });
+
+  it('computes an HMAC when a key is given, and a plain hash when it is empty', async () => {
+    const message = 'The quick brown fox jumps over the lazy dog';
+    expect(await digest(message, 'SHA-256', 'hex', 'key')).toBe('f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8');
+    expect(await digest(message, 'SHA-1', 'hex', 'key')).toBe('de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9');
+    expect(await digest('abc', 'SHA-256', 'hex', '')).toBe(await sha256Hex('abc'));
   });
 });
