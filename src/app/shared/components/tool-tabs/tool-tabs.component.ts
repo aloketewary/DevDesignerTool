@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, inject, input, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TuiIcon } from '@taiga-ui/core';
 
@@ -42,4 +44,28 @@ export class ToolTabsComponent {
   /** The chosen id, for tabs that are buttons. */
   readonly selected = input<string | null>(null);
   readonly selectedChange = output<string>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly navigated = toSignal(inject(Router).events.pipe(filter(event => event instanceof NavigationEnd)));
+
+  constructor() {
+    // On a phone the groups sit in one row that scrolls sideways. Keep the current tab in view.
+    afterRenderEffect(() => {
+      this.navigated();
+      this.selected();
+      this.groups();
+      requestAnimationFrame(() => this.revealActive());
+    });
+  }
+
+  private revealActive(): void {
+    const strip = this.host.nativeElement.querySelector<HTMLElement>('.tool-tabs');
+    const active = strip?.querySelector<HTMLElement>('.tab.is-active');
+    if (!strip || !active || strip.scrollWidth <= strip.clientWidth) {
+      return;
+    }
+    const stripBox = strip.getBoundingClientRect();
+    const activeBox = active.getBoundingClientRect();
+    strip.scrollLeft += activeBox.left + activeBox.width / 2 - (stripBox.left + stripBox.width / 2);
+  }
 }

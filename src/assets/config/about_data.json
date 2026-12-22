@@ -1,5 +1,53 @@
 [
     {
+        "logDate": "Tue Dec 22 2026 19:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "TEXT TOOLS"
+        },
+        "description": "The Regex tool now explains your pattern. Capture groups are color coded in the pattern, the matched text and the match list, and a step by step breakdown describes each part in plain English. A backtracking check warns about patterns that can hang a server (ReDoS), such as a repeat inside a repeat, repeated alternatives that match the same text, and neighbouring repeats over the same characters, with a fix and an optional stress test. Presets insert UUID v4, ISO 8601 dates, semantic versions, IPv4 and IPv6."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 19:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "TEXT TOOLS"
+        },
+        "description": "The Cron tool now has a builder. Pick every, every N, a range or specific values for each field from dropdowns, for standard 5 field Unix cron or 6 field AWS EventBridge cron with a year. The expression is explained and its next runs listed in either format."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 19:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "CHANGE",
+            "secondText": "NAVIGATION"
+        },
+        "description": "JSON and Text now unfold in the sidebar into their own tools, grouped by purpose, and each tool has its own page title and description. The tab strip on those pages is gone. On small screens the same list opens from the menu drawer."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 18:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "TEXT TOOLS"
+        },
+        "description": "Added a token counter and API cost estimator. Paste a prompt or JSON payload to see its token count and what it costs on GPT, Claude and Gemini models, for the output length and request count you set. OpenAI counts are exact and run in your browser. Claude and Gemini counts are estimates. A JSON payload shows how many tokens minifying would save."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 17:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "JSON TOOLS"
+        },
+        "description": "Added an OpenAPI check: paste an OpenAPI 3.0, 3.1 or Swagger 2.0 spec as JSON or YAML, pick an operation, and test a request or response body against it. Problems are listed with their paths, and formats such as email, uuid and date-time are checked."
+    },
+    {
+        "logDate": "Tue Dec 22 2026 16:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "JSON TOOLS"
+        },
+        "description": "Added a mock data generator that turns a JSON Schema into fake records, following types, enum, minLength, maxLength, pattern, format, number limits, array sizes, $ref, allOf and oneOf, with a seed for repeatable output."
+    },
+    {
         "logDate": "Tue Dec 22 2026 00:40:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "DOCS",

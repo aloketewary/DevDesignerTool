@@ -11,6 +11,7 @@ import { routes } from './app.routes';
 import { Constants } from './shared/class/constants';
 import { AppTitleStrategy } from './shared/services/app-title-strategy';
 import { cachingInterceptor } from './shared/services/cache-interceptor';
+import { loadingInterceptor } from './shared/services/loading.interceptor';
 import { TranslationLoader } from './shared/services/translation-loader';
 import { UpdateService } from './shared/services/update.service';
 
@@ -23,7 +24,7 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideRouter(routes, withViewTransitions()),
     { provide: TitleStrategy, useExisting: AppTitleStrategy },
-    provideHttpClient(withInterceptors([cachingInterceptor])),
+    provideHttpClient(withInterceptors([loadingInterceptor, cachingInterceptor])),
     provideTranslateService({ loader: provideTranslateLoader(TranslationLoader), lang: getInitialLanguage() }),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

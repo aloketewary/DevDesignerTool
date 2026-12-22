@@ -24,7 +24,7 @@ describe('SidebarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
-        provideRouter(['icons', 'kit', 'json', 'about'].map(path => ({ path, component: BlankComponent })).concat([{ path: '', component: BlankComponent }])),
+        provideRouter(['icons', 'kit', 'json/:tool', 'about'].map(path => ({ path, component: BlankComponent })).concat([{ path: '', component: BlankComponent }])),
         provideTaiga(),
         provideTranslateService(),
         { provide: UiService, useValue: { getMainTabs: () => of(['icons', 'kit', 'json', 'about'].map(tab)) } },
@@ -43,7 +43,25 @@ describe('SidebarComponent', () => {
     const labels = Array.from(el().querySelectorAll('.group-label'), node => node.textContent?.trim());
     expect(labels).toEqual(['Assets', 'Build', 'Tools', 'More']);
     const hrefs = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href'));
-    expect(hrefs).toEqual(['/', '/icons', '/kit', '/json', '/about']);
+    expect(hrefs.filter(href => !href?.startsWith('/json/'))).toEqual(['/', '/icons', '/kit', '/about']);
+  });
+  it('lists the JSON tools under a parent that is not a link', () => {
+    const parent = Array.from(el().querySelectorAll('button[tuiAsideItem]')).find(node => node.textContent?.includes('MAIN.TABS.json'));
+    expect(parent).toBeTruthy();
+    const links = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href'));
+    expect(links).toContain('/json/format');
+    expect(links).toContain('/json/mock');
+    expect(links).not.toContain('/json');
+  });
+  it('unfolds the section of the current page and folds the other', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/json/yaml');
+    fixture.detectChanges();
+    const parent = () => Array.from(el().querySelectorAll('button[tuiAsideItem]')).find(node => node.textContent?.includes('MAIN.TABS.json'))!;
+    expect(parent().getAttribute('aria-expanded')).toBe('true');
+    await router.navigateByUrl('/icons');
+    fixture.detectChanges();
+    expect(parent().getAttribute('aria-expanded')).toBe('true');
   });
 
   it('shows the app version and swaps the group labels for rules when collapsed', async () => {

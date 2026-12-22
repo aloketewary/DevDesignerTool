@@ -1,0 +1,30 @@
+/* Capture group colors. `.g0` to `.g5` set the color, `.grp` paints it as a tint with a line under the text. */
+.g0 {
+  --rx-group: hsl(150 60% 42%);
+}
+
+.g1 {
+  --rx-group: hsl(275 65% 60%);
+}
+
+.g2 {
+  --rx-group: hsl(335 75% 58%);
+}
+
+.g3 {
+  --rx-group: hsl(190 75% 42%);
+}
+
+.g4 {
+  --rx-group: hsl(25 90% 52%);
+}
+
+.g5 {
+  --rx-group: hsl(235 70% 64%);
+}
+
+.grp {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--rx-group) 32%, transparent);
+  box-shadow: inset 0 -2px 0 var(--rx-group);
+}

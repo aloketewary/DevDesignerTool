@@ -30,3 +30,17 @@ aside {
   font-size: 0.6875rem;
   color: var(--tui-text-tertiary);
 }
+
+.sub-label {
+  margin: 0.5rem 0 0.125rem;
+  padding-inline-start: 2rem;
+  font-family: var(--brand-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+
+button[tuiAsideItem].section-active {
+  background: var(--tui-background-neutral-1-hover);
+}

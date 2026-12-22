@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { toolIds } from './shared/utils/tool-nav';
+import { toolPageDescription, toolPageTitle } from './shared/utils/tool-pages';
 export const routes: Routes = [
   {
     path: '',
@@ -133,23 +135,17 @@ export const routes: Routes = [
   { path: 'json', redirectTo: 'json/format', pathMatch: 'full' },
   {
     path: 'json/:tool',
-    title: 'JSON tools',
-    data: {
-      base: 'json',
-      tools: ['format', 'compare', 'schema', 'code', 'yaml'],
-      description: 'Free browser tools for JSON: format, minify and compare two documents, check JSON against a JSON Schema, convert between JSON and YAML, and turn a sample into types for TypeScript, Kotlin, Swift, Rust, C#, Go, Dart, Python and more.'
-    },
+    title: toolPageTitle('json'),
+    resolve: { description: toolPageDescription('json') },
+    data: { base: 'json', tools: toolIds('json') },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
   { path: 'text', redirectTo: 'text/separator', pathMatch: 'full' },
   {
     path: 'text/:tool',
-    title: 'Text tools',
-    data: {
-      base: 'text',
-      tools: ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'],
-      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs, SHA-256 hashes, JWTs, timestamps, cron schedules, regular expressions, SQL, cURL commands, URLs, number bases and file modes.'
-    },
+    title: toolPageTitle('text'),
+    resolve: { description: toolPageDescription('text') },
+    data: { base: 'text', tools: toolIds('text') },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
   {

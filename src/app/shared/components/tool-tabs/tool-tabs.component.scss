@@ -80,6 +80,29 @@
   color: inherit;
 }
 
+/* On a phone four wrapped groups would fill the first screen. Keep them in one row that scrolls sideways. */
+@media (max-width: 599.98px) {
+  .tool-tabs {
+    flex-wrap: nowrap;
+    padding-block-end: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .tool-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .group {
+    flex: none;
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .icon {

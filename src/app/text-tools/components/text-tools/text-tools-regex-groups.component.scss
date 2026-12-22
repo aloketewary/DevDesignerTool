@@ -1,0 +1,21 @@
+@use '../regex-debugger/regex-groups';
+
+/* Capture group colors inside the matched text and the match list. */
+.regex-view mark.grp {
+  background: color-mix(in srgb, var(--rx-group) 38%, transparent);
+  box-shadow: inset 0 -2px 0 var(--rx-group);
+}
+
+.regex-groups dt.rx-key {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 4px solid var(--rx-group);
+}
+
+.regex-stuck {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

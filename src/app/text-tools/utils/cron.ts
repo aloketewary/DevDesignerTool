@@ -1,5 +1,11 @@
 export type CronZone = 'utc' | 'local';
 
+/**
+ * `unix` is the 5-field crontab (or 6 with seconds first). `aws` is the 6-field AWS EventBridge / Quartz style
+ * `minutes hours day-of-month month day-of-week year`, where one day field must be `?` and weekdays run 1-7 from Sunday.
+ */
+export type CronFormat = 'unix' | 'aws';
+
 export interface CronSchedule {
   readonly hasSeconds: boolean;
   readonly seconds: ReadonlySet<number>;
@@ -12,6 +18,8 @@ export interface CronSchedule {
   /** True when the field is not a `*` or `?`. When both day fields are restricted, a day matches if either does. */
   readonly domRestricted: boolean;
   readonly dowRestricted: boolean;
+  /** The listed years, or null when any year matches. Only the `aws` format has a year field. */
+  readonly years: ReadonlySet<number> | null;
 }
 
 interface FieldSpec {
@@ -21,6 +29,8 @@ interface FieldSpec {
   /** Last value a bare `*` expands to. Day of week accepts 7 as Sunday but `*` stops at 6. */
   readonly starEnd: number;
   readonly names?: Readonly<Record<string, number>>;
+  /** Maps a parsed value to the 0-6 (Sunday is 0) day number the matcher uses. */
+  readonly normalize?: (value: number) => number;
 }
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -34,7 +44,25 @@ const MINUTE: FieldSpec = { label: 'Minute', min: 0, max: 59, starEnd: 59 };
 const HOUR: FieldSpec = { label: 'Hour', min: 0, max: 23, starEnd: 23 };
 const DAY_OF_MONTH: FieldSpec = { label: 'Day of month', min: 1, max: 31, starEnd: 31 };
 const MONTH: FieldSpec = { label: 'Month', min: 1, max: 12, starEnd: 12, names: byShortName(MONTH_NAMES, 1) };
-const DAY_OF_WEEK: FieldSpec = { label: 'Day of week', min: 0, max: 7, starEnd: 6, names: byShortName(DAY_NAMES, 0) };
+const DAY_OF_WEEK: FieldSpec = {
+  label: 'Day of week',
+  min: 0,
+  max: 7,
+  starEnd: 6,
+  names: byShortName(DAY_NAMES, 0),
+  normalize: value => (value === 7 ? 0 : value),
+};
+
+const AWS_DAY_OF_WEEK: FieldSpec = {
+  label: 'Day of week',
+  min: 1,
+  max: 7,
+  starEnd: 7,
+  names: byShortName(DAY_NAMES, 1),
+  normalize: value => value - 1,
+};
+
+const YEAR: FieldSpec = { label: 'Year', min: 1970, max: 2199, starEnd: 2199 };
 
 const MACROS: Readonly<Record<string, string>> = {
   '@yearly': '0 0 1 1 *',
@@ -45,6 +73,9 @@ const MACROS: Readonly<Record<string, string>> = {
   '@midnight': '0 0 * * *',
   '@hourly': '0 * * * *',
 };
+
+const AWS_FIELD_COUNT_MESSAGE =
+  'An AWS cron expression has 6 fields: minutes hours day-of-month month day-of-week year.';
 
 const FIELD_COUNT_MESSAGE =
   'A cron expression has 5 fields (minute hour day-of-month month day-of-week), or 6 with seconds first.';
@@ -92,7 +123,7 @@ function parseField(text: string, spec: FieldSpec): Set<number> {
       throw new Error(`${spec.label}: range "${rangePart}" starts after it ends.`);
     }
     for (let value = start; value <= end; value += step) {
-      values.add(spec === DAY_OF_WEEK && value === 7 ? 0 : value);
+      values.add(spec.normalize ? spec.normalize(value) : value);
     }
   }
   return values;
@@ -100,12 +131,48 @@ function parseField(text: string, spec: FieldSpec): Set<number> {
 
 const isRestricted = (text: string): boolean => !/^[*?]/.test(text);
 
+function parseAwsCron(trimmed: string): CronSchedule {
+  const fields = trimmed.split(/\s+/);
+  if (fields.length !== 6) {
+    throw new Error(AWS_FIELD_COUNT_MESSAGE);
+  }
+  const [minute, hour, dayOfMonth, month, dayOfWeek, year] = fields;
+  const labels = ['Minute', 'Hour', 'Month', 'Year'];
+  [minute, hour, month, year].forEach((text, index) => {
+    if (text.includes('?')) {
+      throw new Error(`${labels[index]}: "?" is only allowed in the day fields.`);
+    }
+  });
+  if (dayOfMonth !== '?' && dayOfWeek !== '?') {
+    throw new Error('Day of month and day of week: one of them must be "?".');
+  }
+  if (dayOfMonth === '?' && dayOfWeek === '?') {
+    throw new Error('Day of month and day of week: only one of them can be "?".');
+  }
+  return {
+    hasSeconds: false,
+    seconds: new Set([0]),
+    minutes: parseField(minute, MINUTE),
+    hours: parseField(hour, HOUR),
+    daysOfMonth: parseField(dayOfMonth, DAY_OF_MONTH),
+    months: parseField(month, MONTH),
+    daysOfWeek: parseField(dayOfWeek, AWS_DAY_OF_WEEK),
+    domRestricted: isRestricted(dayOfMonth),
+    dowRestricted: isRestricted(dayOfWeek),
+    years: year === '*' ? null : parseField(year, YEAR),
+  };
+}
+
 /**
- * Parses a cron expression with 5 fields, or 6 when the first is seconds. Supports `*`, `?`, lists, ranges,
+ * Parses a cron expression with 5 fields, or 6 when the first is seconds. With `format` set to `aws` it reads the
+ * 6-field EventBridge layout instead. Supports `*`, `?`, lists, ranges,
  * steps, month and weekday names, and the `@daily`-style macros. Throws an Error that names the bad field.
  */
-export function parseCron(expression: string): CronSchedule {
+export function parseCron(expression: string, format: CronFormat = 'unix'): CronSchedule {
   const trimmed = expression.trim();
+  if (format === 'aws') {
+    return parseAwsCron(trimmed);
+  }
   if (trimmed.toLowerCase() === '@reboot') {
     throw new Error('@reboot has no schedule.');
   }
@@ -125,6 +192,7 @@ export function parseCron(expression: string): CronSchedule {
     daysOfWeek: parseField(dayOfWeek, DAY_OF_WEEK),
     domRestricted: isRestricted(dayOfMonth),
     dowRestricted: isRestricted(dayOfWeek),
+    years: null,
   };
 }
 
@@ -156,7 +224,9 @@ function nextWall(schedule: CronSchedule, start: number, limit: number): number 
     const hour = date.getUTCHours();
     const minute = date.getUTCMinutes();
     const second = date.getUTCSeconds();
-    if (!schedule.months.has(month + 1)) {
+    if (schedule.years && !schedule.years.has(year)) {
+      wall = Date.UTC(year + 1, 0, 1);
+    } else if (!schedule.months.has(month + 1)) {
       wall = Date.UTC(year, month + 1, 1);
     } else if (!dayMatches(schedule, date)) {
       wall = Date.UTC(year, month, day + 1);
@@ -335,6 +405,10 @@ function describeDate(schedule: CronSchedule): string {
   return parts.join(', ');
 }
 
+function describeYear(schedule: CronSchedule): string {
+  return schedule.years ? `in ${listPhrase(sorted(schedule.years), String)}` : '';
+}
+
 /** One English sentence for the schedule, for example `At 09:30, on Monday through Friday`. */
 export function describeCron(schedule: CronSchedule): string {
   const seconds = describeSeconds(schedule);
@@ -342,8 +416,7 @@ export function describeCron(schedule: CronSchedule): string {
   const everyMinute = isFull(schedule.minutes, 0, 59) && isFull(schedule.hours, 0, 23);
   const time = seconds && everyMinute ? seconds : seconds ? `${seconds}, ${lowerFirst(clock.text)}` : clock.text;
   const date = describeDate(schedule);
-  if (date) {
-    return `${time}, ${date}`;
-  }
-  return clock.needsDay ? `${time}, every day` : time;
+  const year = describeYear(schedule);
+  const base = date ? `${time}, ${date}` : clock.needsDay ? `${time}, every day` : time;
+  return year ? `${base}, ${year}` : base;
 }

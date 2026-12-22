@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+.builder {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.builder__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.builder__format {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: min(100%, 16rem);
+}
+
+.option-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.builder__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+}
+
+.builder__field {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.5rem;
+}
+
+.builder__field--wide {
+  grid-column: 1 / -1;
+}
+
+.builder__name {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+
+.builder__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.builder__caption {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  font-size: 0.8rem;
+  color: var(--tui-text-secondary);
+}
+
+.builder__values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+  gap: 0.25rem;
+}
+
+.builder__note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-text-secondary);
+}
+
+/* Not display: block. That hides the chosen text of a Taiga select. */
+tui-textfield {
+  inline-size: 100%;
+  min-inline-size: 0;
+}

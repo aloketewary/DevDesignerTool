@@ -14,8 +14,8 @@ describe('TextToolsComponent', () => {
   async function create(tool: string, base: 'text' | 'json' = 'text'): Promise<void> {
     const tools =
       base === 'json'
-        ? ['format', 'compare', 'schema', 'code', 'yaml']
-        : ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'];
+        ? ['format', 'compare', 'schema', 'openapi', 'code', 'yaml', 'mock']
+        : ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod', 'tokens'];
     await TestBed.configureTestingModule({
       imports: [TextToolsComponent],
       providers: [
@@ -66,6 +66,20 @@ describe('TextToolsComponent', () => {
     expect(host().querySelector<HTMLTextAreaElement>('#text-input')!.value).toBe('*/5 * * * *');
     expect(output().split('\n')[0]).toBe('Every 5 minutes');
   });
+  it('builds and explains an AWS EventBridge cron expression', async () => {
+    await create('cron');
+    const format = host().querySelector<HTMLSelectElement>('#cron-format')!;
+    format.selectedIndex = 1;
+    format.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(host().querySelector<HTMLTextAreaElement>('#text-input')!.value).toBe('* * * * ? *');
+    type('#text-input', '0 18 ? * MON-FRI *');
+    expect(output().split('\n')[0]).toBe('At 18:00, on Monday through Friday');
+    type('#text-input', '0 18 * * * *');
+    expect(host().querySelector('[role="alert"]')!.textContent).toContain('one of them must be "?"');
+  });
   it('turns JSON into TypeScript, then Go when the language changes', async () => {
     await create('code', 'json');
     type('#text-input', '{"id":1}');
@@ -109,9 +123,74 @@ describe('TextToolsComponent', () => {
     type('#text-input', 'a: 1\n  b: 2');
     expect(host().querySelector('[role="alert"]')!.textContent).toContain('(2:4)');
   });
-  it('titles the JSON page as JSON, not as text tools', async () => {
+  it('makes mock records from a schema, and shows a bad schema as an error', async () => {
+    await create('mock', 'json');
+    await fixture.whenStable();
+    type('#text-input', '{"type":"object","required":["email"],"properties":{"email":{"type":"string","format":"email"}}}');
+    const records = JSON.parse(output()) as { email: string }[];
+    expect(records.length).toBe(10);
+    expect(records[0].email).toContain('@');
+    type('#text-input', '{');
+    expect(host().querySelector('[role="alert"]')!.textContent).toContain('not valid JSON');
+  });
+  it('fills the Users example and gives the same records for the same seed', async () => {
+    await create('mock', 'json');
+    await fixture.whenStable();
+    const example = [...host().querySelectorAll<HTMLButtonElement>('.options button')].find(button => button.textContent?.includes('MOCK.EXAMPLE'))!;
+    example.click();
+    fixture.detectChanges();
+    const first = output();
+    expect(JSON.parse(first)[0].email).toContain('@');
+    example.click();
+    fixture.detectChanges();
+    expect(output()).toBe(first);
+  });
+  it('fills in the first sample from the spec and lets the user pick another', async () => {
+    await create('openapi', 'json');
+    await fixture.whenStable();
+    const example = [...host().querySelectorAll<HTMLButtonElement>('.options button')].find(button => button.textContent?.includes('OPENAPI.EXAMPLE'))!;
+    example.click();
+    await new Promise(resolve => setTimeout(resolve, 200));
+    fixture.detectChanges();
+    const body = (): string => host().querySelector<HTMLTextAreaElement>('#text-right')!.value;
+    await fixture.whenStable();
+    expect(JSON.parse(body())).toEqual({ email: 'ada@example.com', age: 36, role: 'editor' });
+    expect(host().querySelector('.schema-issue')).toBeNull();
+    const select = host().querySelector<HTMLSelectElement>('#openapi-example')!;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    await new Promise(resolve => setTimeout(resolve, 200));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(JSON.parse(body()).age).toBe(16);
+    expect([...host().querySelectorAll('.schema-path')].map(node => node.textContent)).toEqual(['$.email', '$.age']);
+  });
+  it('keeps a body the user typed when the target changes', async () => {
+    await create('openapi', 'json');
+    await fixture.whenStable();
+    [...host().querySelectorAll<HTMLButtonElement>('.options button')].find(button => button.textContent?.includes('OPENAPI.EXAMPLE'))!.click();
+    await new Promise(resolve => setTimeout(resolve, 200));
+    fixture.detectChanges();
+    type('#text-right', '{"mine": true}');
+    [...host().querySelectorAll<HTMLButtonElement>('.segments button')][1].click();
+    await new Promise(resolve => setTimeout(resolve, 200));
+    fixture.detectChanges();
+    expect(host().querySelector<HTMLTextAreaElement>('#text-right')!.value).toBe('{"mine": true}');
+  });
+  it('shows a spec that cannot be read', async () => {
+    await create('openapi', 'json');
+    await fixture.whenStable();
+    type('#text-input', '{"info": {}}');
+    expect(host().querySelector('[role="alert"]')!.textContent).toContain('Not an OpenAPI');
+  });
+  it('titles each page with its own tool and has no tab strip', async () => {
     await create('format', 'json');
-    expect(host().querySelector('h1')?.textContent).toBe('TEXT.JSON_PAGE.TITLE');
+    expect(host().querySelector('h1')?.textContent).toBe('TEXT.TOOL.format');
+    expect(host().querySelector('app-tool-tabs')).toBeNull();
+  });
+  it('titles a text page with its tool name', async () => {
+    await create('cron');
+    expect(host().querySelector('h1')?.textContent).toBe('TEXT.TOOL.cron');
   });
 
   it('formats JSON with the chosen indent', async () => {
@@ -126,7 +205,7 @@ describe('TextToolsComponent', () => {
 
   it('falls back to the separator for an unknown tool name', async () => {
     await create('does-not-exist');
-    expect(host().querySelector('#text-tool-separator')).not.toBeNull();
+    expect(host().querySelector('h1')?.textContent).toBe('TEXT.TOOL.separator');
   });
 
   it('shows the parser message for invalid JSON', async () => {
@@ -269,13 +348,60 @@ describe('TextToolsComponent', () => {
     type('.regex-line input', '(\\d)(?<letter>[a-z])');
     type('#text-input', '1a 2b');
     await settle();
-    expect(host().querySelectorAll('.regex-view mark').length).toBe(2);
+    // Each match is cut at its two capture groups, and each group has its own color.
+    expect(host().querySelectorAll('.regex-view mark').length).toBe(4);
+    const marks = host().querySelectorAll('.regex-view mark');
+    expect(marks[0].classList.contains('g0')).toBeTrue();
+    expect(marks[1].classList.contains('g1')).toBeTrue();
     expect(host().querySelectorAll('.regex-match').length).toBe(2);
     const first = host().querySelector('.regex-match')!;
     expect(first.querySelector('.regex-text-value')!.textContent).toBe('1a');
     expect(first.querySelector('.regex-groups')!.textContent).toContain('letter');
     expect(first.querySelector('.regex-groups')!.textContent).toContain('a');
   });
+  it('explains the pattern and warns about nested repeats', async () => {
+    await create('regex');
+    type('.regex-line input', '(a+)+$');
+    await settle();
+    const steps = [...host().querySelectorAll('.rx-step__text')].map(step => step.textContent!.trim());
+    expect(steps[0]).toBe('Capture group 1, repeated one or more times, as many as possible:');
+    expect(host().querySelector('.rx-risk--high')).not.toBeNull();
+    expect(host().querySelector('.rx-finding__source')!.textContent).toBe('(a+)+');
+    type('.regex-line input', '(\\d+)-(\\d+)');
+    await settle();
+    expect(host().querySelector('.rx-risk')).toBeNull();
+    expect(host().querySelector('.rx-ok')).not.toBeNull();
+    expect(host().querySelectorAll('.rx-legend__item').length).toBe(2);
+  });
+  it('fills the sample text with a preset only when the box is empty or holds the last sample', async () => {
+    await create('regex');
+    const presets = (): HTMLButtonElement[] => [...host().querySelectorAll<HTMLButtonElement>('.segments button')];
+    const press = async (label: string): Promise<void> => {
+      presets().find(candidate => candidate.textContent?.includes(label))!.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    const box = (): string => host().querySelector<HTMLTextAreaElement>('#text-input')!.value;
+    await press('EX_semver');
+    expect(box()).toContain('1.10.0-beta.2');
+    await press('EX_ipv4');
+    expect(box()).toContain('192.168.0.1');
+    type('#text-input', 'my own text');
+    await press('EX_uuid');
+    expect(box()).toBe('my own text');
+  });
+  it('names the part of the pattern behind a run that was stopped', async () => {
+    await create('regex');
+    type('.regex-line input', '^(a+)+$');
+    type('#text-input', `${'a'.repeat(40)}!`);
+    await new Promise(resolve => setTimeout(resolve, 2200));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(host().querySelector('[role="alert"]')!.textContent).toContain('TEXT.REGEX.TIMEOUT');
+    const cause = host().querySelector('.regex-stuck')!;
+    expect(cause.querySelector('code')!.textContent).toBe('(a+)+');
+    expect(cause.textContent).toContain('sits inside the repeat');
+  }, 10000);
   it('shows the engine message for an invalid pattern', async () => {
     await create('regex');
     type('.regex-line input', '(');
@@ -414,6 +540,58 @@ describe('TextToolsComponent', () => {
     expect(host().querySelector('.pane-nav')).not.toBeNull();
   });
 
+  /** Counting waits for typing to pause and loads the vocabulary, so give it longer than the other tools. */
+  async function settleTokens(): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve, 700));
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+  const cell = (row: number, column: number): string =>
+    host().querySelectorAll('.tokens-table tbody tr:not(.tokens-provider)')[row].children[column].textContent!.replace(/\s+/g, ' ').trim();
+  it('counts tokens and prices them per model', async () => {
+    await create('tokens');
+    expect(host().querySelector('.tokens-table')).toBeNull();
+    type('#text-input', 'Hello, world!');
+    await settleTokens();
+    expect(host().querySelector('.tokens-summary')).not.toBeNull();
+    expect(host().querySelectorAll('.tokens-table tbody tr:not(.tokens-provider)').length).toBeGreaterThan(10);
+    // The first model is an OpenAI one: exact, so no "~".
+    expect(cell(0, 1)).toContain('4');
+    expect(cell(0, 1)).not.toContain('~');
+    // Claude and Gemini rows are estimates.
+    const estimates = Array.from(host().querySelectorAll('.tokens-kind')).filter(kind => !kind.classList.contains('tokens-kind--exact'));
+    expect(estimates.length).toBeGreaterThan(0);
+    expect(host().querySelector('.tokens-table')!.textContent).toContain('~');
+  });
+  it('recalculates the cost when the output length changes', async () => {
+    await create('tokens');
+    type('#text-input', 'Hello, world!');
+    await settleTokens();
+    const before = cell(0, 4);
+    const field = host().querySelector<HTMLInputElement>('.options tui-textfield input')!;
+    field.value = '100000';
+    field.dispatchEvent(new Event('input'));
+    await settleTokens();
+    expect(cell(0, 4)).not.toBe(before);
+  });
+  it('tells how many tokens minifying a JSON payload saves', async () => {
+    await create('tokens');
+    type('#text-input', JSON.stringify({ name: 'Ada', tags: ['a', 'b'], nested: { id: 1 } }, null, 4));
+    await settleTokens();
+    expect(host().querySelector('.tokens-tip')).not.toBeNull();
+    type('#text-input', 'plain prompt text');
+    await settleTokens();
+    expect(host().querySelector('.tokens-tip')).toBeNull();
+  });
+  it('clears the table when the input is emptied', async () => {
+    await create('tokens');
+    type('#text-input', 'Hello');
+    await settleTokens();
+    expect(host().querySelector('.tokens-table')).not.toBeNull();
+    type('#text-input', '');
+    await settleTokens();
+    expect(host().querySelector('.tokens-table')).toBeNull();
+  });
   it('shows only the output pane, with no arrows, for UUID', async () => {
     await create('uuid');
     expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(1);

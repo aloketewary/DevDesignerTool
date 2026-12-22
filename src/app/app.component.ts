@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TuiRoot } from '@taiga-ui/core';
 import { GlobalSearchComponent } from './search/global-search.component';
+import { LoadingBarComponent } from './shared/components/loading-bar/loading-bar.component';
 import { HeaderComponent } from './shared/components/header/header.component';
 import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
 import { SeoService } from './shared/services/seo.service';
@@ -9,7 +10,7 @@ import { ThemeService } from './shared/services/theme.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [GlobalSearchComponent, HeaderComponent, RouterOutlet, SidebarComponent, TuiRoot],
+  imports: [GlobalSearchComponent, HeaderComponent, LoadingBarComponent, RouterOutlet, SidebarComponent, TuiRoot],
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']

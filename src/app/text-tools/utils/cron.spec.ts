@@ -142,3 +142,41 @@ describe('formatRun', () => {
     expect(formatRun(date, 'utc', true)).toBe('2025-01-06 Mon 09:30:15');
   });
 });
+
+describe('AWS EventBridge cron', () => {
+  const aws = (expression: string): string => describeCron(parseCron(expression, 'aws'));
+  const awsRuns = (expression: string, from: string, count = 3): string[] =>
+    nextRuns(parseCron(expression, 'aws'), new Date(from), count, 'utc').map(date => formatRun(date, 'utc', false));
+
+  it('reads minutes first and a year last, with weekdays 1-7 from Sunday', () => {
+    const schedule = parseCron('0/15 8 ? * 2-6 *', 'aws');
+    expect(schedule.hasSeconds).toBeFalse();
+    expect([...schedule.minutes]).toEqual([0, 15, 30, 45]);
+    expect([...schedule.hours]).toEqual([8]);
+    expect([...schedule.daysOfWeek]).toEqual([1, 2, 3, 4, 5]);
+    expect(schedule.years).toBeNull();
+    expect([...parseCron('0 0 ? * SUN *', 'aws').daysOfWeek]).toEqual([0]);
+    expect([...parseCron('0 0 1 1 ? 2030-2031', 'aws').years!]).toEqual([2030, 2031]);
+  });
+
+  it('describes and schedules an expression', () => {
+    expect(aws('0 12 * * ? *')).toBe('At 12:00, every day');
+    expect(aws('0 18 ? * MON-FRI *')).toBe('At 18:00, on Monday through Friday');
+    expect(aws('0 12 1 * ? 2027')).toBe('At 12:00, on day 1 of the month, in 2027');
+    expect(awsRuns('0 18 ? * 2-6 *', '2025-01-03T19:00:00Z')).toEqual(['2025-01-06 Mon 18:00', '2025-01-07 Tue 18:00', '2025-01-08 Wed 18:00']);
+    expect(awsRuns('0 0 1 1 ? 2027,2029', '2025-06-01T00:00:00Z', 3)).toEqual(['2027-01-01 Fri 00:00', '2029-01-01 Mon 00:00']);
+  });
+
+  it('wants 6 fields and exactly one ? in the day fields', () => {
+    expect(() => parseCron('0 12 * * ?', 'aws')).toThrowError(/6 fields/);
+    expect(() => parseCron('0 12 * * * *', 'aws')).toThrowError(/must be "\?"/);
+    expect(() => parseCron('0 12 ? * ? *', 'aws')).toThrowError(/only one/);
+    expect(() => parseCron('? 12 * * ? *', 'aws')).toThrowError(/Minute/);
+    expect(() => parseCron('0 12 ? * 0 *', 'aws')).toThrowError(/Day of week: 0 is outside 1-7/);
+    expect(() => parseCron('0 12 * * ? 1969', 'aws')).toThrowError(/Year: 1969 is outside 1970-2199/);
+  });
+
+  it('keeps the unix reading of 6 fields as seconds first', () => {
+    expect(parseCron('30 */20 * * * *').hasSeconds).toBeTrue();
+  });
+});

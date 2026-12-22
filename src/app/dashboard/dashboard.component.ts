@@ -301,7 +301,7 @@ export class DashboardComponent {
       return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };
     }
     if (href === 'text') {
-      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['SQL', 'Regex', 'Cron', 'cURL', 'JWT', 'Base64', 'HMAC', 'chmod', 'UUID'] };
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.TEXT', chips: ['SQL', 'Regex', 'Cron', 'cURL', 'JWT', 'Base64', 'HMAC', 'chmod', 'UUID', 'Tokens'] };
     }
     if (!s) {
       return NO_PREVIEW;

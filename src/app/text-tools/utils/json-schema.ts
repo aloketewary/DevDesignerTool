@@ -23,14 +23,14 @@ export function toPath(pointer: string): string {
     }, '$');
 }
 
-interface RawIssue {
+export interface RawIssue {
   readonly instancePath: string;
   readonly keyword: string;
   readonly message?: string;
   readonly params: Record<string, unknown>;
 }
 
-function describeIssue(issue: RawIssue): string {
+export function describeIssue(issue: RawIssue): string {
   const base = issue.message ?? 'is not valid';
   switch (issue.keyword) {
     case 'additionalProperties':

@@ -10,9 +10,32 @@
         <hr class="group-rule" aria-hidden="true" />
       }
       @for (tab of group.tabs; track tab.href) {
-        <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
-          {{ tab.label | translate }}
-        </a>
+        @if (menus[tab.href]; as menu) {
+          <tui-aside-group [open]="isUnfolded(tab.href)" (openChange)="setUnfolded(tab.href, $event)">
+            <button
+              tuiAsideItem
+              tuiChevron
+              type="button"
+              [iconStart]="iconFor(tab.href)"
+              [class.section-active]="currentSection() === tab.href && !(expanded() && isUnfolded(tab.href))"
+              [attr.aria-expanded]="expanded() && isUnfolded(tab.href)"
+            >
+              {{ tab.label | translate }}
+            </button>
+            <ng-template>
+              @for (tools of menu; track tools.labelKey) {
+                <p class="sub-label">{{ tools.labelKey | translate }}</p>
+                @for (tool of tools.tools; track tool.id) {
+                  <a tuiAsideItem [routerLink]="tool.link" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
+                }
+              }
+            </ng-template>
+          </tui-aside-group>
+        } @else {
+          <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
+            {{ tab.label | translate }}
+          </a>
+        }
       }
     }
     <footer>

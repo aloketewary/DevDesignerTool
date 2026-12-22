@@ -1,0 +1,102 @@
+/* Tokens and cost: a prompt box, then one table row per model. */
+.tokens-area {
+  min-block-size: 10rem;
+  block-size: 14rem;
+}
+.tokens-result {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+.tokens-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.tokens-summary {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-heading);
+}
+.tokens-tip {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-text-secondary);
+}
+/* Five columns do not fit a phone, so the table scrolls inside its own box. The box is focusable so the keyboard can scroll it. */
+.tokens-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+.tokens-table {
+  inline-size: 100%;
+  min-inline-size: 38rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.tokens-table th,
+.tokens-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.tokens-table thead th {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+.tokens-table tbody tr + tr > * {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+.tokens-table tbody th[scope='row'] {
+  font-weight: 600;
+}
+.tokens-table .num {
+  text-align: end;
+}
+.tokens-table .tokens-provider th {
+  padding-block: 0.625rem 0.375rem;
+  background: var(--tui-background-neutral-1);
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+.tokens-table tbody + tbody .tokens-provider > th {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+.tokens-total {
+  font-weight: 600;
+  color: var(--brand-heading);
+}
+.tokens-kind {
+  margin-inline-start: 0.375rem;
+  font-family: var(--brand-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tui-text-tertiary);
+}
+.tokens-kind--exact {
+  color: var(--tui-status-positive);
+}
+.tokens-flag {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--tui-status-negative);
+}
+.tokens-flag--note {
+  color: var(--tui-text-secondary);
+}

@@ -9,25 +9,31 @@ import {
   linkedSignal,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Data, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { TuiButton, TuiFilterByInputPipe, TuiInput, TuiTextfield, TuiTitle } from '@taiga-ui/core';
-import { TuiChevron, TuiComboBox, TuiDataListWrapper } from '@taiga-ui/kit';
+import { TuiButton, TuiFilterByInputPipe, TuiInput, TuiTextfield } from '@taiga-ui/core';
+import { TuiChevron, TuiComboBox, TuiDataListWrapper, TuiSelect } from '@taiga-ui/kit';
 import { map } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UtilService } from '../../../shared/services/util.service';
 import { describeMode, formatOctal, Mode, ModeClass, modeFromNumber, parseMode } from '../../utils/chmod';
 import { CURL_TARGETS, curlToCode, CurlTarget } from '../../utils/curl';
 import { SchemaResult, validateAgainstSchema } from '../../utils/json-schema';
+import { MOCK_MAX_COUNT, mockData } from '../../utils/mock-data';
+import { checkBody, OpenApiExample, OpenApiOperation, OpenApiResult, OpenApiSpec, OpenApiTarget, readSpec } from '../../utils/openapi-check';
 import { describeNumber, formatNumberInfo, NumberBase, parseNumber } from '../../utils/number-base';
 import { DEFAULT_SQL, formatSql, SqlOptions } from '../../utils/sql';
+import { Cost, costOf, CountTokens, countFor, formatUsd, loadCounter, minifyIfJson, ModelPrice, PRICE_LIST, Provider, PROVIDERS, TokenCount } from '../../utils/token-cost';
 import { formatUrlParts, parseUrl } from '../../utils/url-parts';
-import { CronZone, describeCron, formatRun, nextRuns, parseCron } from '../../utils/cron';
+import { CronFormat, CronZone, describeCron, formatRun, nextRuns, parseCron } from '../../utils/cron';
 import { decodeJwt, describeTime, parseTime } from '../../utils/dev-tools';
-import { highlightSegments, HighlightSegment, RegexResponse } from '../../utils/regex-run';
+import { groupColorClass, groupSegments, GroupSegment, RegexResponse } from '../../utils/regex-run';
+import { analyzeRegex } from '../../utils/regex-analyze';
+import { REGEX_PRESETS, RegexPreset } from '../../utils/regex-presets';
 import { RegexRunner } from '../../utils/regex-runner';
 import { firstLine, jsonToYaml, yamlToJson } from '../../utils/yaml';
 import { CODE_LANGUAGES, CodeLanguage, CodeLanguageOption, jsonToCode } from '../../utils/json-to-code';
@@ -52,49 +58,13 @@ import {
   UuidVersion,
   uuids,
 } from '../../utils/text-tools';
+import { CronBuilderComponent } from '../cron-builder/cron-builder.component';
+import { RegexDebuggerComponent } from '../regex-debugger/regex-debugger.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { ToolTabGroup, ToolTabsComponent } from '../../../shared/components/tool-tabs/tool-tabs.component';
 
-export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'] as const;
-export const JSON_TOOLS = ['format', 'compare', 'schema', 'code', 'yaml'] as const;
+export const TEXT_TOOLS = ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod', 'tokens'] as const;
+export const JSON_TOOLS = ['format', 'compare', 'schema', 'openapi', 'code', 'yaml', 'mock'] as const;
 export type TextToolId = (typeof TEXT_TOOLS)[number] | (typeof JSON_TOOLS)[number];
-
-const TOOL_ICONS: Readonly<Record<string, string>> = {
-  separator: '@tui.list',
-  lines: '@tui.list-ordered',
-  base64: '@tui.binary',
-  url: '@tui.link',
-  uuid: '@tui.fingerprint',
-  hash: '@tui.hash',
-  jwt: '@tui.key-round',
-  time: '@tui.clock',
-  cron: '@tui.calendar-clock',
-  regex: '@tui.regex',
-  sql: '@tui.database',
-  curl: '@tui.terminal',
-  urlparts: '@tui.globe',
-  numbers: '@tui.calculator',
-  chmod: '@tui.lock-keyhole',
-  schema: '@tui.shield-check',
-  format: '@tui.braces',
-  compare: '@tui.git-compare',
-  code: '@tui.code-xml',
-  yaml: '@tui.arrow-left-right',
-};
-
-/** How each page groups its tools. Tools a route does not list are left out. */
-const TOOL_GROUPS: Readonly<Record<'text' | 'json', readonly { readonly labelKey: string; readonly tools: readonly string[] }[]>> = {
-  text: [
-    { labelKey: 'TEXT.GROUP.TRANSFORM', tools: ['separator', 'lines', 'base64', 'url', 'sql'] },
-    { labelKey: 'TEXT.GROUP.GENERATE', tools: ['uuid', 'hash'] },
-    { labelKey: 'TEXT.GROUP.INSPECT', tools: ['jwt', 'time', 'cron', 'regex', 'urlparts'] },
-    { labelKey: 'TEXT.GROUP.DEV', tools: ['curl', 'numbers', 'chmod'] },
-  ],
-  json: [
-    { labelKey: 'TEXT.GROUP.VIEW', tools: ['format', 'compare', 'schema'] },
-    { labelKey: 'TEXT.GROUP.CONVERT', tools: ['yaml', 'code'] },
-  ],
-};
 
 type Direction = 'encode' | 'decode';
 type JsonMode = 'format' | 'minify';
@@ -108,10 +78,111 @@ interface ToolResult {
   readonly error: string | null;
 }
 
+/** The spec the OpenAPI tool's Example button fills in. Its request has two examples, and the second breaks two rules. */
+const OPENAPI_EXAMPLE_SPEC = `openapi: 3.0.3
+info:
+  title: Users API
+  version: 1.0.0
+paths:
+  /users:
+    post:
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewUser'
+            examples:
+              adult:
+                summary: A valid new user
+                value: { email: ada@example.com, age: 36, role: editor }
+              underage:
+                summary: Too young, bad email
+                value: { email: ada.example.com, age: 16, role: editor }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example: { id: 3f2b8c1e-5d4a-4b7e-9c10-2a6f8d9e0b11, email: ada@example.com, age: 36 }
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  schemas:
+    NewUser:
+      type: object
+      required: [email, age]
+      properties:
+        email: { type: string, format: email }
+        age: { type: integer, minimum: 18 }
+        role: { type: string, enum: [admin, editor, viewer] }
+    User:
+      allOf:
+        - $ref: '#/components/schemas/NewUser'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+    Problem:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        status: { type: integer }
+`;
+/** The schema the mock data tool's Example button fills in. */
+const MOCK_EXAMPLE = JSON.stringify(
+  {
+    type: 'object',
+    required: ['id', 'name', 'username', 'email', 'age'],
+    properties: {
+      id: { type: 'integer' },
+      name: { type: 'string' },
+      username: { type: 'string', minLength: 5, maxLength: 12, pattern: '^[a-z][a-z0-9_]+$' },
+      email: { type: 'string', format: 'email' },
+      age: { type: 'integer', minimum: 18, maximum: 65 },
+      phone: { type: 'string', pattern: '^\\+1-\\d{3}-\\d{4}$' },
+      role: { enum: ['admin', 'editor', 'viewer'] },
+      active: { type: 'boolean' },
+      tags: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 3, uniqueItems: true },
+      createdAt: { type: 'string', format: 'date-time' },
+      address: { type: 'object', required: ['city'], properties: { street: { type: 'string' }, city: { type: 'string' }, zip: { type: 'string', pattern: '^\\d{5}$' } } },
+    },
+  },
+  null,
+  2
+);
 /** How many upcoming runs the cron tool lists. */
 const CRON_RUNS = 10;
 
 const NO_RESULT: ToolResult = { text: '', error: null };
+const PROVIDER_LABELS: Readonly<Record<Provider, string>> = { openai: 'OpenAI', anthropic: 'Anthropic', google: 'Google' };
+/** What the tokenizer made of the current text. Other models are worked out from `o200k`. */
+interface TokenTally {
+  readonly o200k: number;
+  readonly minified: number | null;
+  readonly chars: number;
+}
+interface TokenRow {
+  readonly model: ModelPrice;
+  readonly count: TokenCount;
+  readonly cost: Cost;
+  readonly overContext: boolean;
+}
+interface TokenGroup {
+  readonly provider: Provider;
+  readonly label: string;
+  readonly rows: readonly TokenRow[];
+}
+const TOKEN_LIMIT = 1e9;
+const TOKEN_DELAY_MS = 150;
 
 interface CompareState {
   readonly comparison: JsonComparison | null;
@@ -122,14 +193,6 @@ const NO_COMPARE: CompareState = { comparison: null, error: null };
 /** Match rows listed under the highlighted text. The rest are counted but not drawn. */
 const REGEX_LIST_LIMIT = 100;
 const REGEX_FLAGS = ['g', 'i', 'm', 's', 'u'] as const;
-const REGEX_EXAMPLES: readonly { readonly id: string; readonly pattern: string; readonly flags: string }[] = [
-  { id: 'email', pattern: '[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+', flags: 'g' },
-  { id: 'url', pattern: 'https?:\\/\\/[^\\s/$.?#][^\\s]*', flags: 'gi' },
-  { id: 'uuid', pattern: '\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b', flags: 'gi' },
-  { id: 'date', pattern: '(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})', flags: 'g' },
-  { id: 'ipv4', pattern: '\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b', flags: 'g' },
-  { id: 'hex', pattern: '#(?:[0-9a-f]{3}){1,2}\\b', flags: 'gi' },
-];
 /** Unchanged rows kept on each side of a change when only differences are shown. */
 const CONTEXT_ROWS = 2;
 
@@ -138,20 +201,21 @@ const CONTEXT_ROWS = 2;
   selector: 'app-text-tools',
   host: { class: 'page' },
   templateUrl: './text-tools.component.html',
-  styleUrls: ['./text-tools.component.scss', './text-tools-compare.component.scss', './text-tools-regex.component.scss', './text-tools-more.component.scss'],
+  styleUrls: ['./text-tools.component.scss', './text-tools-compare.component.scss', './text-tools-regex.component.scss', './text-tools-more.component.scss', './text-tools-tokens.component.scss', './text-tools-regex-groups.component.scss'],
   imports: [
+    CronBuilderComponent,
+    RegexDebuggerComponent,
     PageHeaderComponent,
-    ToolTabsComponent,
     FormsModule,
     TranslatePipe,
     TuiButton,
     TuiChevron,
     TuiComboBox,
     TuiDataListWrapper,
+    TuiSelect,
     TuiFilterByInputPipe,
     TuiInput,
     TuiTextfield,
-    TuiTitle,
   ]
 })
 export class TextToolsComponent {
@@ -168,18 +232,6 @@ export class TextToolsComponent {
   protected readonly tools = computed<readonly TextToolId[]>(() =>
     (this.routeData()['tools'] as readonly TextToolId[] | undefined) ?? TEXT_TOOLS
   );
-  protected readonly tabGroups = computed<readonly ToolTabGroup[]>(() => {
-    const base = this.base();
-    const available = this.tools() as readonly string[];
-    return TOOL_GROUPS[base]
-      .map(group => ({
-        labelKey: group.labelKey,
-        tabs: group.tools
-          .filter(id => available.includes(id))
-          .map(id => ({ id, labelKey: `TEXT.TOOL.${id}`, icon: TOOL_ICONS[id], link: `/${base}/${id}` })),
-      }))
-      .filter(group => group.tabs.length > 0);
-  });
   /** Unknown tool names fall back to the first tool of the tab. */
   protected readonly tool = computed<TextToolId>(() => {
     const id = this.params();
@@ -198,6 +250,43 @@ export class TextToolsComponent {
   protected readonly indents: readonly JsonIndent[] = ['2', '4', 'tab'];
   protected readonly isJson = computed(() => this.base() === 'json');
   protected readonly uuidCount = signal(5);
+  protected readonly mockCount = signal(10);
+  protected readonly mockSeed = signal(1);
+  protected readonly mockMax = MOCK_MAX_COUNT;
+  /** The spec in the input, read once per edit. The body and the choices below do not read it again. */
+  protected readonly openapiSpec = computed<{ readonly spec: OpenApiSpec | null; readonly error: string | null }>(() => {
+    const text = this.input();
+    if (this.tool() !== 'openapi' || !text.trim()) {
+      return { spec: null, error: null };
+    }
+    try {
+      return { spec: readSpec(text), error: null };
+    } catch (error) {
+      return { spec: null, error: error instanceof Error ? error.message : this.translate.instant('TEXT.ERROR.OPENAPI') };
+    }
+  });
+  protected readonly openapiOperations = computed<readonly OpenApiOperation[]>(() => this.openapiSpec().spec?.operations ?? []);
+  protected readonly openapiOperationKeys = computed(() => this.openapiOperations().map(operation => operation.key));
+  /** The chosen operation. It stays while the spec is edited, and falls back to the first one with a body. */
+  protected readonly openapiOperation = linkedSignal<readonly OpenApiOperation[], string>({
+    source: this.openapiOperations,
+    computation: (operations, previous) =>
+      previous && operations.some(operation => operation.key === previous.value) ? previous.value : (operations.find(operation => operation.targets.length) ?? operations[0])?.key ?? '',
+  });
+  protected readonly openapiTargets = computed<readonly OpenApiTarget[]>(() => this.openapiOperations().find(operation => operation.key === this.openapiOperation())?.targets ?? []);
+  protected readonly openapiTarget = linkedSignal<readonly OpenApiTarget[], string>({
+    source: this.openapiTargets,
+    computation: (targets, previous) => (previous && targets.some(target => target.id === previous.value) ? previous.value : (targets[0]?.id ?? '')),
+  });
+  /** The sample bodies the spec has for the chosen request or response. */
+  protected readonly openapiExamples = computed<readonly OpenApiExample[]>(() => this.openapiTargets().find(target => target.id === this.openapiTarget())?.examples ?? []);
+  protected readonly openapiExampleLabels = computed(() => this.openapiExamples().map(example => (example.summary ? `${example.name}: ${example.summary}` : example.name)));
+  /** The sample last put in the body box. A new one replaces the body only while the body is still that text. */
+  private openapiFilled = '';
+  private readonly openapiExampleIndex = signal(0);
+  protected readonly openapiExampleLabel = computed(() => this.openapiExampleLabels()[this.openapiExampleIndex()] ?? null);
+  protected readonly openapiResult = signal<OpenApiResult | null>(null);
+  private openapiRun = 0;
   protected readonly uuidVersion = signal<UuidVersion>('v4');
   protected readonly uuidVersions: readonly UuidVersion[] = ['v4', 'v7', 'v8'];
   protected readonly yamlDirection = signal<YamlDirection>('toYaml');
@@ -207,7 +296,33 @@ export class TextToolsComponent {
   protected readonly languageLabel = (option: CodeLanguageOption): string => option.label;
   protected readonly codeRoot = signal('Root');
   protected readonly cronZone = signal<CronZone>('utc');
-  protected readonly cronExamples: readonly string[] = ['*/5 * * * *', '0 * * * *', '0 0 * * *', '30 9 * * 1-5', '0 0 1 * *', '*/10 * * * * *'];
+  protected readonly cronFormat = signal<CronFormat>('unix');
+  /** Field order of a cron expression. The optional seconds field comes first in a 6-field unix expression. */
+  protected readonly cronFields = computed<readonly { key: string; range: string }[]>(() =>
+    this.cronFormat() === 'aws'
+      ? [
+          { key: 'MINUTE', range: '0-59' },
+          { key: 'HOUR', range: '0-23' },
+          { key: 'DAY_OF_MONTH', range: '1-31' },
+          { key: 'MONTH', range: '1-12' },
+          { key: 'DAY_OF_WEEK_AWS', range: '1-7' },
+          { key: 'YEAR', range: '1970-2199' },
+        ]
+      : [
+          { key: 'SECOND', range: '0-59' },
+          { key: 'MINUTE', range: '0-59' },
+          { key: 'HOUR', range: '0-23' },
+          { key: 'DAY_OF_MONTH', range: '1-31' },
+          { key: 'MONTH', range: '1-12' },
+          { key: 'DAY_OF_WEEK', range: '0-7' },
+        ]
+  );
+  protected readonly cronSymbols = computed<readonly string[]>(() => (this.cronFormat() === 'aws' ? ['*', ',', '-', '/', '?'] : ['*', ',', '-', '/']));
+  protected readonly cronExamples = computed<readonly string[]>(() =>
+    this.cronFormat() === 'aws'
+      ? ['0/15 * * * ? *', '0 * * * ? *', '0 12 * * ? *', '0 18 ? * MON-FRI *', '0 8 1 * ? *']
+      : ['*/5 * * * *', '0 * * * *', '0 0 * * *', '30 9 * * 1-5', '0 0 1 * *', '*/10 * * * * *']
+  );
   private readonly uuidSeed = signal(0);
   private readonly hashOutput = signal('');
   /** Horizontal track holding the JSON panes. On wide screens the panes sit side by side. */
@@ -231,6 +346,40 @@ export class TextToolsComponent {
   protected readonly digestFormat = signal<DigestFormat>('hex');
   protected readonly hmacKey = signal('');
   private hashRun = 0;
+  protected readonly tokenOutput = signal(500);
+  protected readonly tokenRequests = signal(1);
+  protected readonly tokenTally = signal<TokenTally | null>(null);
+  protected readonly tokenFailed = signal(false);
+  protected readonly tokenPriceDate = PRICE_LIST.updated;
+  private tokenCounter: Promise<CountTokens> | null = null;
+  private tokenRun = 0;
+  protected readonly tokenGroups = computed<readonly TokenGroup[]>(() => {
+    const tally = this.tokenTally();
+    if (tally === null) {
+      return [];
+    }
+    const output = this.tokenOutput();
+    const requests = this.tokenRequests();
+    return PROVIDERS.map(provider => ({
+      provider,
+      label: PROVIDER_LABELS[provider],
+      rows: PRICE_LIST.models
+        .filter(model => model.provider === provider)
+        .map(model => {
+          const count = countFor(model, tally.o200k);
+          return { model, count, cost: costOf(model, count.tokens, output, requests), overContext: count.tokens > model.context };
+        }),
+    }));
+  });
+  /** How many tokens minifying a JSON payload would save, or null when it is not JSON or saves nothing. */
+  protected readonly tokenSaving = computed(() => {
+    const tally = this.tokenTally();
+    if (tally === null || tally.minified === null || tally.minified >= tally.o200k) {
+      return null;
+    }
+    const saved = tally.o200k - tally.minified;
+    return { tokens: this.formatCount(tally.minified), saved: this.formatCount(saved), percent: Math.round((saved / tally.o200k) * 100) };
+  });
   /** The mode behind the chmod boxes, or null while the input is empty or not a mode. */
   protected readonly chmodMode = computed<Mode | null>(() => {
     if (this.tool() !== 'chmod' || !this.input().trim()) {
@@ -265,7 +414,10 @@ export class TextToolsComponent {
   protected readonly inputsOpen = signal(true);
 
   protected readonly regexFlagOptions = REGEX_FLAGS;
-  protected readonly regexExamples = REGEX_EXAMPLES;
+  protected readonly regexPresets = REGEX_PRESETS;
+  protected readonly groupClass = groupColorClass;
+  /** The sample the last preset put in the text box. It is replaced by the next preset only while the text is still that sample. */
+  private regexSample = '';
   protected readonly regexPattern = signal('');
   protected readonly regexFlags = signal('g');
   protected readonly regexReplacement = signal('');
@@ -298,13 +450,18 @@ export class TextToolsComponent {
     const response = this.regexResponse();
     return response?.ok ? response.replaced : null;
   });
-  protected readonly regexSegments = computed<readonly HighlightSegment[]>(() => highlightSegments(this.regexSource(), this.regexMatches()));
+  protected readonly regexSegments = computed<readonly GroupSegment[]>(() => groupSegments(this.regexSource(), this.regexMatches()));
   protected readonly regexError = computed(() => {
     const response = this.regexResponse();
     if (response === null || response.ok === true) {
       return null;
     }
     return response.kind === 'timeout' ? this.translate.instant('TEXT.REGEX.TIMEOUT') : response.message;
+  });
+  /** When a run was stopped for taking too long, the parts of the pattern the backtracking check blames. */
+  protected readonly regexStuck = computed(() => {
+    const response = this.regexResponse();
+    return response !== null && response.ok === false && response.kind === 'timeout' ? (analyzeRegex(this.regexPattern(), this.regexFlags())?.findings ?? []) : null;
   });
   /** True once the pattern has run, so "no matches" is not shown before the first answer. */
   protected readonly regexReady = computed(() => this.regexResponse() !== null);
@@ -389,6 +546,12 @@ export class TextToolsComponent {
         return this.attempt(text, () => describeMode(parseMode(text)), 'TEXT.ERROR.CHMOD');
       case 'schema':
         return this.schemaReport();
+      case 'openapi':
+        return this.openapiReport();
+      case 'tokens':
+        return this.tokenReport();
+      case 'mock':
+        return this.attempt(text, () => mockData(text, { count: this.mockCount(), seed: this.mockSeed() }), 'TEXT.ERROR.MOCK');
     }
   });
 
@@ -409,6 +572,21 @@ export class TextToolsComponent {
       );
     });
 
+    // Counting loads the tokenizer vocabulary on first use, and a large payload takes a moment, so it waits for typing to pause.
+    effect(onCleanup => {
+      const text = this.input();
+      if (this.tool() !== 'tokens') {
+        return;
+      }
+      if (!text) {
+        this.tokenRun++;
+        this.tokenTally.set(null);
+        this.tokenFailed.set(false);
+        return;
+      }
+      const timer = setTimeout(() => void this.countTokens(text), TOKEN_DELAY_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
     // Checking data against a schema loads a large library on first use, so it is asynchronous too.
     effect(() => {
       const schema = this.input();
@@ -424,6 +602,41 @@ export class TextToolsComponent {
       void validateAgainstSchema(schema, data).then(result => run === this.schemaRun && this.schemaResult.set(result));
     });
 
+    // A spec with sample bodies puts the first one in the body box, unless the user has typed their own.
+    effect(() => {
+      const examples = this.openapiExamples();
+      if (this.tool() !== 'openapi') {
+        return;
+      }
+      untracked(() => {
+        const body = this.right();
+        if (body.trim() && body !== this.openapiFilled) {
+          return;
+        }
+        const first = examples.length ? this.exampleText(examples[0]) : '';
+        this.openapiFilled = first;
+        this.openapiExampleIndex.set(0);
+        if (body !== first) {
+          this.right.set(first);
+        }
+      });
+    });
+    // Like the schema check, checking a body loads the validator on first use, so it runs in an effect.
+    effect(() => {
+      const { spec } = this.openapiSpec();
+      const operation = this.openapiOperation();
+      const target = this.openapiTarget();
+      const body = this.right();
+      if (this.tool() !== 'openapi') {
+        return;
+      }
+      const run = ++this.openapiRun;
+      if (!spec || !body.trim()) {
+        this.openapiResult.set(null);
+        return;
+      }
+      void checkBody(spec, operation, target, body).then(result => run === this.openapiRun && this.openapiResult.set(result));
+    });
     // The pattern runs in a worker so a runaway pattern can be stopped. A newer run replaces an older one.
     effect(() => {
       const request = this.regexRequest();
@@ -483,6 +696,39 @@ export class TextToolsComponent {
     this.lineOptions.update(options => ({ ...options, [key]: value }));
   }
 
+  /** The combo box also hands back the text being typed. Only a name that is in the spec changes the operation. */
+  pickOperation(value: string | null): void {
+    if (value !== null && this.openapiOperationKeys().includes(value)) {
+      this.openapiOperation.set(value);
+    }
+  }
+  useOpenapiExample(): void {
+    this.input.set(OPENAPI_EXAMPLE_SPEC);
+    this.right.set('');
+  }
+  /** Puts one of the spec's sample bodies in the body box. Called from the picker and the single-sample button. */
+  pickOpenapiExample(label: string | null): void {
+    const found = this.openapiExampleLabels().indexOf(label ?? '');
+    const index = found === -1 ? 0 : found;
+    const example = this.openapiExamples()[index];
+    if (!example) {
+      return;
+    }
+    const text = this.exampleText(example);
+    this.openapiFilled = text;
+    this.openapiExampleIndex.set(index);
+    this.right.set(text);
+  }
+  private exampleText(example: OpenApiExample): string {
+    return JSON.stringify(example.value, null, 2) ?? '';
+  }
+  /** Picks a new seed, which gives a new set of records for the same schema. */
+  shuffleMock(): void {
+    this.mockSeed.set(Math.floor(Math.random() * 1_000_000) + 1);
+  }
+  useMockExample(): void {
+    this.input.set(MOCK_EXAMPLE);
+  }
   regenerateUuids(): void {
     this.uuidSeed.update(seed => seed + 1);
   }
@@ -508,9 +754,13 @@ export class TextToolsComponent {
     this.regexFlags.update(flags => REGEX_FLAGS.filter(option => (option === flag ? !flags.includes(option) : flags.includes(option))).join(''));
   }
 
-  useRegexExample(example: { readonly pattern: string; readonly flags: string }): void {
-    this.regexPattern.set(example.pattern);
-    this.regexFlags.set(example.flags);
+  useRegexExample(preset: RegexPreset): void {
+    this.regexPattern.set(preset.pattern);
+    this.regexFlags.set(preset.flags);
+    if (!this.input().trim() || this.input() === this.regexSample) {
+      this.input.set(preset.sample);
+      this.regexSample = preset.sample;
+    }
   }
 
   copyRegexReplaced(): void {
@@ -721,12 +971,77 @@ export class TextToolsComponent {
     return { text: result.issues.map(issue => `${issue.path} ${issue.message}`).join('\n'), error: null };
   }
 
+  protected formatCount(value: number): string {
+    return value.toLocaleString('en-US');
+  }
+  protected formatCost(value: number): string {
+    return formatUsd(value);
+  }
+  protected setTokenOutput(value: number | null): void {
+    this.tokenOutput.set(Math.min(TOKEN_LIMIT, Math.max(0, Math.floor(Number(value) || 0))));
+  }
+  protected setTokenRequests(value: number | null): void {
+    this.tokenRequests.set(Math.min(TOKEN_LIMIT, Math.max(1, Math.floor(Number(value) || 1))));
+  }
+  private async countTokens(text: string): Promise<void> {
+    const run = ++this.tokenRun;
+    try {
+      this.tokenCounter ??= loadCounter();
+      const count = await this.tokenCounter;
+      const minified = minifyIfJson(text);
+      const tally: TokenTally = { o200k: count(text), minified: minified === null ? null : count(minified), chars: text.length };
+      if (run === this.tokenRun) {
+        this.tokenTally.set(tally);
+        this.tokenFailed.set(false);
+      }
+    } catch {
+      // A failed download is not kept, so the next edit tries again.
+      this.tokenCounter = null;
+      if (run === this.tokenRun) {
+        this.tokenTally.set(null);
+        this.tokenFailed.set(true);
+      }
+    }
+  }
+  /** The table as Markdown, for the Copy button. */
+  private tokenReport(): ToolResult {
+    const groups = this.tokenGroups();
+    if (groups.length === 0) {
+      return NO_RESULT;
+    }
+    const lines = ['| Model | Input tokens | Input | Output | Total |', '| --- | ---: | ---: | ---: | ---: |'];
+    for (const row of groups.flatMap(group => group.rows)) {
+      const tokens = `${row.count.exact ? '' : '~'}${this.formatCount(row.count.tokens)}`;
+      lines.push(`| ${row.model.label} | ${tokens} | ${formatUsd(row.cost.input)} | ${formatUsd(row.cost.output)} | ${formatUsd(row.cost.total)} |`);
+    }
+    lines.push('', `USD at list prices checked ${PRICE_LIST.updated}. ${this.formatCount(this.tokenOutput())} output tokens, ${this.formatCount(this.tokenRequests())} request(s). ~ marks an estimate.`);
+    return { text: lines.join('\n'), error: null };
+  }
+  /** The body check as text, for the Copy button. */
+  private openapiReport(): ToolResult {
+    const specError = this.openapiSpec().error;
+    const result = this.openapiResult();
+    if (specError) {
+      return { text: '', error: specError };
+    }
+    if (result === null) {
+      return NO_RESULT;
+    }
+    if (result.kind === 'valid') {
+      return { text: this.translate.instant('TEXT.OPENAPI.VALID', { type: result.mediaType }), error: null };
+    }
+    if (result.kind === 'error') {
+      return { text: '', error: `${this.translate.instant(result.side === 'spec' ? 'TEXT.OPENAPI.SPEC' : 'TEXT.OPENAPI.BODY')}: ${result.message}` };
+    }
+    return { text: result.issues.map(issue => `${issue.path} ${issue.message}`).join('\n'), error: null };
+  }
+
   private cron(text: string): ToolResult {
     if (!text.trim()) {
       return NO_RESULT;
     }
     try {
-      const schedule = parseCron(text);
+      const schedule = parseCron(text, this.cronFormat());
       const zone = this.cronZone();
       const upcoming = nextRuns(schedule, new Date(), CRON_RUNS, zone);
       const heading = this.translate.instant(upcoming.length ? (zone === 'utc' ? 'TEXT.CRON.NEXT_UTC' : 'TEXT.CRON.NEXT_LOCAL') : 'TEXT.CRON.NEVER');

@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +14,13 @@ import { ThemeService } from '../../services/theme.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
+import { injectCurrentSection, isToolBase, ToolNavGroup, toolNavGroups } from '../../utils/tool-nav';
+
+/** Sections whose tools are listed under them in the drawer. */
+const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
+  json: toolNavGroups('json'),
+  text: toolNavGroups('text'),
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -45,6 +52,16 @@ export class HeaderComponent {
     { initialValue: false }
   );
 
+  protected readonly menus = TOOL_MENUS;
+  protected readonly currentSection = injectCurrentSection();
+  /** The section whose tools are listed. It follows the page and the user can fold it. */
+  protected readonly unfolded = linkedSignal<string, string | null>({
+    source: this.currentSection,
+    computation: (section, previous) => (isToolBase(section) ? section : (previous?.value ?? null)),
+  });
+  protected toggleMenu(href: string): void {
+    this.unfolded.update(current => (current === href ? null : href));
+  }
   protected iconFor(href: string): string {
     return sectionIcon(href);
   }

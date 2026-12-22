@@ -14,6 +14,14 @@ import { FontSourceInfo, FONT_SOURCES, sourceLabel, sourceOf } from '../font-sou
 import { FontsData, FontSource } from '../models/fonts-data';
 import { LazyFontDirective } from './lazy-font.directive';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ToolTabGroup, ToolTabsComponent } from '../../shared/components/tool-tabs/tool-tabs.component';
+
+const ALL_SOURCES = 'all';
+const SOURCE_ICONS: Readonly<Record<FontSource, string>> = {
+  google: '@tui.type',
+  fontsource: '@tui.package',
+  fontshare: '@tui.library',
+};
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,7 +29,7 @@ import { PageHeaderComponent } from '../../shared/components/page-header/page-he
   host: { class: 'page' },
   templateUrl: './font.component.html',
   styleUrls: ['./font.component.scss'],
-  imports: [SpotlightDirective, PageHeaderComponent, 
+  imports: [SpotlightDirective, PageHeaderComponent, ToolTabsComponent,
     TuiButton, TuiInput, TuiSelect, TuiTextfield, FormsModule, RouterLink, SkeletonComponent, StateMessageComponent, LazyFontDirective
   ]
 })
@@ -58,6 +66,15 @@ export class FontComponent {
     const present = new Set((this.fonts.hasValue() ? this.fonts.value() : []).map(sourceOf));
     return FONT_SOURCES.filter(info => present.has(info.id));
   });
+  /** The source filter as one group of tabs, like the Colors tools. */
+  readonly sourceGroups = computed<readonly ToolTabGroup[]>(() => [{
+    label: 'Source',
+    tabs: [
+      { id: ALL_SOURCES, label: 'All sources', icon: '@tui.layers' },
+      ...this.sources().map(info => ({ id: info.id, label: info.label, icon: SOURCE_ICONS[info.id] })),
+    ],
+  }]);
+  protected readonly ALL_SOURCES = ALL_SOURCES;
   previewText = signal('');
 
   filtered = computed(() => {
@@ -70,6 +87,9 @@ export class FontComponent {
       && (!term || font.family.toLowerCase().includes(term)));
   });
 
+  setSource(id: string) {
+    this.source.set(this.sources().find(info => info.id === id)?.id ?? null);
+  }
   sourceName(fontData: FontsData): string {
     return sourceLabel(sourceOf(fontData));
   }

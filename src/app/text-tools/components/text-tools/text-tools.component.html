@@ -2,15 +2,10 @@
   <app-page-header
     headingId="text-title"
     [eyebrow]="(isJson() ? 'TEXT.JSON_PAGE.EYEBROW' : 'TEXT.EYEBROW') | translate"
-    [heading]="(isJson() ? 'TEXT.JSON_PAGE.TITLE' : 'TEXT.TITLE') | translate"
-    [intro]="(isJson() ? 'TEXT.JSON_PAGE.INTRO' : 'TEXT.INTRO') | translate"
+    [heading]="'TEXT.TOOL.' + tool() | translate"
+    [intro]="'TEXT.HINT.' + tool() | translate"
   />
-  <app-tool-tabs [groups]="tabGroups()" [labelKey]="isJson() ? 'TEXT.JSON_PAGE.TOOLS' : 'TEXT.TOOLS'" />
-
-  <section class="panel app-glass" [attr.aria-labelledby]="'text-tool-' + tool()">
-    <h2 tuiTitle [id]="'text-tool-' + tool()" class="panel-title">{{ 'TEXT.TOOL.' + tool() | translate }}</h2>
-    <p class="panel-hint">{{ 'TEXT.HINT.' + tool() | translate }}</p>
-
+  <section class="panel app-glass" aria-labelledby="text-title">
     @switch (tool()) {
       @case ('separator') {
         <div class="options">
@@ -317,11 +312,78 @@
           <div class="option">
             <span class="option-label">{{ 'TEXT.CRON.EXAMPLES' | translate }}</span>
             <div class="segments" role="group" [attr.aria-label]="'TEXT.CRON.EXAMPLES' | translate">
-              @for (example of cronExamples; track example) {
+              @for (example of cronExamples(); track example) {
                 <button tuiButton type="button" size="s" appearance="outline" (click)="input.set(example)">{{ example }}</button>
               }
             </div>
           </div>
+        </div>
+        <app-cron-builder [(expression)]="input" [(format)]="cronFormat" />
+        <section class="cron-guide" [attr.aria-label]="'TEXT.CRON.GUIDE' | translate">
+          <span class="option-label">{{ 'TEXT.CRON.GUIDE' | translate }}</span>
+          <ol class="cron-fields">
+            @for (field of cronFields(); track field.key) {
+              <li class="cron-field">
+                <code class="cron-field__range">{{ field.range }}</code>
+                <span class="cron-field__name">{{ 'TEXT.CRON.FIELD.' + field.key | translate }}</span>
+                <span class="cron-field__hint">{{ 'TEXT.CRON.FIELD_HINT.' + field.key | translate }}</span>
+              </li>
+            }
+          </ol>
+          <ul class="cron-symbols">
+            @for (symbol of cronSymbols(); track symbol) {
+              <li><code>{{ symbol }}</code> {{ 'TEXT.CRON.SYMBOL.' + symbol | translate }}</li>
+            }
+          </ul>
+        </section>
+      }
+      @case ('openapi') {
+        <div class="options">
+          <div class="openapi-operation">
+            <tui-textfield tuiChevron [tuiTextfieldCleaner]="false">
+              <label tuiLabel for="openapi-operation">{{ 'TEXT.OPENAPI.OPERATION' | translate }}</label>
+              <input tuiComboBox id="openapi-operation" autocomplete="off" spellcheck="false"
+                [ngModel]="openapiOperation()" (ngModelChange)="pickOperation($event)" (focus)="$any($event.target).select()" />
+              <tui-data-list-wrapper *tuiDropdown [items]="openapiOperationKeys() | tuiFilterByInput" />
+            </tui-textfield>
+          </div>
+          @if (openapiTargets().length) {
+            <div class="option">
+              <span class="option-label">{{ 'TEXT.OPENAPI.CHECK' | translate }}</span>
+              <div class="segments" role="group" [attr.aria-label]="'TEXT.OPENAPI.CHECK' | translate">
+                @for (target of openapiTargets(); track target.id) {
+                  <button tuiButton type="button" size="s" [appearance]="openapiTarget() === target.id ? 'primary' : 'outline'" [attr.aria-pressed]="openapiTarget() === target.id" (click)="openapiTarget.set(target.id)">
+                    {{ (target.kind === 'request' ? 'TEXT.OPENAPI.REQUEST' : 'TEXT.OPENAPI.RESPONSE') | translate: { status: target.status } }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @if (openapiExamples().length > 1) {
+            <div class="openapi-example">
+              <label class="option-label" for="openapi-example">{{ 'TEXT.OPENAPI.SAMPLE' | translate }}</label>
+              <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                <select id="openapi-example" tuiSelect [items]="openapiExampleLabels()" [ngModel]="openapiExampleLabel()" (ngModelChange)="pickOpenapiExample($event)"></select>
+              </tui-textfield>
+            </div>
+          } @else if (openapiExamples().length === 1) {
+            <button tuiButton type="button" appearance="outline" size="s" (click)="pickOpenapiExample(openapiExampleLabels()[0])">{{ 'TEXT.OPENAPI.LOAD_SAMPLE' | translate }}</button>
+          }
+          <button tuiButton type="button" appearance="outline" size="s" (click)="useOpenapiExample()">{{ 'TEXT.OPENAPI.EXAMPLE' | translate }}</button>
+        </div>
+      }
+      @case ('mock') {
+        <div class="options">
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.MOCK.COUNT' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="1" [max]="mockMax" [ngModel]="mockCount()" (ngModelChange)="mockCount.set(+$event || 1)" /></tui-textfield>
+          </label>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.MOCK.SEED' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="0" [ngModel]="mockSeed()" (ngModelChange)="mockSeed.set(+$event || 0)" /></tui-textfield>
+          </label>
+          <button tuiButton type="button" appearance="outline" size="s" (click)="shuffleMock()">{{ 'TEXT.MOCK.SHUFFLE' | translate }}</button>
+          <button tuiButton type="button" appearance="outline" size="s" (click)="useMockExample()">{{ 'TEXT.MOCK.EXAMPLE' | translate }}</button>
         </div>
       }
       @case ('uuid') {
@@ -339,6 +401,18 @@
             </div>
           </div>
           <button tuiButton type="button" appearance="outline" size="s" (click)="regenerateUuids()">{{ 'TEXT.UUID.REGENERATE' | translate }}</button>
+        </div>
+      }
+      @case ('tokens') {
+        <div class="options">
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.TOKENS.OUTPUT' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="0" inputmode="numeric" [ngModel]="tokenOutput()" (ngModelChange)="setTokenOutput($event)" /></tui-textfield>
+          </label>
+          <label class="option">
+            <span class="option-label">{{ 'TEXT.TOKENS.REQUESTS' | translate }}</span>
+            <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="number" min="1" inputmode="numeric" [ngModel]="tokenRequests()" (ngModelChange)="setTokenRequests($event)" /></tui-textfield>
+          </label>
         </div>
       }
     }
@@ -461,14 +535,15 @@
             </div>
           </div>
           <div class="option">
-            <span class="option-label">{{ 'TEXT.EXAMPLES' | translate }}</span>
-            <div class="segments" role="group" [attr.aria-label]="'TEXT.EXAMPLES' | translate">
-              @for (example of regexExamples; track example.id) {
+            <span class="option-label">{{ 'TEXT.REGEX.PRESETS' | translate }}</span>
+            <div class="segments" role="group" [attr.aria-label]="'TEXT.REGEX.PRESETS' | translate">
+              @for (example of regexPresets; track example.id) {
                 <button tuiButton type="button" size="s" appearance="outline" (click)="useRegexExample(example)">{{ 'TEXT.REGEX.EX_' + example.id | translate }}</button>
               }
             </div>
           </div>
         </div>
+        <app-regex-debugger [pattern]="regexPattern()" [flags]="regexFlags()" />
         <div class="io">
           <label class="io-label" for="text-input">{{ 'TEXT.REGEX.TEXT' | translate }}</label>
           <textarea id="text-input" class="text-area regex-text" [ngModel]="input()" (ngModelChange)="input.set($event)"
@@ -484,6 +559,20 @@
 
         @if (regexError(); as error) {
           <p class="error" role="alert">{{ error }}</p>
+          @if (regexStuck(); as stuck) {
+            @if (stuck.length) {
+              <ul class="regex-stuck">
+                @for (finding of stuck; track $index) {
+                  <li>
+                    <strong>{{ 'TEXT.REGEX.TIMEOUT_CAUSE' | translate }}</strong> <code>{{ finding.source }}</code>. {{ finding.message }}
+                    <strong>{{ 'TEXT.REGEX.DEBUG.FIX' | translate }}</strong> {{ finding.fix }}
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="regex-note">{{ 'TEXT.REGEX.TIMEOUT_UNKNOWN' | translate }}</p>
+            }
+          }
         } @else if (regexReady()) {
           <div class="regex-summary">
             <p class="regex-count" role="status">
@@ -510,7 +599,7 @@
           @if (regexMatches().length) {
             <section class="regex-section">
               <h3 class="option-label">{{ 'TEXT.REGEX.HIGHLIGHT' | translate }}</h3>
-              <pre class="regex-view" tabindex="0">@for (segment of regexSegments(); track $index) {@if (segment.match < 0) {<span>{{ segment.text }}</span>} @else {<mark [class.alt]="segment.match % 2 === 1">{{ segment.text }}</mark>}}</pre>
+              <pre class="regex-view" tabindex="0">@for (segment of regexSegments(); track $index) {@if (segment.match < 0) {<span>{{ segment.text }}</span>} @else {<mark [class.alt]="segment.match % 2 === 1" [class]="segment.group ? 'grp ' + groupClass(segment.group) : ''" [attr.title]="segment.group ? ('TEXT.REGEX.GROUP' | translate: { n: segment.group }) : null">{{ segment.text }}</mark>}}</pre>
             </section>
             <section class="regex-section">
               <h3 class="option-label">{{ 'TEXT.REGEX.DETAILS' | translate }}</h3>
@@ -522,7 +611,7 @@
                     @if (match.groups.length || match.named.length) {
                       <dl class="regex-groups">
                         @for (group of match.groups; track $index; let n = $index) {
-                          <dt>{{ 'TEXT.REGEX.GROUP' | translate: { n: n + 1 } }}</dt>
+                          <dt [class]="'rx-key ' + groupClass(n + 1)">{{ 'TEXT.REGEX.GROUP' | translate: { n: n + 1 } }}</dt>
                           <dd>@if (group === null) {<em>{{ 'TEXT.REGEX.UNMATCHED' | translate }}</em>} @else {<code>{{ group }}</code>}</dd>
                         }
                         @for (group of match.named; track group.name) {
@@ -589,6 +678,119 @@
                 </ul>
               }
             }
+          </section>
+        }
+      </div>
+    } @else if (tool() === 'openapi') {
+      <div class="compare">
+        <div class="compare-inputs">
+          <div class="io">
+            <label class="io-label" for="text-input">{{ 'TEXT.OPENAPI.SPEC' | translate }}</label>
+            <textarea id="text-input" class="text-area compare-area schema-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+              spellcheck="false" [attr.placeholder]="'TEXT.PLACEHOLDER.openapi' | translate"></textarea>
+          </div>
+          <div class="io">
+            <label class="io-label" for="text-right">{{ 'TEXT.OPENAPI.BODY' | translate }}</label>
+            <textarea id="text-right" class="text-area compare-area schema-area" [ngModel]="right()" (ngModelChange)="right.set($event)"
+              spellcheck="false" [attr.placeholder]="'TEXT.OPENAPI.BODY_PLACEHOLDER' | translate"></textarea>
+          </div>
+        </div>
+        @if (openapiSpec(); as parsed) {
+          @if (parsed.error) {
+            <p class="error" role="alert">{{ 'TEXT.OPENAPI.SPEC' | translate }}: {{ parsed.error }}</p>
+          } @else if (parsed.spec && !openapiTargets().length) {
+            <p class="panel-hint" role="status">{{ (openapiOperations().length ? 'TEXT.OPENAPI.NO_BODY' : 'TEXT.OPENAPI.NO_OPERATIONS') | translate }}</p>
+          } @else if (openapiResult(); as outcome) {
+            <section class="schema-result" [attr.aria-label]="'TEXT.SCHEMA.RESULT' | translate">
+              @switch (outcome.kind) {
+                @case ('valid') {
+                  <p class="diff-same" role="status">{{ 'TEXT.OPENAPI.VALID' | translate: { type: outcome.mediaType } }}</p>
+                }
+                @case ('error') {
+                  <p class="error" role="alert">{{ (outcome.side === 'spec' ? 'TEXT.OPENAPI.SPEC' : 'TEXT.OPENAPI.BODY') | translate }}: {{ outcome.message }}</p>
+                }
+                @case ('invalid') {
+                  <div class="schema-head">
+                    <p class="schema-count" role="status">{{ 'TEXT.OPENAPI.PROBLEMS' | translate: { count: outcome.issues.length, type: outcome.mediaType } }}</p>
+                    <div class="actions">
+                      <button tuiButton type="button" appearance="primary" size="s" (click)="copy()">{{ 'TEXT.SCHEMA.COPY' | translate }}</button>
+                      <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+                    </div>
+                  </div>
+                  <ul class="schema-issues">
+                    @for (issue of outcome.issues; track $index) {
+                      <li class="schema-issue">
+                        <code class="schema-path">{{ issue.path }}</code>
+                        <span>{{ issue.message }}</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </section>
+          }
+        }
+      </div>
+    } @else if (tool() === 'tokens') {
+      <div class="compare">
+        <div class="io">
+          <label class="io-label" for="text-input">{{ 'TEXT.INPUT' | translate }}</label>
+          <textarea id="text-input" class="text-area tokens-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+            spellcheck="false" [attr.placeholder]="'TEXT.PLACEHOLDER.tokens' | translate"></textarea>
+        </div>
+        @if (tokenFailed()) {
+          <p class="error" role="alert">{{ 'TEXT.ERROR.TOKENS' | translate }}</p>
+        } @else if (tokenTally(); as tally) {
+          <section class="tokens-result" [attr.aria-label]="'TEXT.TOKENS.TABLE' | translate">
+            <div class="tokens-head">
+              <p class="tokens-summary" role="status">{{ 'TEXT.TOKENS.SUMMARY' | translate: { tokens: formatCount(tally.o200k), chars: formatCount(tally.chars) } }}</p>
+              <div class="actions">
+                <button tuiButton type="button" appearance="primary" size="s" (click)="copy()">{{ 'TEXT.COPY' | translate }}</button>
+                <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
+              </div>
+            </div>
+            @if (tokenSaving(); as saving) {
+              <p class="tokens-tip">{{ 'TEXT.TOKENS.MINIFY' | translate: { tokens: saving.tokens, saved: saving.saved, percent: saving.percent } }}</p>
+            }
+            <div class="tokens-scroll" tabindex="0" role="region" [attr.aria-label]="'TEXT.TOKENS.TABLE' | translate">
+              <table class="tokens-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'TEXT.TOKENS.MODEL' | translate }}</th>
+                    <th scope="col" class="num">{{ 'TEXT.TOKENS.INPUT_TOKENS' | translate }}</th>
+                    <th scope="col" class="num">{{ 'TEXT.TOKENS.INPUT_COST' | translate }}</th>
+                    <th scope="col" class="num">{{ 'TEXT.TOKENS.OUTPUT_COST' | translate }}</th>
+                    <th scope="col" class="num">{{ 'TEXT.TOKENS.TOTAL' | translate }}</th>
+                  </tr>
+                </thead>
+                @for (group of tokenGroups(); track group.provider) {
+                  <tbody>
+                    <tr class="tokens-provider"><th scope="rowgroup" colspan="5">{{ group.label }}</th></tr>
+                    @for (row of group.rows; track row.model.id) {
+                      <tr>
+                        <th scope="row">
+                          {{ row.model.label }}
+                          @if (row.overContext) {
+                            <span class="tokens-flag">{{ 'TEXT.TOKENS.OVER_CONTEXT' | translate: { limit: formatCount(row.model.context) } }}</span>
+                          }
+                          @if (row.cost.longRate) {
+                            <span class="tokens-flag tokens-flag--note">{{ 'TEXT.TOKENS.LONG_RATE' | translate }}</span>
+                          }
+                        </th>
+                        <td class="num">
+                          @if (!row.count.exact) {<span aria-hidden="true">~</span>}{{ formatCount(row.count.tokens) }}
+                          <span class="tokens-kind" [class.tokens-kind--exact]="row.count.exact">{{ (row.count.exact ? 'TEXT.TOKENS.EXACT' : 'TEXT.TOKENS.ESTIMATE') | translate }}</span>
+                        </td>
+                        <td class="num">{{ formatCost(row.cost.input) }}</td>
+                        <td class="num">{{ formatCost(row.cost.output) }}</td>
+                        <td class="num tokens-total">{{ formatCost(row.cost.total) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                }
+              </table>
+            </div>
+            <p class="panel-hint">{{ 'TEXT.TOKENS.NOTE' | translate: { date: tokenPriceDate } }}</p>
           </section>
         }
       </div>

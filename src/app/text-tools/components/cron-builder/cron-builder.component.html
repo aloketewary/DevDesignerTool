@@ -1,0 +1,71 @@
+<section class="builder" [attr.aria-label]="'TEXT.CRON.BUILDER' | translate">
+  <div class="builder__head">
+    <span class="option-label">{{ 'TEXT.CRON.BUILDER' | translate }}</span>
+    <div class="builder__format">
+      <label class="option-label" for="cron-format">{{ 'TEXT.CRON.FORMAT.LABEL' | translate }}</label>
+      <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+        <select id="cron-format" tuiSelect [items]="formatItems()" [ngModel]="formatLabel()" (ngModelChange)="pickFormat($event)"></select>
+      </tui-textfield>
+    </div>
+  </div>
+  <div class="builder__fields">
+    @for (view of views(); track view.def.key) {
+      <fieldset class="builder__field" [class.builder__field--wide]="view.field.mode === 'list'">
+        <legend class="builder__name">{{ 'TEXT.CRON.FIELD.' + view.def.labelKey | translate }}</legend>
+        <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+          <select
+            tuiSelect
+            [attr.aria-label]="('TEXT.CRON.FIELD.' + view.def.labelKey | translate) + ': ' + view.modeLabel"
+            [items]="view.modeItems"
+            [ngModel]="view.modeLabel"
+            (ngModelChange)="pickMode(view, $event)"
+          ></select>
+        </tui-textfield>
+        @switch (view.field.mode) {
+          @case ('step') {
+            <div class="builder__pair">
+              <label class="builder__caption">
+                {{ 'TEXT.CRON.BUILD.STEP' | translate }}
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <select tuiSelect [items]="view.stepItems" [ngModel]="'' + view.field.step" (ngModelChange)="pickStep(view, $event)"></select>
+                </tui-textfield>
+              </label>
+              <label class="builder__caption">
+                {{ 'TEXT.CRON.BUILD.START' | translate }}
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <select tuiSelect [items]="view.valueItems" [ngModel]="view.fromLabel" (ngModelChange)="pickFrom(view, $event)"></select>
+                </tui-textfield>
+              </label>
+            </div>
+          }
+          @case ('range') {
+            <div class="builder__pair">
+              <label class="builder__caption">
+                {{ 'TEXT.CRON.BUILD.FROM' | translate }}
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <select tuiSelect [items]="view.valueItems" [ngModel]="view.fromLabel" (ngModelChange)="pickFrom(view, $event)"></select>
+                </tui-textfield>
+              </label>
+              <label class="builder__caption">
+                {{ 'TEXT.CRON.BUILD.TO' | translate }}
+                <tui-textfield tuiTextfieldSize="s" [tuiTextfieldCleaner]="false">
+                  <select tuiSelect [items]="view.valueItems" [ngModel]="view.toLabel" (ngModelChange)="pickTo(view, $event)"></select>
+                </tui-textfield>
+              </label>
+            </div>
+          }
+          @case ('list') {
+            <div class="builder__values" role="group" [attr.aria-label]="'TEXT.CRON.BUILD.VALUES' | translate">
+              @for (item of view.values; track item.value) {
+                <button tuiButton type="button" size="s" [appearance]="item.on ? 'primary' : 'outline'" [attr.aria-pressed]="item.on" (click)="toggle(view, item.value)">{{ item.label }}</button>
+              }
+            </div>
+          }
+        }
+      </fieldset>
+    }
+  </div>
+  @if (dayNote()) {
+    <p class="builder__note" role="status">{{ 'TEXT.CRON.BUILD.DAY_CONFLICT' | translate }}</p>
+  }
+</section>
