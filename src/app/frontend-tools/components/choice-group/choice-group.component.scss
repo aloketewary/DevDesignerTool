@@ -1,0 +1,23 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.choice {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}

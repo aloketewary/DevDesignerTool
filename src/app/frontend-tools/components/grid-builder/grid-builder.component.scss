@@ -1,0 +1,51 @@
+@use '../tool';
+
+.frame {
+  position: relative;
+  box-sizing: border-box;
+  block-size: 22rem;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px dashed var(--tui-border-normal);
+  border-radius: 12px;
+}
+
+.grid,
+.ghost {
+  display: grid;
+  min-block-size: 100%;
+  box-sizing: border-box;
+}
+
+.ghost {
+  position: absolute;
+  inset: 0.75rem;
+  pointer-events: none;
+}
+
+.cell {
+  border: 1px dashed var(--tui-border-normal);
+  border-radius: 6px;
+}
+
+.grid {
+  position: relative;
+}
+
+.grid-item {
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  padding: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grid-item--selected {
+  border-color: var(--tui-border-focus);
+  background: var(--tui-background-neutral-1-hover);
+}

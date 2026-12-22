@@ -8,6 +8,7 @@ describe('tool navigation', () => {
     expect(text).not.toContain('tokens');
     expect(new Set(text).size).toBe(text.length);
     expect(toolIds('ai')).toEqual(['prompt', 'structured', 'tokens', 'context']);
+    expect(toolIds('frontend')).toEqual(['shadow', 'radius', 'gradient', 'grid', 'flex', 'fluid']);
     expect(toolIds('json')).toEqual(['format', 'compare', 'schema', 'openapi', 'yaml', 'code', 'mock']);
   });
 
@@ -27,6 +28,7 @@ describe('tool navigation', () => {
   it('recognises the two tool sections', () => {
     expect(isToolBase('json')).toBeTrue();
     expect(isToolBase('ai')).toBeTrue();
+    expect(isToolBase('frontend')).toBeTrue();
     expect(isToolBase('icons')).toBeFalse();
   });
 
@@ -35,13 +37,18 @@ describe('tool navigation', () => {
     expect(TOOL_MENUS['ai'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/ai/prompt', '/ai/structured', '/ai/tokens', '/ai/context']);
   });
 
+  it('lists the Frontend tools under an expandable parent, with their own pages', () => {
+    expect(FLAT_MENUS).not.toContain('frontend');
+    expect(TOOL_MENUS['frontend'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/frontend/shadow', '/frontend/radius', '/frontend/gradient', '/frontend/grid', '/frontend/flex', '/frontend/fluid']);
+  });
+
   it('has a title and description for every tool', () => {
     const route = (tool: string | null) => ({ paramMap: { get: () => tool } }) as never;
-    for (const base of ['text', 'json', 'ai'] as const) {
+    for (const base of ['text', 'json', 'ai', 'frontend'] as const) {
       for (const id of toolIds(base)) {
         const title = (toolPageTitle(base) as (r: never) => string)(route(id));
         const description = (toolPageDescription(base) as (r: never) => string)(route(id));
-        expect(title).not.toMatch(/^(Text|JSON) tools$/);
+        expect(title).not.toMatch(/^(Text|JSON|Frontend) tools$/);
         expect(description.length).toBeGreaterThan(40);
       }
     }

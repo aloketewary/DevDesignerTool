@@ -15,6 +15,7 @@ const GROUP_OF_SECTION: Readonly<Record<string, string>> = {
   palette: 'build',
   kit: 'build',
   ai: 'ai',
+  frontend: 'tools',
   json: 'tools',
   text: 'tools'
 };

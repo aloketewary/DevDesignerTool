@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 /** The sections whose tools get their own pages and a second-level menu entry. */
-export type ToolBase = 'text' | 'json' | 'ai';
+export type ToolBase = 'text' | 'json' | 'ai' | 'frontend';
 
 export interface ToolNavItem {
   readonly id: string;
@@ -47,6 +47,12 @@ export const TOOL_ICONS: Readonly<Record<string, string>> = {
   prompt: '@tui.sparkles',
   structured: '@tui.file-json',
   context: '@tui.gauge',
+  shadow: '@tui.layers',
+  radius: '@tui.square-round-corner',
+  gradient: '@tui.blend',
+  fluid: '@tui.a-large-small',
+  grid: '@tui.layout-grid',
+  flex: '@tui.columns-3',
 };
 
 /** How the sidebar, the drawer and each tool page group their tools. The order here is the order shown. */
@@ -65,10 +71,14 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
   ai: [
     { labelKey: 'TEXT.GROUP.AI', tools: ['prompt', 'structured', 'tokens', 'context'] },
   ],
+  frontend: [
+    { labelKey: 'TEXT.GROUP.CSS', tools: ['shadow', 'radius', 'gradient'] },
+    { labelKey: 'TEXT.GROUP.LAYOUT', tools: ['grid', 'flex', 'fluid'] },
+  ],
 };
 
 export function isToolBase(value: string): value is ToolBase {
-  return value === 'text' || value === 'json' || value === 'ai';
+  return value === 'text' || value === 'json' || value === 'ai' || value === 'frontend';
 }
 
 /** Every tool id of a section, in menu order. */
@@ -93,6 +103,7 @@ export const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
   json: toolNavGroups('json'),
   text: toolNavGroups('text'),
   ai: toolNavGroups('ai'),
+  frontend: toolNavGroups('frontend'),
 };
 
 /** Sections whose tools are listed straight under the group caption, with no parent item to unfold. */

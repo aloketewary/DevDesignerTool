@@ -28,6 +28,12 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
   prompt: { title: 'Prompt builder', description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.' },
   structured: { title: 'Structured output schema helper', description: `Turn a JSON Schema into an OpenAI response format, an OpenAI or Anthropic tool, or a Gemini schema, and check a model reply against it. ${RUNS_LOCALLY}` },
   context: { title: 'Context window fit checker', description: `See how much of each GPT, Claude and Gemini context window a prompt uses, and how much room is left for the reply. ${RUNS_LOCALLY}` },
+  shadow: { title: 'CSS box-shadow generator', description: `Build layered CSS box shadows with sliders and a live preview, then copy the CSS or a Tailwind class. Paste an existing shadow to edit it. ${RUNS_LOCALLY}` },
+  radius: { title: 'CSS border-radius generator', description: `Round each corner on its own with horizontal and vertical radii, in px or percent, and copy the CSS or a Tailwind class. ${RUNS_LOCALLY}` },
+  gradient: { title: 'CSS gradient generator', description: `Build linear, radial and conic gradients from up to eight color stops, optionally blended in OKLCH, and copy the CSS or a Tailwind class. ${RUNS_LOCALLY}` },
+  grid: { title: 'CSS Grid generator', description: `Build a CSS Grid layout from column and row tracks, gaps and item placement, or a responsive auto-fit grid, and copy the CSS or Tailwind classes. ${RUNS_LOCALLY}` },
+  flex: { title: 'Flexbox playground and generator', description: `Set direction, wrap, justify, align and gap on a flex container, tune each item's grow, shrink and basis, and copy the CSS or Tailwind classes. ${RUNS_LOCALLY}` },
+  fluid: { title: 'Fluid typography clamp() calculator', description: `Calculate a clamp() font size that scales between two viewport widths, plus a full fluid type scale as CSS variables in rem. ${RUNS_LOCALLY}` },
   tokens: { title: 'Token counter and API cost', description: `Count the tokens in a prompt or JSON payload and see what it costs to send to GPT, Claude and Gemini. ${RUNS_LOCALLY}` },
   format: { title: 'JSON formatter and minifier', description: `Format or minify JSON with a choice of indent. Errors show the parser message. ${RUNS_LOCALLY}` },
   compare: { title: 'JSON compare', description: `Compare two JSON documents side by side, with changed, added and removed values highlighted. ${RUNS_LOCALLY}` },
@@ -39,6 +45,7 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
 };
 
 const SECTION_FALLBACK: Readonly<Record<ToolBase, ToolPage>> = {
+  frontend: { title: 'Frontend tools', description: 'Free browser tools for frontend work: CSS generators, SVG and image encoders, unit converters and more. Everything runs in your browser.' },
   ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit and shape structured output.' },
   text: { title: 'Text tools', description: 'Free browser tools for text: Base64, URL encoding, hashes, JWTs, timestamps, cron, regex, SQL, cURL and more.' },
   json: { title: 'JSON tools', description: 'Free browser tools for JSON: format, compare, validate, convert to YAML or code, and make mock data.' },

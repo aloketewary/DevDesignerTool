@@ -1,0 +1,39 @@
+@use '../tool';
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-end: auto;
+}
+
+.color input {
+  inline-size: 2.25rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.sample {
+  inline-size: min(14rem, 100%);
+  block-size: 9rem;
+}
+
+.import {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.import-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.import-row tui-textfield {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

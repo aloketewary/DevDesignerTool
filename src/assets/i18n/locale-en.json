@@ -55,6 +55,7 @@
             "KIT": "Colors, font, Tailwind",
             "JSON": "Format, compare, convert, validate",
             "TEXT": "Format, inspect, convert, hash",
+            "FRONTEND": "CSS, SVG, units",
             "LAST_SEARCH": "Last search: {{term}}",
             "LAST_COLOR": "Last color {{hex}}",
             "LAST_PALETTE": "Your last palette",
@@ -78,7 +79,8 @@
             "KIT": "Get colors, a font and a Tailwind config in one download.",
             "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
             "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages.",
-            "AI": "Build prompts, count tokens and cost, check context fit and shape structured output."
+            "AI": "Build prompts, count tokens and cost, check context fit and shape structured output.",
+            "FRONTEND": "CSS generators, SVG and image encoders, and unit converters for frontend work."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
@@ -204,7 +206,8 @@
             "DASHBOARD": "Dashboard",
             "TEXT": "Text",
             "JSON": "JSON",
-            "AI": "AI"
+            "AI": "AI",
+            "FRONTEND": "Frontend"
         }
     },
     "ICONS": {
@@ -619,7 +622,13 @@
             "tokens": "Tokens and cost",
             "prompt": "Prompt builder",
             "structured": "Structured output",
-            "context": "Context fit"
+            "context": "Context fit",
+            "shadow": "Box shadow",
+            "radius": "Border radius",
+            "gradient": "Gradient",
+            "fluid": "Fluid type",
+            "grid": "CSS Grid",
+            "flex": "Flexbox"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -947,6 +956,8 @@
             "VIEW": "Inspect",
             "DEV": "Developer",
             "AI": "AI",
+            "CSS": "CSS",
+            "LAYOUT": "Layout and type",
             "CONVERT": "Convert"
         },
         "JSON_PAGE": {
@@ -1041,7 +1052,13 @@
             "TIME": "Unix timestamp converter",
             "PROMPT": "AI prompt builder",
             "STRUCTURED": "Structured output schema for OpenAI, Anthropic and Gemini",
-            "CONTEXT": "Context window fit checker for GPT, Claude and Gemini"
+            "CONTEXT": "Context window fit checker for GPT, Claude and Gemini",
+            "SHADOW": "CSS box-shadow generator",
+            "RADIUS": "CSS border-radius generator",
+            "GRADIENT": "CSS gradient generator",
+            "FLUID": "Fluid typography clamp() calculator",
+            "GRID": "CSS Grid generator",
+            "FLEX": "Flexbox playground and generator"
         }
     },
     "NAV": {

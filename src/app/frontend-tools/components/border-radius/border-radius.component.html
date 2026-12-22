@@ -1,0 +1,55 @@
+<app-page-header
+  headingId="radius-title"
+  eyebrow="Frontend"
+  heading="Border radius"
+  intro="Round each corner on its own, with a separate horizontal and vertical radius for elliptical shapes. Copy the CSS or a Tailwind class. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="radius-title">
+  <div class="presets" role="group" aria-label="Presets">
+    <span class="label">Start from</span>
+    @for (preset of presets; track preset.id) {
+      <button tuiButton type="button" size="s" appearance="outline" (click)="usePreset(preset)">{{ preset.label }}</button>
+    }
+  </div>
+
+  <div class="workspace">
+    <div class="controls">
+      <div class="toggles">
+        <tui-segmented size="s" aria-label="Unit" [activeItemIndex]="unit() === 'px' ? 0 : 1" (activeItemIndexChange)="setUnit($event)">
+          @for (item of units; track item) {
+            <button type="button">{{ item }}</button>
+          }
+        </tui-segmented>
+        <button tuiButton type="button" size="s" [appearance]="linkCorners() ? 'primary' : 'outline'" [attr.aria-pressed]="linkCorners()" (click)="linkCorners.set(!linkCorners())">
+          Link corners
+        </button>
+        <button tuiButton type="button" size="s" [appearance]="linkAxes() ? 'primary' : 'outline'" [attr.aria-pressed]="linkAxes()" (click)="linkAxes.set(!linkAxes())">
+          Circular corners
+        </button>
+      </div>
+
+      @for (corner of corners(); track $index; let i = $index) {
+        <fieldset class="group">
+          <legend class="label">{{ names[i] }}</legend>
+          @for (axis of axes; track axis.key) {
+            <div class="row">
+              <label class="row-label" [for]="'radius-' + i + '-' + axis.key">{{ axis.label }}</label>
+              <input type="range" tuiSlider step="1" min="0" [max]="max()" [id]="'radius-' + i + '-' + axis.key"
+                [value]="corner[axis.key]" (input)="set(i, axis.key, $event)" />
+              <output class="value">{{ corner[axis.key] }}{{ unit() }}</output>
+            </div>
+          }
+        </fieldset>
+      }
+    </div>
+
+    <div class="result">
+      <div class="stage">
+        <div class="sample" role="img" aria-label="Preview of the border radius" [style.border-radius]="value()"></div>
+      </div>
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+      <p class="note">With % the radius follows the box size, so the same value looks different on a wide box and a square one. The preview box is 14 by 9 rem.</p>
+    </div>
+  </div>
+</section>

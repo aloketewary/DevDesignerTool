@@ -68,6 +68,43 @@ export const routes: Routes = [
     data: { description: toolPage('context').description },
     loadComponent: () => import('./ai-tools/components/context-fit/context-fit.component').then(m => m.ContextFitComponent)
   },
+  { path: 'frontend', redirectTo: 'frontend/shadow', pathMatch: 'full' },
+  {
+    path: 'frontend/shadow',
+    title: toolPage('shadow').title,
+    data: { description: toolPage('shadow').description },
+    loadComponent: () => import('./frontend-tools/components/box-shadow/box-shadow.component').then(m => m.BoxShadowComponent)
+  },
+  {
+    path: 'frontend/radius',
+    title: toolPage('radius').title,
+    data: { description: toolPage('radius').description },
+    loadComponent: () => import('./frontend-tools/components/border-radius/border-radius.component').then(m => m.BorderRadiusComponent)
+  },
+  {
+    path: 'frontend/gradient',
+    title: toolPage('gradient').title,
+    data: { description: toolPage('gradient').description },
+    loadComponent: () => import('./frontend-tools/components/gradient/gradient.component').then(m => m.GradientComponent)
+  },
+  {
+    path: 'frontend/grid',
+    title: toolPage('grid').title,
+    data: { description: toolPage('grid').description },
+    loadComponent: () => import('./frontend-tools/components/grid-builder/grid-builder.component').then(m => m.GridBuilderComponent)
+  },
+  {
+    path: 'frontend/flex',
+    title: toolPage('flex').title,
+    data: { description: toolPage('flex').description },
+    loadComponent: () => import('./frontend-tools/components/flexbox/flexbox.component').then(m => m.FlexboxComponent)
+  },
+  {
+    path: 'frontend/fluid',
+    title: toolPage('fluid').title,
+    data: { description: toolPage('fluid').description },
+    loadComponent: () => import('./frontend-tools/components/fluid-type/fluid-type.component').then(m => m.FluidTypeComponent)
+  },
   {
     path: 'about/terms',
     title: 'Terms of use',

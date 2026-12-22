@@ -1,0 +1,77 @@
+<app-page-header
+  headingId="flex-title"
+  eyebrow="Frontend"
+  heading="Flexbox"
+  intro="Set up a flex container and its items, see how they lay out, and copy the CSS or Tailwind classes. Click an item in the preview to edit it. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="flex-title">
+  <div class="workspace">
+    <div class="controls">
+      <div class="group">
+        <app-choice-group label="Direction" [options]="directions" [value]="spec().direction" (valueChange)="setContainer('direction', $event)" />
+        <app-choice-group label="Wrap" [options]="wraps" [value]="spec().wrap" (valueChange)="setContainer('wrap', $event)" />
+        <app-choice-group label="Justify content" [options]="justifies" [value]="spec().justify" (valueChange)="setContainer('justify', $event)" />
+        <app-choice-group label="Align items" [options]="aligns" [value]="spec().align" (valueChange)="setContainer('align', $event)" />
+        @if (canWrap()) {
+          <app-choice-group label="Align content" [options]="contents" [value]="spec().alignContent" (valueChange)="setContainer('alignContent', $event)" />
+        }
+        <div class="row">
+          <label class="row-label" for="flex-gap">Gap</label>
+          <input type="range" tuiSlider step="1" min="0" max="64" id="flex-gap" [value]="spec().gap" (input)="setGap($event)" />
+          <output class="value">{{ spec().gap }}px</output>
+        </div>
+        <div class="row">
+          <label class="row-label" for="flex-count">Items</label>
+          <input type="range" tuiSlider step="1" min="1" [max]="maxItems" id="flex-count" [value]="spec().items.length" (input)="setCount($event)" />
+          <output class="value">{{ spec().items.length }}</output>
+        </div>
+      </div>
+
+      <fieldset class="group">
+        <legend class="label">Item {{ selected() + 1 }}</legend>
+        <app-choice-group label="Item" [options]="itemChoices()" [value]="'' + selected()" (valueChange)="select($event)" />
+        <div class="row">
+          <label class="row-label" for="flex-grow">Grow</label>
+          <input type="range" tuiSlider step="1" min="0" max="5" id="flex-grow" [value]="item().grow" (input)="setNumber('grow', $event)" />
+          <output class="value">{{ item().grow }}</output>
+        </div>
+        <div class="row">
+          <label class="row-label" for="flex-shrink">Shrink</label>
+          <input type="range" tuiSlider step="1" min="0" max="5" id="flex-shrink" [value]="item().shrink" (input)="setNumber('shrink', $event)" />
+          <output class="value">{{ item().shrink }}</output>
+        </div>
+        <app-choice-group label="Basis" [options]="basisModes" [value]="item().basis === null ? 'auto' : 'fixed'" (valueChange)="setBasisMode($event)" />
+        @if (item().basis !== null) {
+          <div class="row">
+            <label class="row-label" for="flex-basis">Basis size</label>
+            <input type="range" tuiSlider step="10" min="0" max="400" id="flex-basis" [value]="item().basis" (input)="setNumber('basis', $event)" />
+            <output class="value">{{ item().basis }}px</output>
+          </div>
+        }
+        <app-choice-group label="Align self" [options]="selves" [value]="item().alignSelf" (valueChange)="setSelf($event)" />
+        <div class="row">
+          <label class="row-label" for="flex-order">Order</label>
+          <input type="range" tuiSlider step="1" min="-5" max="5" id="flex-order" [value]="item().order" (input)="setNumber('order', $event)" />
+          <output class="value">{{ item().order }}</output>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <div class="frame" role="group" aria-label="Preview of the flex container"
+        [style.flex-direction]="spec().direction" [style.flex-wrap]="spec().wrap" [style.justify-content]="spec().justify"
+        [style.align-items]="spec().align" [style.align-content]="spec().alignContent" [style.gap.px]="spec().gap">
+        @for (entry of spec().items; track $index; let i = $index) {
+          <button type="button" class="flex-item" [class.flex-item--selected]="i === selected()" [attr.aria-pressed]="i === selected()"
+            [attr.aria-label]="'Item ' + (i + 1)"
+            [style.flex]="entry.grow + ' ' + entry.shrink + ' ' + (entry.basis === null ? 'auto' : entry.basis + 'px')"
+            [style.align-self]="entry.alignSelf" [style.order]="entry.order" [style.padding-block.rem]="padding(i)"
+            (click)="select('' + i)">{{ i + 1 }}</button>
+        }
+      </div>
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+      <p class="note">Items 1, 4, 7 and 10 are the shortest and every third one after is taller, so you can see Align items and Align self at work. Only values that differ from the CSS defaults are written.</p>
+    </div>
+  </div>
+</section>

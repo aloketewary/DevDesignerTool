@@ -7,6 +7,7 @@ const ICON_BY_SECTION: Readonly<Record<string, string>> = {
   prompt: '@tui.sparkles',
   about: '@tui.book-open',
   kit: '@tui.package',
+  frontend: '@tui.layout-template',
   text: '@tui.text',
   json: '@tui.braces',
 };

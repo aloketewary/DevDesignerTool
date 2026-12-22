@@ -1,0 +1,62 @@
+<app-page-header
+  headingId="fluid-title"
+  eyebrow="Frontend"
+  heading="Fluid type"
+  intro="Calculate a clamp() font size that grows smoothly between two viewport widths, and a whole type scale built from it. Sizes come out in rem, so they follow the user's font setting. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="fluid-title">
+  <div class="options">
+    @for (field of fields; track field.key) {
+      <label class="option">
+        <span class="option-label">{{ field.label }}</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" min="0" inputmode="decimal" [step]="field.step" [ngModel]="options()[field.key]" (ngModelChange)="set(field.key, $event)" />
+        </tui-textfield>
+      </label>
+    }
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else {
+    @if (warning(); as message) {
+      <p class="error" role="status">{{ message }}</p>
+    }
+    <app-code-output label="Base size" [code]="'font-size: ' + base() + ';'" />
+
+    <div class="row row--wide">
+      <label class="row-label" for="fluid-viewport">Preview at viewport</label>
+      <input type="range" tuiSlider step="10" min="320" max="1920" id="fluid-viewport" [value]="viewport()" (input)="setViewport($event)" />
+      <output class="value">{{ viewport() }}px</output>
+    </div>
+
+    <div class="scroll" tabindex="0" role="region" aria-label="Type scale">
+      <table class="scale">
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col" class="num">Min</th>
+            <th scope="col" class="num">Max</th>
+            <th scope="col" class="num">At {{ viewport() }}px</th>
+            <th scope="col">Sample</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.step) {
+            <tr>
+              <th scope="row"><code>{{ row.name }}</code></th>
+              <td class="num">{{ pixels(row.minSize) }}</td>
+              <td class="num">{{ pixels(row.maxSize) }}</td>
+              <td class="num">{{ pixels(row.resolved) }}</td>
+              <td class="sample" [style.font-size.px]="row.resolved">Type scale</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-code-output label="Type scale as CSS variables" [code]="css()" />
+    <p class="note">Each step multiplies the base size by the ratio. The sample column shows the size at the preview viewport, because a table cannot follow the real window width. In your CSS, use <code>font-size: var(--step-0)</code>.</p>
+  }
+</section>

@@ -53,6 +53,12 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'ai-structured', labelKey: 'SEARCH.DEST.STRUCTURED', url: '/ai/structured', icon: '@tui.file-json', section: 'ai', keywords: 'structured output json schema function calling tool use response format openai anthropic gemini validate reply' },
   { id: 'ai-context', labelKey: 'SEARCH.DEST.CONTEXT', url: '/ai/context', icon: '@tui.gauge', section: 'ai', keywords: 'context window limit fit tokens room reply max length gpt claude gemini' },
   { id: 'ai-tokens', labelKey: 'SEARCH.DEST.TOKENS', url: '/ai/tokens', icon: '@tui.coins', section: 'ai', keywords: 'token count counter tokenizer cost price pricing estimate openai gpt claude anthropic gemini llm prompt context window api budget' },
+  { id: 'frontend-shadow', labelKey: 'SEARCH.DEST.SHADOW', url: '/frontend/shadow', icon: '@tui.layers', section: 'frontend', keywords: 'css box shadow drop elevation glow inset layered tailwind' },
+  { id: 'frontend-radius', labelKey: 'SEARCH.DEST.RADIUS', url: '/frontend/radius', icon: '@tui.square-round-corner', section: 'frontend', keywords: 'css border radius rounded corners pill circle blob elliptical tailwind' },
+  { id: 'frontend-gradient', labelKey: 'SEARCH.DEST.GRADIENT', url: '/frontend/gradient', icon: '@tui.blend', section: 'frontend', keywords: 'css gradient linear radial conic color stops oklch background tailwind' },
+  { id: 'frontend-fluid', labelKey: 'SEARCH.DEST.FLUID', url: '/frontend/fluid', icon: '@tui.a-large-small', section: 'frontend', keywords: 'css clamp fluid typography responsive font size scale vw rem utopia' },
+  { id: 'frontend-grid', labelKey: 'SEARCH.DEST.GRID', url: '/frontend/grid', icon: '@tui.layout-grid', section: 'frontend', keywords: 'css grid layout columns rows template areas gap span auto-fit minmax responsive tailwind' },
+  { id: 'frontend-flex', labelKey: 'SEARCH.DEST.FLEX', url: '/frontend/flex', icon: '@tui.columns-3', section: 'frontend', keywords: 'css flexbox flex layout justify align items wrap direction grow shrink basis gap tailwind' },
   { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
   { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];

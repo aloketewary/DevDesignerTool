@@ -1,0 +1,12 @@
+<div class="head">
+  <span class="label">{{ label() }}</span>
+  @if (formats().length > 1) {
+    <tui-segmented size="s" aria-label="Output format" [activeItemIndex]="index()" (activeItemIndexChange)="pick($event)">
+      @for (item of formats(); track item.id) {
+        <button type="button">{{ item.label }}</button>
+      }
+    </tui-segmented>
+  }
+  <button tuiButton type="button" size="s" appearance="primary" (click)="copy()">Copy</button>
+</div>
+<pre class="code" tabindex="0" aria-label="Generated code"><code>{{ code() }}</code></pre>
