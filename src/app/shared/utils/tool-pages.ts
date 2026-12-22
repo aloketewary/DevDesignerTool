@@ -36,6 +36,8 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
   units: { title: 'px to rem and em converter', description: `Convert px, rem, em, pt and percent with your own root and parent font size, and rewrite every px value in a piece of CSS as rem or em. ${RUNS_LOCALLY}` },
   viewport: { title: 'Viewport units and DPI calculator', description: `Convert px to vw, vh, vmin and vmax, find a screen's PPI, CSS size and Android or iOS density, and get the pixels a print size needs. ${RUNS_LOCALLY}` },
   aspect: { title: 'Aspect ratio calculator', description: `Reduce a width and height to a ratio, find the nearest common one, scale a size along it and copy the CSS aspect-ratio or Tailwind class. ${RUNS_LOCALLY}` },
+  svg: { title: 'SVG optimizer and encoder', description: `Clean up an SVG, compare it with the original, and copy it as a data URI, CSS background or React component. The file never leaves your browser. ${RUNS_LOCALLY}` },
+  image: { title: 'Image to Base64 converter', description: `Turn a PNG, JPEG, GIF, WebP or SVG file into a data URI, Base64, a CSS background or an img tag, or decode Base64 back to an image. ${RUNS_LOCALLY}` },
   fluid: { title: 'Fluid typography clamp() calculator', description: `Calculate a clamp() font size that scales between two viewport widths, plus a full fluid type scale as CSS variables in rem. ${RUNS_LOCALLY}` },
   tokens: { title: 'Token counter and API cost', description: `Count the tokens in a prompt or JSON payload and see what it costs to send to GPT, Claude and Gemini. ${RUNS_LOCALLY}` },
   format: { title: 'JSON formatter and minifier', description: `Format or minify JSON with a choice of indent. Errors show the parser message. ${RUNS_LOCALLY}` },

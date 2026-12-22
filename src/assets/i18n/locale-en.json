@@ -631,7 +631,9 @@
             "flex": "Flexbox",
             "units": "px, rem, em",
             "viewport": "Viewport and DPI",
-            "aspect": "Aspect ratio"
+            "aspect": "Aspect ratio",
+            "svg": "SVG optimizer",
+            "image": "Image to Base64"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -962,6 +964,7 @@
             "CSS": "CSS",
             "LAYOUT": "Layout and type",
             "UNITS": "Units and sizes",
+            "ASSETS": "SVG and images",
             "CONVERT": "Convert"
         },
         "JSON_PAGE": {
@@ -1029,6 +1032,7 @@
         "DEST": {
             "INSPECTOR": "Color inspector",
             "CONTRAST": "Contrast checker",
+            "VISION": "Color blindness simulator",
             "GENERATOR": "Color generator",
             "MATERIAL": "Material palette",
             "JSON_FORMAT": "JSON format and minify",
@@ -1065,7 +1069,9 @@
             "FLEX": "Flexbox playground and generator",
             "UNITS": "px to rem and em converter",
             "VIEWPORT": "Viewport units and DPI calculator",
-            "ASPECT": "Aspect ratio calculator"
+            "ASPECT": "Aspect ratio calculator",
+            "SVG": "SVG optimizer and encoder",
+            "IMAGE": "Image to Base64 converter"
         }
     },
     "NAV": {

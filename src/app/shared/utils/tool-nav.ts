@@ -56,6 +56,8 @@ export const TOOL_ICONS: Readonly<Record<string, string>> = {
   units: '@tui.ruler',
   viewport: '@tui.monitor-smartphone',
   aspect: '@tui.proportions',
+  svg: '@tui.pen-tool',
+  image: '@tui.image',
 };
 
 /** How the sidebar, the drawer and each tool page group their tools. The order here is the order shown. */
@@ -78,6 +80,7 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
     { labelKey: 'TEXT.GROUP.CSS', tools: ['shadow', 'radius', 'gradient'] },
     { labelKey: 'TEXT.GROUP.LAYOUT', tools: ['grid', 'flex', 'fluid'] },
     { labelKey: 'TEXT.GROUP.UNITS', tools: ['units', 'viewport', 'aspect'] },
+    { labelKey: 'TEXT.GROUP.ASSETS', tools: ['svg', 'image'] },
   ],
 };
 

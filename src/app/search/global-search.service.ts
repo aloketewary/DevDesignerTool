@@ -27,6 +27,7 @@ interface Destination {
 const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'colors-inspector', labelKey: 'SEARCH.DEST.INSPECTOR', url: '/colors/inspector', icon: '@tui.pipette', section: 'colors', keywords: 'color picker hex rgb hsl oklch' },
   { id: 'colors-contrast', labelKey: 'SEARCH.DEST.CONTRAST', url: '/colors/contrast', icon: '@tui.contrast', section: 'colors', keywords: 'wcag accessibility ratio apca' },
+  { id: 'colors-vision', labelKey: 'SEARCH.DEST.VISION', url: '/colors/vision', icon: '@tui.eye', section: 'colors', keywords: 'color blind blindness colorblind protanopia deuteranopia tritanopia achromatopsia simulator accessibility daltonism red green vision deficiency' },
   { id: 'colors-generator', labelKey: 'SEARCH.DEST.GENERATOR', url: '/colors/generator', icon: '@tui.wand-sparkles', section: 'colors', keywords: 'scale shades tints random brand' },
   { id: 'colors-material', labelKey: 'SEARCH.DEST.MATERIAL', url: '/colors/material', icon: '@tui.swatch-book', section: 'colors', keywords: 'google palettes' },
   { id: 'json-format', labelKey: 'SEARCH.DEST.JSON_FORMAT', url: '/json/format', icon: '@tui.braces', section: 'json', keywords: 'prettify minify beautify' },
@@ -62,6 +63,8 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'frontend-units', labelKey: 'SEARCH.DEST.UNITS', url: '/frontend/units', icon: '@tui.ruler', section: 'frontend', keywords: 'px rem em pt percent convert pixels root font size base 16 css converter' },
   { id: 'frontend-viewport', labelKey: 'SEARCH.DEST.VIEWPORT', url: '/frontend/viewport', icon: '@tui.monitor-smartphone', section: 'frontend', keywords: 'vw vh vmin vmax dvh viewport units dpi ppi pixel density dpr retina android ios print resolution a4 300' },
   { id: 'frontend-aspect', labelKey: 'SEARCH.DEST.ASPECT', url: '/frontend/aspect', icon: '@tui.proportions', section: 'frontend', keywords: 'aspect ratio 16:9 4:3 1:1 resize scale width height video image css aspect-ratio padding hack' },
+  { id: 'frontend-svg', labelKey: 'SEARCH.DEST.SVG', url: '/frontend/svg', icon: '@tui.pen-tool', section: 'frontend', keywords: 'svg optimizer minifier minify svgo compress data uri jsx react component css background inline encode preview icon' },
+  { id: 'frontend-image', labelKey: 'SEARCH.DEST.IMAGE', url: '/frontend/image', icon: '@tui.image', section: 'frontend', keywords: 'image base64 data uri encode decode png jpeg jpg gif webp img inline css background convert' },
   { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
   { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];

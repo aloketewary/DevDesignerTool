@@ -8,7 +8,7 @@ describe('tool navigation', () => {
     expect(text).not.toContain('tokens');
     expect(new Set(text).size).toBe(text.length);
     expect(toolIds('ai')).toEqual(['prompt', 'structured', 'tokens', 'context']);
-    expect(toolIds('frontend')).toEqual(['shadow', 'radius', 'gradient', 'grid', 'flex', 'fluid', 'units', 'viewport', 'aspect']);
+    expect(toolIds('frontend')).toEqual(['shadow', 'radius', 'gradient', 'grid', 'flex', 'fluid', 'units', 'viewport', 'aspect', 'svg', 'image']);
     expect(toolIds('json')).toEqual(['format', 'compare', 'schema', 'openapi', 'yaml', 'code', 'mock']);
   });
 
@@ -39,7 +39,7 @@ describe('tool navigation', () => {
 
   it('lists the Frontend tools under an expandable parent, with their own pages', () => {
     expect(FLAT_MENUS).not.toContain('frontend');
-    expect(TOOL_MENUS['frontend'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/frontend/shadow', '/frontend/radius', '/frontend/gradient', '/frontend/grid', '/frontend/flex', '/frontend/fluid', '/frontend/units', '/frontend/viewport', '/frontend/aspect']);
+    expect(TOOL_MENUS['frontend'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/frontend/shadow', '/frontend/radius', '/frontend/gradient', '/frontend/grid', '/frontend/flex', '/frontend/fluid', '/frontend/units', '/frontend/viewport', '/frontend/aspect', '/frontend/svg', '/frontend/image']);
   });
 
   it('has a title and description for every tool', () => {

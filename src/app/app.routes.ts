@@ -118,6 +118,18 @@ export const routes: Routes = [
     loadComponent: () => import('./frontend-tools/components/aspect-ratio/aspect-ratio.component').then(m => m.AspectRatioComponent)
   },
   {
+    path: 'frontend/svg',
+    title: toolPage('svg').title,
+    data: { description: toolPage('svg').description },
+    loadComponent: () => import('./frontend-tools/components/svg-tool/svg-tool.component').then(m => m.SvgToolComponent)
+  },
+  {
+    path: 'frontend/image',
+    title: toolPage('image').title,
+    data: { description: toolPage('image').description },
+    loadComponent: () => import('./frontend-tools/components/image-base64/image-base64.component').then(m => m.ImageBase64Component)
+  },
+  {
     path: 'frontend/fluid',
     title: toolPage('fluid').title,
     data: { description: toolPage('fluid').description },
@@ -163,6 +175,14 @@ export const routes: Routes = [
           description: 'Check text and background contrast with WCAG 2 AA and AAA results, APCA Lc and the closest passing text color.'
         },
         loadComponent: () => import('./colors/components/contrast/contrast.component').then(m => m.ContrastComponent)
+      },
+      {
+        path: 'vision',
+        title: 'Color blindness simulator',
+        data: {
+          description: 'See a text and background color, or an image, as people with protanopia, deuteranopia, tritanopia or achromatopsia see it, with contrast and difference scores.'
+        },
+        loadComponent: () => import('./colors/components/vision/vision.component').then(m => m.VisionComponent)
       },
       {
         path: 'generator',

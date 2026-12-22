@@ -299,7 +299,7 @@ export class DashboardComponent {
       return { kind: 'prompt', caption: 'DASHBOARD.PREVIEW.PROMPT', example: 'DASHBOARD.PREVIEW.PROMPT_EXAMPLE' };
     }
     if (href === 'frontend') {
-      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.FRONTEND', chips: ['Shadow', 'Radius', 'Gradient', 'Grid', 'Flexbox', 'clamp()', 'rem', 'DPI', 'Aspect ratio'] };
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.FRONTEND', chips: ['Shadow', 'Radius', 'Gradient', 'Grid', 'Flexbox', 'clamp()', 'rem', 'DPI', 'Aspect ratio', 'SVG', 'Base64'] };
     }
     if (href === 'json') {
       return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };

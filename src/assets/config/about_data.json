@@ -1,11 +1,19 @@
 [
     {
+        "logDate": "Wed Dec 23 2026 01:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLORS"
+        },
+        "description": "Added a Color blindness tab to Colors. Pick a text and background color to see them as someone with protanopia, deuteranopia, tritanopia or achromatopsia sees them, with the contrast ratio and a difference score that warns when two colors are easy to confuse. A severity slider covers the milder forms such as deuteranomaly. You can also choose an image, or use the sample, to see it the same way. The image stays in your browser."
+    },
+    {
         "logDate": "Wed Dec 23 2026 00:30:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",
             "secondText": "FRONTEND TOOLS"
         },
-        "description": "Added a Frontend section for CSS, SVG and unit tools that run in your browser. It starts with nine tools. Box shadow stacks up to six layers with a live preview and can load an existing shadow. Border radius sets each corner with its own horizontal and vertical radius. Gradient builds linear, radial and conic gradients with up to eight stops, optionally blended in OKLCH. Fluid type calculates clamp() font sizes in rem and a whole type scale as CSS variables. CSS Grid builds a layout from column and row tracks, gaps and item placement, including a responsive auto-fit grid. Flexbox shows a container and its items and writes the settings that differ from the defaults. The unit tools convert px, rem, em, pt and percent with your own root size and rewrite px in pasted CSS, convert px to vw and vh, work out screen PPI, CSS viewport size, Android and iOS density and print pixel sizes, and reduce a size to its aspect ratio. Each one copies as CSS or a Tailwind class where that applies."
+        "description": "Added a Frontend section for CSS, SVG and unit tools that run in your browser. It starts with eleven tools. Box shadow stacks up to six layers with a live preview and can load an existing shadow. Border radius sets each corner with its own horizontal and vertical radius. Gradient builds linear, radial and conic gradients with up to eight stops, optionally blended in OKLCH. Fluid type calculates clamp() font sizes in rem and a whole type scale as CSS variables. CSS Grid builds a layout from column and row tracks, gaps and item placement, including a responsive auto-fit grid. Flexbox shows a container and its items and writes the settings that differ from the defaults. The unit tools convert px, rem, em, pt and percent with your own root size and rewrite px in pasted CSS, convert px to vw and vh, work out screen PPI, CSS viewport size, Android and iOS density and print pixel sizes, and reduce a size to its aspect ratio. The SVG optimizer cleans an SVG without a library (editor data, scripts, defaults, long numbers and path data), shows it next to the original, and copies it as SVG, a data URI, Base64, a CSS background or a React component in JSX or TSX. Image to Base64 turns a PNG, JPEG, GIF, WebP or SVG file into a data URI, a CSS background or an img tag, and decodes Base64 back to an image. Both read files in your browser and upload nothing. Each one copies as CSS or a Tailwind class where that applies."
     },
     {
         "logDate": "Tue Dec 22 2026 21:00:00 GMT+0530 (India Standard Time)",

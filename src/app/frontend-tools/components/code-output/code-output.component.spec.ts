@@ -31,4 +31,12 @@ describe('CodeOutputComponent', () => {
     host().querySelectorAll<HTMLButtonElement>('tui-segmented button')[1].click();
     expect(picked).toEqual(['tw']);
   });
+
+  it('cuts long code in the display only', () => {
+    fixture.componentRef.setInput('code', 'a'.repeat(50));
+    fixture.componentRef.setInput('limit', 10);
+    fixture.detectChanges();
+    expect(host().querySelector('.code')?.textContent).toContain('aaaaaaaaaa\n... 40 more characters');
+    expect(fixture.componentInstance.code().length).toBe(50);
+  });
 });

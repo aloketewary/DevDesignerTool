@@ -25,6 +25,14 @@ export class CodeOutputComponent {
   readonly formats = input<readonly OutputFormat[]>([]);
   readonly format = input('');
   readonly formatChange = output<string>();
+  /** Shows only this many characters when the code is longer, for long Base64. Copy still gives all of it. 0 shows everything. */
+  readonly limit = input(0);
+
+  protected readonly shown = computed(() => {
+    const text = this.code();
+    const max = this.limit();
+    return max > 0 && text.length > max ? `${text.slice(0, max)}\n... ${(text.length - max).toLocaleString('en-US')} more characters. Copy gives the whole text.` : text;
+  });
 
   protected readonly index = computed(() => Math.max(0, this.formats().findIndex(item => item.id === this.format())));
 

@@ -1,0 +1,85 @@
+<div class="vision-page">
+  <h2 class="visually-hidden">Color blindness simulator</h2>
+
+  <section class="controls" aria-label="Colors and severity">
+    <div class="pair">
+      <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="fgInvalid()">
+        <label tuiLabel for="vision-fg">Text color</label>
+        <input id="vision-fg" tuiInputColor autocomplete="off" spellcheck="false" [ngModel]="fgText()" (ngModelChange)="onFg($event)" (paste)="onPaste($event, 'fg')">
+        @if (fgInvalid()) {
+          <tui-error error="Not a recognised color" />
+        }
+      </tui-textfield>
+      <button tuiIconButton type="button" appearance="flat" class="swap" iconStart="@tui.arrow-left-right" aria-label="Swap the two colors" (click)="swap()"></button>
+      <tui-textfield class="color-field" [tuiTextfieldCleaner]="false" [invalid]="bgInvalid()">
+        <label tuiLabel for="vision-bg">Background color</label>
+        <input id="vision-bg" tuiInputColor autocomplete="off" spellcheck="false" [ngModel]="bgText()" (ngModelChange)="onBg($event)" (paste)="onPaste($event, 'bg')">
+        @if (bgInvalid()) {
+          <tui-error error="Not a recognised color" />
+        }
+      </tui-textfield>
+    </div>
+    <div class="severity">
+      <label class="severity-label" for="vision-severity">Severity</label>
+      <input type="range" tuiSlider min="10" max="100" step="10" id="vision-severity" [value]="severity()" (input)="setSeverity($event)" />
+      <output class="severity-value">{{ severity() }}%</output>
+    </div>
+    <p class="hint">100% is the complete form, such as protanopia. Lower values are the milder forms, such as protanomaly. Achromatopsia has no milder form.</p>
+  </section>
+
+  <section class="block" aria-labelledby="vision-pair">
+    <h3 id="vision-pair" class="block-title">How the two colors look</h3>
+    <ul class="cards">
+      @for (card of cards(); track card.id) {
+        <li class="card" [attr.data-vision]="card.id">
+          <div class="swatch" aria-hidden="true" [style.background-color]="card.bg" [style.color]="card.fg">
+            <span class="swatch-large">Aa</span>
+            <span class="swatch-body">Sample text</span>
+          </div>
+          <div class="card-body">
+            <h4 class="card-title">{{ card.label }}</h4>
+            <p class="card-note">{{ card.note }}</p>
+            <dl class="facts">
+              <div><dt>Text</dt><dd>{{ card.fg }}</dd></div>
+              <div><dt>Background</dt><dd>{{ card.bg }}</dd></div>
+              <div>
+                <dt>Contrast</dt>
+                <dd>{{ card.ratio }} <span class="badge" [class.pass]="card.passes" [class.fail]="!card.passes">{{ card.passes ? 'AA pass' : 'AA fail' }}</span></dd>
+              </div>
+              <div>
+                <dt>Difference</dt>
+                <dd>{{ delta(card.difference) }} <span class="badge" [class.pass]="card.difference >= 10" [class.fail]="card.difference < 10">{{ card.difference >= 10 ? 'Clear' : 'Easy to confuse' }}</span></dd>
+              </div>
+            </dl>
+          </div>
+        </li>
+      }
+    </ul>
+    <p class="hint">Contrast is the WCAG ratio of the two colors as seen, and needs 4.5:1 for body text. Difference is CIEDE2000 between them. Two colors that mean different things, such as an error and a success state, should stay above about 10, or be told apart by an icon or a label as well.</p>
+  </section>
+
+  <section class="block" aria-labelledby="vision-image">
+    <div class="block-head">
+      <h3 id="vision-image" class="block-title">How an image looks</h3>
+      <div class="actions">
+        <input #picker type="file" hidden accept="image/*" (change)="load($event)" />
+        <button tuiButton type="button" size="s" appearance="outline" (click)="picker.click()">Choose image</button>
+        <button tuiButton type="button" size="s" appearance="flat" (click)="useSample()">Sample</button>
+      </div>
+    </div>
+    @if (imageError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    <ul class="pictures">
+      @for (picture of pictures(); track picture.id) {
+        <li>
+          <figure class="picture">
+            <img [src]="picture.uri" [alt]="picture.label + ' view of the image'" />
+            <figcaption>{{ picture.label }}</figcaption>
+          </figure>
+        </li>
+      }
+    </ul>
+    <p class="hint">The image is read and changed in your browser and is never uploaded. Large images are shrunk to fit the preview. These are simulations of the common types, so test with real users when it matters.</p>
+  </section>
+</div>
