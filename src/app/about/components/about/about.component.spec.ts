@@ -8,7 +8,7 @@ import { AboutComponent } from './about.component';
 
 const stats = {
   generatedFrom: [],
-  version: '1.1.5',
+  version: '1.1.6',
   icons: { total: 30578, libraries: 14, listed: 14, sample: [] },
   fonts: { families: 2387, sample: [] },
   colors: { palettes: 19, swatches: [] }
@@ -59,7 +59,7 @@ describe('AboutComponent', () => {
 
   it('shows the version and the numbers from the app stats', async () => {
     await create(() => of([]));
-    expect(host().querySelector('.version')?.textContent).toContain('v1.1.5');
+    expect(host().querySelector('.version')?.textContent).toContain('v1.1.6');
     const text = Array.from(host().querySelectorAll('.stat strong'), el => el.textContent?.trim());
     expect(text).toEqual(['30,578', '2,387', '19', '8']);
   });
@@ -73,7 +73,7 @@ describe('AboutComponent', () => {
   it('lists every tool with a link to it', async () => {
     await create(() => of([]));
     const hrefs = Array.from(host().querySelectorAll<HTMLAnchorElement>('.tool'), a => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/icons', '/fonts', '/colors', '/palette', '/kit', '/prompt', '/json', '/text']);
+    expect(hrefs).toEqual(['/icons', '/fonts', '/colors', '/palette', '/kit', '/ai', '/json', '/text']);
   });
 
   it('renders an entry with its date, type, title and text', async () => {

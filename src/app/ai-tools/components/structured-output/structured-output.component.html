@@ -1,0 +1,85 @@
+<app-page-header
+  headingId="structured-title"
+  eyebrow="AI"
+  heading="Structured output"
+  intro="Turn a JSON Schema into the request JSON for OpenAI, Anthropic or Gemini, then paste a model's reply to check that it matches. Everything runs in your browser, and nothing is sent anywhere."
+/>
+<section class="panel app-glass" aria-labelledby="structured-title">
+  <div class="options">
+    <div class="option">
+      <span class="option-label">Send it to</span>
+      <div class="segments" role="group" aria-label="Provider and request shape">
+        @for (info of targets; track info.id) {
+          <button tuiButton type="button" size="s" [appearance]="target() === info.id ? 'primary' : 'outline'" [attr.aria-pressed]="target() === info.id" (click)="setTarget(info.id)">{{ info.label }}</button>
+        }
+      </div>
+    </div>
+    <label class="option">
+      <span class="option-label">Name</span>
+      <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" autocomplete="off" [ngModel]="name()" (ngModelChange)="name.set($event)" /></tui-textfield>
+    </label>
+    <label class="option option--wide">
+      <span class="option-label">Description (optional)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false"><input tuiInput type="text" autocomplete="off" [ngModel]="description()" (ngModelChange)="description.set($event)" /></tui-textfield>
+    </label>
+  </div>
+
+  <div class="io-track">
+    <div class="io">
+      <label class="io-label" for="structured-schema">JSON Schema</label>
+      <textarea id="structured-schema" class="text-area" placeholder="Paste a JSON Schema" [ngModel]="schema()" (ngModelChange)="schema.set($event)"></textarea>
+      <div class="actions">
+        <button tuiButton type="button" appearance="outline" size="s" (click)="useExample()">Example</button>
+        <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">Clear</button>
+      </div>
+    </div>
+    <div class="io">
+      <label class="io-label" for="structured-output">Request JSON</label>
+      <textarea id="structured-output" class="text-area" readonly [value]="built().result?.text ?? ''"></textarea>
+      @if (built().error; as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+      <div class="actions">
+        <button tuiButton type="button" appearance="primary" size="s" [disabled]="!built().result" (click)="copy()">Copy</button>
+        <span class="where">{{ where() }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (built().result?.notes?.length) {
+    <section class="notes" aria-label="Changes made for this provider">
+      <h2 class="io-label">Changes made</h2>
+      <ul>
+        @for (note of built().result!.notes; track $index) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="check" aria-labelledby="structured-check">
+    <h2 id="structured-check" class="io-label">Check a reply</h2>
+    <p class="hint">Paste what the model sent back. It is checked against the schema as you wrote it, and a Markdown code fence or text around the JSON is ignored.</p>
+    <textarea id="structured-reply" class="text-area text-area--short" aria-label="Model reply" placeholder="Paste a model reply" [ngModel]="reply()" (ngModelChange)="reply.set($event)"></textarea>
+    @if (replyResult(); as result) {
+      @switch (result.kind) {
+        @case ('valid') {
+          <p class="ok" role="status">The reply matches the schema.</p>
+        }
+        @case ('invalid') {
+          <div role="status">
+            <p class="error">The reply does not match the schema:</p>
+            <ul class="issues">
+              @for (issue of result.issues; track $index) {
+                <li><code>{{ issue.path }}</code> {{ issue.message }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @case ('error') {
+          <p class="error" role="alert">{{ result.side === 'schema' ? 'The schema is not valid JSON: ' : 'The reply is not valid JSON: ' }}{{ result.message }}</p>
+        }
+      }
+    }
+  </section>
+</section>

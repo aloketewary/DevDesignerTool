@@ -1,0 +1,211 @@
+:host {
+  --page-max: 1600px;
+}
+
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  padding: 1.25rem;
+}
+
+.io {
+  display: grid;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.io-label,
+.option-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.text-area {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 10rem;
+  block-size: 14rem;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font-family: var(--brand-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.text-area::placeholder {
+  color: var(--tui-text-tertiary);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+}
+
+.option {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 8rem;
+}
+
+.option tui-textfield {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 9rem;
+}
+
+/* Taiga reserves room at the end of a text field for a clear button. This field has none. */
+.option tui-textfield input {
+  padding-inline-end: 1rem !important;
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-status-negative);
+}
+
+.summary {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-heading);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-text-secondary);
+}
+
+/* Six columns do not fit a phone, so the table scrolls inside its own box. The box is focusable so the keyboard can scroll it. */
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+
+.fit-table {
+  inline-size: 100%;
+  min-inline-size: 44rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fit-table th,
+.fit-table td {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.fit-table thead th {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.fit-table tbody tr + tr > * {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.fit-table tbody th[scope='row'] {
+  font-weight: 600;
+}
+
+.fit-table .num {
+  text-align: end;
+}
+
+.fit-table .provider th {
+  padding-block: 0.625rem 0.375rem;
+  background: var(--tui-background-neutral-1);
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.fit-table tbody + tbody .provider > th {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.used {
+  min-inline-size: 11rem;
+}
+
+.used-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.meter {
+  flex: 1;
+  block-size: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--tui-background-neutral-1);
+}
+
+.meter-fill {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 2px;
+  border-radius: inherit;
+  background: var(--tui-status-positive);
+}
+
+.meter-fill--tight {
+  background: var(--tui-status-warning);
+}
+
+.meter-fill--over {
+  background: var(--tui-status-negative);
+}
+
+.share {
+  inline-size: 3.25rem;
+  text-align: end;
+}
+
+.status {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status--fits {
+  color: var(--tui-status-positive);
+}
+
+.status--tight {
+  color: var(--tui-status-warning);
+}
+
+.status--over {
+  color: var(--tui-status-negative);
+}

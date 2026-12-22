@@ -9,31 +9,11 @@ $wide: 960px;
 
 
 
-.switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-}
-
 .panel {
   display: grid;
   gap: 1.25rem;
   min-inline-size: 0;
   padding: 1.25rem;
-}
-
-.panel-title {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--brand-heading);
-}
-
-.panel-hint {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--tui-text-secondary);
 }
 
 .options {
@@ -70,6 +50,51 @@ $wide: 960px;
   color: var(--tui-text-secondary);
 }
 
+.cron-guide {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 1rem;
+}
+.cron-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cron-field {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 0.5rem;
+}
+.cron-field__range {
+  font-family: var(--brand-mono);
+  font-size: 0.9rem;
+}
+.cron-field__name {
+  font-weight: 600;
+}
+.cron-field__hint {
+  font-size: 0.8rem;
+  color: var(--tui-text-secondary);
+}
+.cron-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--tui-text-secondary);
+}
+.cron-symbols code {
+  font-family: var(--brand-mono);
+  color: var(--tui-text-primary);
+}
 .segments {
   display: flex;
   flex-wrap: wrap;
@@ -157,113 +182,22 @@ $wide: 960px;
   min-inline-size: 7rem;
 }
 
+.code-language,
+.openapi-operation {
+  min-inline-size: min(100%, 17rem);
+}
+/* Not inside .option: that rule makes a Taiga text field display:block, which hides the select's chosen text. */
+.openapi-example {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: min(100%, 17rem);
+}
+
 /* Taiga reserves about 108px at the end of a field for a clear button. These fields have none,
    so the reserve would leave the typed text no room. */
 /* Taiga reserves about 108px at the end of a text field for a clear button. These fields have none. */
 .option tui-textfield input {
   padding-inline-end: 1rem !important;
-}
-
-/* Compare panes. A highlight layer sits under a transparent textarea. Both share the font, padding and
-   wrapping, so each highlighted layer line lines up with the text line it marks. */
-.diff-field {
-  position: relative;
-  min-inline-size: 0;
-}
-
-.diff-field--active {
-  border: 1px solid var(--tui-border-normal);
-  border-radius: 10px;
-  background: var(--tui-background-base);
-}
-
-.diff-field--active:focus-within {
-  outline: 2px solid var(--tui-border-focus);
-  outline-offset: 1px;
-}
-
-.diff-field--active > .text-area {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.diff-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  overflow: hidden;
-  font-family: var(--brand-mono);
-  font-size: 0.9rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  color: transparent;
-  pointer-events: none;
-}
-
-.diff-field:not(.diff-field--active) .diff-layer {
-  display: none;
-}
-
-.diff-line {
-  display: block;
-}
-
-.diff-line[data-kind='removed'] {
-  background: color-mix(in srgb, var(--tui-status-negative) 24%, transparent);
-  box-shadow: inset 3px 0 0 var(--tui-status-negative);
-}
-
-.diff-line[data-kind='added'] {
-  background: color-mix(in srgb, var(--tui-status-positive) 24%, transparent);
-  box-shadow: inset 3px 0 0 var(--tui-status-positive);
-}
-
-.diff-line[data-kind='changed'] {
-  background: color-mix(in srgb, var(--tui-status-warning) 28%, transparent);
-  box-shadow: inset 3px 0 0 var(--tui-status-warning);
-}
-
-.diff-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.diff-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  color: var(--tui-text-secondary);
-}
-
-.diff-chip::before {
-  content: '';
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  border-radius: 3px;
-}
-
-.diff-chip--removed::before {
-  background: var(--tui-status-negative);
-}
-
-.diff-chip--added::before {
-  background: var(--tui-status-positive);
-}
-
-.diff-chip--changed::before {
-  background: var(--tui-status-warning);
 }
 
 .actions {

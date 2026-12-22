@@ -43,6 +43,8 @@
               "src/themes/dev-designer-tool.theme.scss"
             ],
             "browser": "src/main.ts",
+            "webWorkerTsConfig": "src/tsconfig.worker.json",
+            "allowedCommonJsDependencies": ["ajv", "ajv/dist/2020", "fast-deep-equal", "json-schema-traverse", "fast-uri"],
             "polyfills": []
           },
           "configurations": {

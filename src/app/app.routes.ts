@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { toolIds } from './shared/utils/tool-nav';
+import { toolPage, toolPageDescription, toolPageTitle } from './shared/utils/tool-pages';
 export const routes: Routes = [
   {
     path: '',
@@ -33,13 +35,6 @@ export const routes: Routes = [
     loadComponent: () => import('./fonts/preview/font-preview.component').then(m => m.FontPreviewComponent)
   },
   {
-    path: 'palletes',
-    title: 'Palette',
-    // Unfinished screen, hidden from navigation. Keep it out of search results.
-    data: { noindex: true },
-    loadComponent: () => import('./palletes/components/palletes/palletes.component').then(m => m.PalletesComponent)
-  },
-  {
     path: 'about',
     title: 'About',
     data: {
@@ -47,13 +42,31 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./about/components/about/about.component').then(m => m.AboutComponent)
   },
+  { path: 'prompt', redirectTo: 'ai/prompt', pathMatch: 'full' },
+  { path: 'ai', redirectTo: 'ai/prompt', pathMatch: 'full' },
   {
-    path: 'prompt',
-    title: 'Prompt',
-    data: {
-      description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.'
-    },
+    path: 'ai/prompt',
+    title: toolPage('prompt').title,
+    data: { description: toolPage('prompt').description },
     loadComponent: () => import('./prompt/components/prompt/prompt.component').then(m => m.PromptComponent)
+  },
+  {
+    path: 'ai/tokens',
+    title: toolPage('tokens').title,
+    data: { base: 'ai', tool: 'tokens', tools: ['tokens'], description: toolPage('tokens').description },
+    loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
+  },
+  {
+    path: 'ai/structured',
+    title: toolPage('structured').title,
+    data: { description: toolPage('structured').description },
+    loadComponent: () => import('./ai-tools/components/structured-output/structured-output.component').then(m => m.StructuredOutputComponent)
+  },
+  {
+    path: 'ai/context',
+    title: toolPage('context').title,
+    data: { description: toolPage('context').description },
+    loadComponent: () => import('./ai-tools/components/context-fit/context-fit.component').then(m => m.ContextFitComponent)
   },
   {
     path: 'about/terms',
@@ -123,13 +136,6 @@ export const routes: Routes = [
     loadComponent: () => import('./colors/components/palette/palette.component').then(m => m.PaletteComponent)
   },
   {
-    path: 'templates',
-    title: 'Templates',
-    // Unfinished screen, hidden from navigation. Keep it out of search results.
-    data: { noindex: true },
-    loadComponent: () => import('./templates/components/blog-posts/blog-posts.component').then(m => m.BlogPostsComponent)
-  },
-  {
     path: 'kit',
     title: 'Project kit',
     data: {
@@ -147,23 +153,18 @@ export const routes: Routes = [
   { path: 'json', redirectTo: 'json/format', pathMatch: 'full' },
   {
     path: 'json/:tool',
-    title: 'JSON tools',
-    data: {
-      base: 'json',
-      tools: ['format', 'compare'],
-      description: 'Free browser tools for JSON: format, minify and compare two documents, with the differences listed by path.'
-    },
+    title: toolPageTitle('json'),
+    resolve: { description: toolPageDescription('json') },
+    data: { base: 'json', tools: toolIds('json') },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
   { path: 'text', redirectTo: 'text/separator', pathMatch: 'full' },
+  { path: 'text/tokens', redirectTo: 'ai/tokens', pathMatch: 'full' },
   {
     path: 'text/:tool',
-    title: 'Text tools',
-    data: {
-      base: 'text',
-      tools: ['separator', 'base64', 'url', 'lines', 'uuid', 'hash', 'jwt', 'time'],
-      description: 'Free browser tools for text: separate lists, Base64, URL encoding, JSON, line cleanup, UUIDs and SHA-256 hashes.'
-    },
+    title: toolPageTitle('text'),
+    resolve: { description: toolPageDescription('text') },
+    data: { base: 'text', tools: toolIds('text') },
     loadComponent: () => import('./text-tools/components/text-tools/text-tools.component').then(m => m.TextToolsComponent)
   },
   {

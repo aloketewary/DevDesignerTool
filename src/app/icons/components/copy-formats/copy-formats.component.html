@@ -1,5 +1,16 @@
 <section class="copy-formats" [attr.aria-label]="'ICONS.COPY.HEADING' | translate">
   <h3 class="group-title">{{ 'ICONS.COPY.HEADING' | translate }}</h3>
+  @if (canAddToProject()) {
+    <div class="project-row">
+      <span tuiTitle class="format-text">
+        {{ 'ICONS.COPY.PROJECT' | translate }}
+        <span class="format-hint">{{ (projectFull() ? 'ICONS.COPY.PROJECT_FULL' : 'ICONS.COPY.PROJECT_HINT') | translate }}</span>
+      </span>
+      <button tuiButton type="button" size="s" [appearance]="inProject() ? 'primary' : 'outline'"
+        [iconStart]="inProject() ? '@tui.check' : '@tui.plus'" [attr.aria-pressed]="inProject()"
+        (click)="toggleProject()">{{ (inProject() ? 'ICONS.COPY.IN_PROJECT' : 'ICONS.COPY.ADD_TO_PROJECT') | translate }}</button>
+    </div>
+  }
   @if (hasSnippets()) {
     <div class="snippet-options">
       <div class="snippet-option">

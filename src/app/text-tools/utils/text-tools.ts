@@ -184,8 +184,31 @@ export function uuids(count: number, version: UuidVersion = 'v4'): string {
   return Array.from({ length: safe }, make).join('\n');
 }
 
+export type DigestAlgorithm = 'SHA-1' | 'SHA-256' | 'SHA-384' | 'SHA-512';
+export type DigestFormat = 'hex' | 'base64';
+
+export const DIGEST_ALGORITHMS: readonly DigestAlgorithm[] = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+
+const toHex = (bytes: ArrayBuffer): string => Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+const toBase64 = (bytes: ArrayBuffer): string => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+
+/**
+ * Hash of the UTF-8 text. With a non-empty `key` it is an HMAC with that key instead. The browser does not
+ * offer MD5, so it is not listed.
+ */
+export async function digest(text: string, algorithm: DigestAlgorithm, format: DigestFormat, key = ''): Promise<string> {
+  const data = new TextEncoder().encode(text);
+  let result: ArrayBuffer;
+  if (key) {
+    const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(key), { name: 'HMAC', hash: algorithm }, false, ['sign']);
+    result = await crypto.subtle.sign('HMAC', secret, data);
+  } else {
+    result = await crypto.subtle.digest(algorithm, data);
+  }
+  return format === 'hex' ? toHex(result) : toBase64(result);
+}
+
 /** SHA-256 of the UTF-8 text, as lowercase hex. */
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+export function sha256Hex(text: string): Promise<string> {
+  return digest(text, 'SHA-256', 'hex');
 }

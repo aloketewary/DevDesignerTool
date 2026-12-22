@@ -103,6 +103,47 @@
   overflow-wrap: anywhere;
 }
 
+.hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-text-secondary);
+}
+.kit-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kit-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.25rem 0.25rem 0.25rem 0.625rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 8px;
+}
+.kit-icon-glyph {
+  display: inline-flex;
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--tui-text-primary);
+}
+.kit-icon-glyph :is(svg) {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.kit-icon-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .specimen-heading {
   margin: 0;
   font-size: 2rem;

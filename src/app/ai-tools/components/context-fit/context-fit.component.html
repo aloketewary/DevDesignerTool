@@ -1,0 +1,86 @@
+<app-page-header
+  headingId="context-title"
+  eyebrow="AI"
+  heading="Context fit"
+  intro="See how much of each model's context window a prompt uses and how much room is left for the reply. Counting runs in your browser, and nothing is sent anywhere."
+/>
+<section class="panel app-glass" aria-labelledby="context-title">
+  <div class="io">
+    <label class="io-label" for="context-input">Prompt</label>
+    <textarea id="context-input" class="text-area" placeholder="Paste a prompt, a document or a JSON payload"
+      [ngModel]="prompt()" (ngModelChange)="prompt.set($event)"></textarea>
+  </div>
+
+  <div class="options">
+    <label class="option">
+      <span class="option-label">Keep for the reply (tokens)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" inputmode="numeric" [ngModel]="reserve()" (ngModelChange)="setReserve($event)" />
+      </tui-textfield>
+    </label>
+    <div class="option">
+      <span class="option-label">Show</span>
+      <div class="segments" role="group" aria-label="Which models to show">
+        <button tuiButton type="button" size="s" [appearance]="!onlyFits() ? 'primary' : 'outline'" [attr.aria-pressed]="!onlyFits()" (click)="onlyFits.set(false)">All models</button>
+        <button tuiButton type="button" size="s" [appearance]="onlyFits() ? 'primary' : 'outline'" [attr.aria-pressed]="onlyFits()" (click)="onlyFits.set(true)">Only where it fits</button>
+      </div>
+    </div>
+    <button tuiButton type="button" appearance="flat" size="s" [disabled]="!prompt()" (click)="clear()">Clear</button>
+  </div>
+
+  @if (failed()) {
+    <p class="error" role="alert">Could not load the tokenizer. Check your connection and edit the prompt to try again.</p>
+  }
+
+  <p class="summary" role="status">
+    {{ number(tokens()) }} tokens (OpenAI count).
+    @if (tokens() > 0) {
+      Fits with room for the reply in {{ tally().fits }} of {{ tally().total }} models@if (tally().tight > 0) {, fits but leaves less than the reply reserve in {{ tally().tight }}}@if (tally().over > 0) {, and is too long for {{ tally().over }}}.
+    } @else {
+      The table shows each model's context window.
+    }
+  </p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="Context window per model">
+    <table class="fit-table">
+      <thead>
+        <tr>
+          <th scope="col">Model</th>
+          <th scope="col" class="num">Prompt tokens</th>
+          <th scope="col" class="num">Window</th>
+          <th scope="col">Used</th>
+          <th scope="col" class="num">Room for reply</th>
+          <th scope="col">Result</th>
+        </tr>
+      </thead>
+      @for (group of groups(); track group.provider) {
+        <tbody>
+          <tr class="provider"><th scope="rowgroup" colspan="6">{{ providerName(group.provider) }}</th></tr>
+          @for (row of group.rows; track row.model.id) {
+            <tr>
+              <th scope="row">{{ row.model.label }}</th>
+              <td class="num">{{ row.count.exact ? '' : '~' }}{{ number(row.count.tokens) }}</td>
+              <td class="num">{{ windowLabel(row.model.context) }}</td>
+              <td class="used">
+                <div class="used-bar">
+                  <span class="meter" role="img" [attr.aria-label]="share(row) + ' of the window'">
+                    <span class="meter-fill" [class.meter-fill--tight]="row.status === 'tight'" [class.meter-fill--over]="row.status === 'over'"
+                      [style.inline-size.%]="row.used * 100 > 100 ? 100 : row.used * 100"></span>
+                  </span>
+                  <span class="share">{{ share(row) }}</span>
+                </div>
+              </td>
+              <td class="num">{{ roomText(row) }}</td>
+              <td><span class="status" [class]="'status status--' + row.status">{{ statusText(row) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      }
+    </table>
+  </div>
+
+  <p class="note">
+    OpenAI counts are exact. Claude and Gemini counts (marked ~) are estimates, because those tokenizers are not public, and can be off by about 20%.
+    Windows are the largest prompt each model accepts, from the provider price lists checked {{ priceDate }}.
+  </p>
+</section>

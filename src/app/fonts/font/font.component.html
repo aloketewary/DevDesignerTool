@@ -17,14 +17,8 @@
       }
     </div>
     @if (sources().length > 1) {
-      <div class="source-filter" role="group" aria-label="Font source">
-        <button tuiButton type="button" size="s" [appearance]="source() === null ? 'primary' : 'outline'"
-          [attr.aria-pressed]="source() === null" (click)="source.set(null)">All sources</button>
-        @for (info of sources(); track info.id) {
-          <button tuiButton type="button" size="s" [appearance]="source() === info.id ? 'primary' : 'outline'"
-            [attr.aria-pressed]="source() === info.id" (click)="source.set(info.id)">{{info.label}}</button>
-        }
-      </div>
+      <app-tool-tabs class="source-tabs" label="Font source" [groups]="sourceGroups()" [selected]="source() ?? ALL_SOURCES"
+        (selectedChange)="setSource($event)" />
     }
     <div class="category-filter" role="group" aria-label="Font category">
       @if (search()) {

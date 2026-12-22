@@ -1,0 +1,25 @@
+<nav class="tool-tabs" [attr.aria-label]="labelKey() ? (labelKey()! | translate) : label()">
+  @for (group of groups(); track group.labelKey ?? group.label) {
+    <div class="group">
+      @if (group.labelKey || group.label) {
+        <span class="caption" aria-hidden="true">{{ group.labelKey ? (group.labelKey | translate) : group.label }}</span>
+      }
+      <div class="tabs" role="group" [attr.aria-label]="group.labelKey ? (group.labelKey | translate) : group.label">
+        @for (tab of group.tabs; track tab.id) {
+          @if (tab.link) {
+            <a class="tab" [routerLink]="tab.link" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+              <tui-icon class="icon" aria-hidden="true" [icon]="tab.icon" />
+              <span>{{ tab.labelKey ? (tab.labelKey | translate) : tab.label }}</span>
+            </a>
+          } @else {
+            <button class="tab" type="button" [class.is-active]="tab.id === selected()" [attr.aria-pressed]="tab.id === selected()"
+              (click)="selectedChange.emit(tab.id)">
+              <tui-icon class="icon" aria-hidden="true" [icon]="tab.icon" />
+              <span>{{ tab.labelKey ? (tab.labelKey | translate) : tab.label }}</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+</nav>

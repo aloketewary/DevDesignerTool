@@ -1,0 +1,83 @@
+@if (analysis(); as info) {
+  <section class="rx" [attr.aria-label]="'TEXT.REGEX.DEBUG.TITLE' | translate">
+    @if (info.findings.length) {
+      <div class="rx-risk" [class.rx-risk--high]="hasHigh()" role="status">
+        <h3 class="rx-risk__title">{{ (hasHigh() ? 'TEXT.REGEX.DEBUG.RISK_HIGH' : 'TEXT.REGEX.DEBUG.RISK_MEDIUM') | translate }}</h3>
+        <ul class="rx-findings">
+          @for (finding of info.findings; track $index; let index = $index) {
+            <li class="rx-finding">
+              <div class="rx-finding__head">
+                <span class="rx-badge" [class.rx-badge--high]="finding.severity === 'high'">
+                  @if (finding.kind === 'polynomial') {
+                    {{ 'TEXT.REGEX.DEBUG.POLYNOMIAL' | translate: { degree: finding.degree } }}
+                  } @else {
+                    {{ 'TEXT.REGEX.DEBUG.EXPONENTIAL' | translate }}
+                  }
+                </span>
+                <code class="rx-finding__source">{{ finding.source }}</code>
+              </div>
+              <p class="rx-finding__text">{{ finding.message }}</p>
+              <p class="rx-finding__text"><strong>{{ 'TEXT.REGEX.DEBUG.FIX' | translate }}</strong> {{ finding.fix }}</p>
+              @if (finding.attackChar !== null) {
+                <button tuiButton type="button" size="s" appearance="outline" [disabled]="stress().status === 'running'" (click)="stressTest(finding, index)">
+                  {{ (stress().status === 'running' ? 'TEXT.REGEX.DEBUG.STRESS_RUNNING' : 'TEXT.REGEX.DEBUG.STRESS') | translate }}
+                </button>
+              }
+              @if (stress(); as test) {
+                @if (test.status === 'done' && test.finding === index) {
+                  <ul class="rx-stress">
+                    @for (row of test.rows; track row.length) {
+                      <li>
+                        {{ 'TEXT.REGEX.DEBUG.STRESS_LENGTH' | translate: { length: row.length } }}:
+                        @if (row.ms === null) {
+                          <strong>{{ 'TEXT.REGEX.DEBUG.STRESS_STOPPED' | translate }}</strong>
+                        } @else {
+                          {{ 'TEXT.REGEX.DEBUG.STRESS_MS' | translate: { ms: row.ms } }}
+                        }
+                      </li>
+                    }
+                  </ul>
+                  <p class="rx-finding__text" role="status">{{ (test.slow ? 'TEXT.REGEX.DEBUG.CONFIRMED' : 'TEXT.REGEX.DEBUG.NOT_CONFIRMED') | translate }}</p>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    } @else {
+      <p class="rx-ok" role="status">{{ 'TEXT.REGEX.DEBUG.SAFE' | translate }}</p>
+    }
+
+    <section class="rx-section">
+      <h3 class="rx-heading">{{ 'TEXT.REGEX.DEBUG.PATTERN' | translate }}</h3>
+      <pre class="rx-pattern" tabindex="0">@for (segment of info.segments; track $index) {<span [class]="segment.group ? 'grp ' + groupClass(segment.group) : ''" [class.rx-risk-text]="segment.risk">{{ segment.text }}</span>}</pre>
+      @if (info.groups.length) {
+        <ul class="rx-legend" [attr.aria-label]="'TEXT.REGEX.DEBUG.GROUPS' | translate">
+          @for (group of info.groups; track group.index) {
+            <li class="rx-legend__item">
+              <span [class]="'rx-chip grp ' + groupClass(group.index)">{{ group.index }}</span>
+              @if (group.name) {
+                <span>{{ group.name }}</span>
+              } @else {
+                <span>{{ 'TEXT.REGEX.GROUP' | translate: { n: group.index } }}</span>
+              }
+              <code class="rx-legend__source">{{ group.source }}</code>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <details class="rx-section" open>
+      <summary class="rx-heading rx-summary">{{ 'TEXT.REGEX.DEBUG.STEPS' | translate: { count: info.steps.length } }}</summary>
+      <ol class="rx-steps">
+        @for (step of info.steps; track $index) {
+          <li [class]="step.group ? 'rx-step ' + groupClass(step.group) : 'rx-step'" [style.--depth]="step.depth">
+            <code class="rx-step__source">{{ step.source }}</code>
+            <span class="rx-step__text">{{ step.text }}</span>
+          </li>
+        }
+      </ol>
+    </details>
+  </section>
+}

@@ -6,7 +6,25 @@
       "name": "app",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/favicon.ico", "/index.html", "/site.webmanifest", "/*.css", "/*.js"]
+        "files": [
+          "/favicon.ico",
+          "/index.html",
+          "/site.webmanifest",
+          "/*.css",
+          "/*.js"
+        ]
+      }
+    },
+    {
+      "name": "catalogs",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/assets/config/*.json",
+          "/assets/config/icons/search-index.json",
+          "/assets/i18n/*.json"
+        ]
       }
     },
     {
@@ -14,7 +32,10 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/assets/**", "/*.(png|svg|ico)"]
+        "files": [
+          "/assets/**",
+          "/*.(png|svg|ico)"
+        ]
       }
     }
   ],
@@ -26,7 +47,25 @@
         "https://fonts.gstatic.com/**",
         "https://cdnjs.cloudflare.com/**"
       ],
-      "cacheConfig": { "strategy": "performance", "maxSize": 60, "maxAge": "30d" }
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 60,
+        "maxAge": "30d"
+      }
+    },
+    {
+      "name": "font-files",
+      "urls": [
+        "https://cdn.jsdelivr.net/fontsource/**",
+        "https://cdn.jsdelivr.net/npm/@fontsource/**",
+        "https://cdn.fontshare.com/**",
+        "https://api.fontshare.com/**"
+      ],
+      "cacheConfig": {
+        "strategy": "performance",
+        "maxSize": 200,
+        "maxAge": "30d"
+      }
     }
   ]
 }

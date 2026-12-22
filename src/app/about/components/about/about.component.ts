@@ -22,7 +22,7 @@ const TOOLS = [
   { href: 'colors', name: 'MAIN.TABS.COLOR', text: 'DASHBOARD.SCREENS.COLORS' },
   { href: 'palette', name: 'MAIN.TABS.PALETTE', text: 'DASHBOARD.SCREENS.PALETTE' },
   { href: 'kit', name: 'MAIN.TABS.KIT', text: 'DASHBOARD.SCREENS.KIT' },
-  { href: 'prompt', name: 'MAIN.TABS.PROMPT', text: 'DASHBOARD.SCREENS.PROMPT' },
+  { href: 'ai', name: 'MAIN.TABS.AI', text: 'DASHBOARD.SCREENS.AI' },
   { href: 'json', name: 'MAIN.TABS.JSON', text: 'DASHBOARD.SCREENS.JSON' },
   { href: 'text', name: 'MAIN.TABS.TEXT', text: 'DASHBOARD.SCREENS.TEXT' }
 ].map(tool => ({ ...tool, icon: sectionIcon(tool.href) }));
@@ -34,7 +34,7 @@ const LIMITS = ['FONT_FILES', 'FONTSHARE', 'CJK_TYPING', 'SAMPLES', 'OFFLINE', '
 const ROADMAP = ['COMPARE', 'FAVORITES', 'LANGUAGES'] as const;
 
 /** What the project is built with. Names only, so nothing here drifts out of date. */
-const BUILT_WITH = ['Angular 22', 'Taiga UI 5', 'TypeScript', 'Signals and zoneless', 'culori', 'Fontsource', 'Google Fonts', 'Fontshare'];
+const BUILT_WITH = ['Angular 22', 'Taiga UI 5', 'TypeScript', 'Signals and zoneless', 'culori', 'js-yaml', 'Ajv', 'gpt-tokenizer', 'Fontsource', 'Google Fonts', 'Fontshare'];
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

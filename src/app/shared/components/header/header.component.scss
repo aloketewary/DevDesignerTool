@@ -81,7 +81,8 @@ nav[tuiNavigationNav] {
   padding: 1rem;
 }
 
-nav[tuiNavigationNav] > a[tuiButton] {
+nav[tuiNavigationNav] > a[tuiButton],
+nav[tuiNavigationNav] > button[tuiButton] {
   inline-size: 100%;
   justify-content: flex-start;
 }
@@ -99,5 +100,25 @@ nav[tuiNavigationNav] > a[tuiButton] {
   margin-inline-start: auto;
   font-family: var(--brand-mono);
   font-size: 0.6875rem;
+  color: var(--tui-text-tertiary);
+}
+.sub-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-inline-start: 1.25rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--tui-border-normal);
+}
+.sub-menu > a[tuiButton] {
+  inline-size: 100%;
+  justify-content: flex-start;
+}
+.sub-label {
+  margin: 0.5rem 0.25rem 0.125rem;
+  font-family: var(--brand-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--tui-text-tertiary);
 }

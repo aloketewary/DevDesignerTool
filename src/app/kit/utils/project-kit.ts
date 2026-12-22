@@ -12,6 +12,15 @@ export interface KitFont {
   readonly slug?: string;
 }
 
+/** An icon the reader kept in the project. Only exportable ones become files. */
+export interface KitIcon {
+  readonly id: string;
+  readonly name: string;
+  readonly libraryName: string;
+  readonly svg: string;
+  readonly exportable: boolean;
+}
+
 export interface KitFile {
   /** Path inside the kit, for example `tokens/colors.css`. */
   readonly path: string;
@@ -137,7 +146,7 @@ export function typographyCss(font: KitFont | null, headingFont: KitFont | null 
 }
 
 /** README that explains each file and how to wire it into a project. */
-export function kitReadme(scheme: GeneratedScheme, font: KitFont | null, headingFont: KitFont | null = null): string {
+export function kitReadme(scheme: GeneratedScheme, font: KitFont | null, headingFont: KitFont | null = null, icons: readonly KitIcon[] = []): string {
   const families = scheme.families.map(scale => `- ${scale.name}`).join('\n');
   const fontLine = font
     ? `- \`styles/typography.css\`: loads ${font.family} from ${fontSourceName(font)} and sets it as the base font.`
@@ -158,6 +167,7 @@ export function kitReadme(scheme: GeneratedScheme, font: KitFont | null, heading
     '- `tailwind.config.js`: Tailwind CSS v3 theme colors and font.',
     fontLine,
     ...(headingLine ? [headingLine] : []),
+    ...(icons.some(icon => icon.exportable) ? ['- `icons/`: the SVG icons you kept, with a `NOTICE.txt` that names their libraries.'] : []),
     '',
     '## Use with plain CSS',
     '',
@@ -183,13 +193,45 @@ export function kitReadme(scheme: GeneratedScheme, font: KitFont | null, heading
   ].join('\n');
 }
 
-/** All files of the kit, in the order they appear in the archive. */
-export function buildProjectKit(scheme: GeneratedScheme, font: KitFont | null, headingFont: KitFont | null = null): KitFile[] {
+/** File name of an icon inside the kit, for example `lucide-star.svg`. Unique per catalog entry. */
+export function iconFileName(icon: KitIcon): string {
+  return `${icon.id.replace(':', '-')}.svg`;
+}
+
+/** One SVG per exportable icon, plus a notice naming the libraries so their licenses can be followed. */
+function iconFiles(icons: readonly KitIcon[]): KitFile[] {
+  const exportable = icons.filter(icon => icon.exportable);
+  if (exportable.length === 0) {
+    return [];
+  }
+  const libraries = [...new Set(exportable.map(icon => icon.libraryName))].sort();
+  const notice = [
+    'These icons come from open-source libraries. Each keeps its own license.',
+    'Check the library license before you ship them, and add attribution where it asks for it.',
+    '',
+    ...libraries.map(library => `- ${library}`),
+    '',
+    'Licenses are listed at https://aloketewary.github.io/DevDesignerTool/about/licence',
+    ''
+  ].join('\n');
   return [
-    { path: 'README.md', text: kitReadme(scheme, font, headingFont) },
+    ...exportable.map(icon => ({ path: `icons/${iconFileName(icon)}`, text: `${icon.svg}\n` })),
+    { path: 'icons/NOTICE.txt', text: notice }
+  ];
+}
+
+/** All files of the kit, in the order they appear in the archive. */
+export function buildProjectKit(
+  scheme: GeneratedScheme,
+  font: KitFont | null,
+  headingFont: KitFont | null = null,
+  icons: readonly KitIcon[] = []
+): KitFile[] {
+  return [
+    { path: 'README.md', text: kitReadme(scheme, font, headingFont, icons) },
     { path: 'tokens/colors.css', text: `${CSS_VARIABLES.text(scheme)}\n${darkColorCss(scheme)}` },
     { path: 'tokens/colors.tokens.json', text: DESIGN_TOKENS.text(scheme) },
     { path: 'tailwind.config.js', text: tailwindConfig(scheme, font, headingFont) },
     { path: 'styles/typography.css', text: typographyCss(font, headingFont) },
-  ];
+  ].concat(iconFiles(icons));
 }

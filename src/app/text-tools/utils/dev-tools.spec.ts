@@ -1,32 +1,4 @@
-import { decodeJwt, describeTime, formatDiff, jsonDiff, parseTime } from './dev-tools';
-
-describe('JSON compare', () => {
-  it('reports no differences for equal documents', () => {
-    expect(formatDiff(jsonDiff({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }))).toBe('');
-  });
-
-  it('reports changed, added and removed keys with their paths', () => {
-    const left = { name: 'a', id: 3, meta: { x: 1 } };
-    const right = { name: 'b', meta: { x: 1, y: true } };
-    // Keys come in the order they first appear: left keys, then keys only on the right.
-    expect(formatDiff(jsonDiff(left, right))).toBe(
-      'changed $.name: "a" -> "b"\nremoved $.id: 3\nadded $.meta.y: true'
-    );
-  });
-
-  it('compares arrays by position and reports extra items', () => {
-    expect(formatDiff(jsonDiff([1, 2, 3], [1, 5]))).toBe('changed $[1]: 2 -> 5\nremoved $[2]: 3');
-    expect(formatDiff(jsonDiff([1], [1, 'x']))).toBe('added $[1]: "x"');
-  });
-
-  it('treats a type change as a change', () => {
-    expect(formatDiff(jsonDiff({ a: [1] }, { a: { 0: 1 } }))).toBe('changed $.a: [1] -> {"0":1}');
-  });
-
-  it('quotes keys that are not plain identifiers', () => {
-    expect(formatDiff(jsonDiff({ 'user-id': 1 }, { 'user-id': 2 }))).toBe('changed $["user-id"]: 1 -> 2');
-  });
-});
+import { decodeJwt, describeTime, parseTime } from './dev-tools';
 
 describe('JWT decoder', () => {
   // header {"alg":"HS256","typ":"JWT"}, payload {"sub":"42","iat":1700000000,"exp":1700003600}

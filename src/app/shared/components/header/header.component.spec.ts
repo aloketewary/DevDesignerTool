@@ -21,7 +21,8 @@ class HostComponent { }
 
 const tabs = [
   { content: 'ICONS', href: 'icons', label: 'MAIN.TABS.ICON' },
-  { content: 'COLORS', href: 'colors', label: 'MAIN.TABS.COLOR' }
+  { content: 'COLORS', href: 'colors', label: 'MAIN.TABS.COLOR' },
+  { content: 'JSON', href: 'json', label: 'MAIN.TABS.JSON' }
 ];
 
 describe('HeaderComponent', () => {
@@ -33,7 +34,7 @@ describe('HeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
-        provideRouter([{ path: 'icons', component: BlankComponent }, { path: 'colors', component: BlankComponent }]),
+        provideRouter([{ path: 'icons', component: BlankComponent }, { path: 'colors', component: BlankComponent }, { path: 'json/:tool', component: BlankComponent }]),
         provideTaiga(),
         provideTranslateService(),
         { provide: UiService, useValue: { getMainTabs: () => of(tabs) } },
@@ -63,6 +64,20 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   });
 
+  it('lists a section\'s tools in the drawer once the section is unfolded', () => {
+    header['open'].set(true);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    const toggle = () => document.querySelector<HTMLButtonElement>('nav[tuiNavigationNav] button[aria-controls="drawer-menu-json"]')!;
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(document.querySelector('a[href="/json/format"]')).toBeNull();
+    toggle().click();
+    fixture.detectChanges();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelector('a[href="/json/format"]')).not.toBeNull();
+    header['open'].set(false);
+    fixture.detectChanges();
+  });
   it('switches the theme through the shared ThemeService', () => {
     const theme = TestBed.inject(ThemeService);
     theme.set('light');

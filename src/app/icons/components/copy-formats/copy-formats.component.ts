@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TuiButton, TuiIcon, TuiTitle } from '@taiga-ui/core';
 import { TuiSegmented } from '@taiga-ui/kit';
+import { ProjectService } from '../../../shared/services/project.service';
 import { downloadBlob } from '../../../shared/utils/download';
 import { CatalogEntry, CopyFormat } from '../../models/catalog';
 import { buildExportFormats } from '../../utils/icon-export';
@@ -28,6 +29,7 @@ const DEFAULT_SIZE_INDEX = 1;
 })
 export class CopyFormatsComponent implements OnDestroy {
   private readonly translate = inject(TranslateService);
+  private readonly project = inject(ProjectService);
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   readonly entry = input.required<CatalogEntry>();
@@ -48,6 +50,10 @@ export class CopyFormatsComponent implements OnDestroy {
       ? buildExportFormats(sourceSvg, ligature, { size: EXPORT_SIZES[this.sizeIndex()], color: this.color() })
       : [];
   });
+  /** Whether this entry can be kept in the project. It needs SVG source to show and export later. */
+  protected readonly canAddToProject = computed(() => !!this.entry().sourceSvg);
+  protected readonly inProject = computed(() => this.project.project().icons.some(icon => icon.id === this.entry().id));
+  protected readonly projectFull = signal(false);
   protected readonly hasSnippets = computed(() => this.generated().length > 0);
   protected readonly formats = computed(() => [...this.entry().copyFormats, ...this.generated()]);
 
@@ -63,6 +69,15 @@ export class CopyFormatsComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.timers.forEach(timer => clearTimeout(timer));
+  }
+
+  protected toggleProject(): void {
+    const { id, ligature, libraryName, sourceSvg, copyFormats } = this.entry();
+    if (!sourceSvg) return;
+    const done = this.project.toggleIcon({
+      id, name: ligature, libraryName, svg: sourceSvg, exportable: copyFormats.some(format => format.id === 'svg')
+    });
+    this.projectFull.set(!done);
   }
 
   protected setColor(event: Event): void {

@@ -1,0 +1,201 @@
+{
+  "updated": "2026-12-22",
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "sources": {
+    "openai": "https://developers.openai.com/api/docs/pricing",
+    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "google": "https://aistudio.google.com/docs/pricing"
+  },
+  "models": [
+    {
+      "id": "gpt-6.3-astra",
+      "label": "GPT-6.3 Astra",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 922000,
+      "input": 8,
+      "output": 40,
+      "longAbove": 272000,
+      "longInput": 16,
+      "longOutput": 60
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "label": "GPT-6.2 Sol",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 922000,
+      "input": 2,
+      "output": 10,
+      "longAbove": 272000,
+      "longInput": 4,
+      "longOutput": 15
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "label": "GPT-6.1 Terra",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 922000,
+      "input": 1,
+      "output": 5,
+      "longAbove": 272000,
+      "longInput": 2,
+      "longOutput": 7.5
+    },
+    {
+      "id": "gpt-6-luna",
+      "label": "GPT-6 Luna",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 922000,
+      "input": 0.1,
+      "output": 0.5,
+      "longAbove": 272000,
+      "longInput": 0.2,
+      "longOutput": 0.75
+    },
+    {
+      "id": "gpt-5.5",
+      "label": "GPT-5.5",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 1050000,
+      "input": 5,
+      "output": 30,
+      "longAbove": 272000,
+      "longInput": 10,
+      "longOutput": 45
+    },
+    {
+      "id": "gpt-5.4-mini",
+      "label": "GPT-5.4 mini",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 272000,
+      "input": 0.75,
+      "output": 4.5
+    },
+    {
+      "id": "gpt-4.1",
+      "label": "GPT-4.1",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 1047576,
+      "input": 2,
+      "output": 8
+    },
+    {
+      "id": "gpt-4o",
+      "label": "GPT-4o",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 128000,
+      "input": 2.5,
+      "output": 10
+    },
+    {
+      "id": "gpt-4o-mini",
+      "label": "GPT-4o mini",
+      "provider": "openai",
+      "tokenizer": "o200k",
+      "context": 128000,
+      "input": 0.15,
+      "output": 0.6
+    },
+    {
+      "id": "claude-fable-5-2",
+      "label": "Claude Fable 5.2",
+      "provider": "anthropic",
+      "tokenizer": "claude",
+      "context": 1000000,
+      "input": 8,
+      "output": 40
+    },
+    {
+      "id": "claude-opus-5-6",
+      "label": "Claude Opus 5.6",
+      "provider": "anthropic",
+      "tokenizer": "claude",
+      "context": 1000000,
+      "input": 4,
+      "output": 20
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "label": "Claude Sonnet 5.6",
+      "provider": "anthropic",
+      "tokenizer": "claude",
+      "context": 1000000,
+      "input": 2,
+      "output": 10
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "provider": "anthropic",
+      "tokenizer": "claude",
+      "context": 1000000,
+      "input": 0.1,
+      "output": 0.5,
+      "longAbove": 100000,
+      "longInput": 0.5,
+      "longOutput": 2.5
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "label": "Claude Haiku 4.5",
+      "provider": "anthropic",
+      "tokenizer": "claude-legacy",
+      "context": 200000,
+      "input": 1,
+      "output": 5
+    },
+    {
+      "id": "gemini-4-carbon",
+      "label": "Gemini 4 Carbon",
+      "provider": "google",
+      "tokenizer": "gemini",
+      "context": 1048576,
+      "input": 4,
+      "output": 20
+    },
+    {
+      "id": "gemini-4-neon",
+      "label": "Gemini 4 Neon",
+      "provider": "google",
+      "tokenizer": "gemini",
+      "context": 1048576,
+      "input": 3,
+      "output": 15
+    },
+    {
+      "id": "gemini-4-hydrogen",
+      "label": "Gemini 4 Hydrogen",
+      "provider": "google",
+      "tokenizer": "gemini",
+      "context": 1048576,
+      "input": 1.5,
+      "output": 7.5
+    },
+    {
+      "id": "gemini-3.8-flash",
+      "label": "Gemini 3.8 Flash",
+      "provider": "google",
+      "tokenizer": "gemini",
+      "context": 1048576,
+      "input": 0.75,
+      "output": 3.75
+    },
+    {
+      "id": "gemini-3.5-flash-lite",
+      "label": "Gemini 3.5 Flash-Lite",
+      "provider": "google",
+      "tokenizer": "gemini",
+      "context": 1048576,
+      "input": 0.3,
+      "output": 2.5
+    }
+  ]
+}

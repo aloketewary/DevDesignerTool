@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga } from '@taiga-ui/core';
 import { of, throwError } from 'rxjs';
 import { UiService } from '../../shared/services/ui.service';
@@ -26,7 +27,7 @@ describe('FontComponent', () => {
   async function create(getFontsData: () => unknown) {
     await TestBed.configureTestingModule({
       imports: [FontComponent],
-      providers: [provideTaiga(), provideRouter([]), { provide: UiService, useValue: { getFontsData } }]
+      providers: [provideTaiga(), provideTranslateService(), provideRouter([]), { provide: UiService, useValue: { getFontsData } }]
     }).compileComponents();
     fixture = TestBed.createComponent(FontComponent);
     fixture.detectChanges();
@@ -48,10 +49,11 @@ describe('FontComponent', () => {
 
   it('filters by source and shows the source on each card', async () => {
     await create(() => of(mixedSources));
-    const labels = Array.from(host().querySelectorAll('.source-filter button')).map(button => button.textContent?.trim());
+    const labels = Array.from(host().querySelectorAll('.source-tabs button')).map(button => button.textContent?.trim());
     expect(labels).toEqual(['All sources', 'Google Fonts', 'Fontshare']);
-    fixture.componentInstance.source.set('fontshare');
+    Array.from(host().querySelectorAll<HTMLButtonElement>('.source-tabs button')).find(button => button.textContent?.includes('Fontshare'))!.click();
     fixture.detectChanges();
+    expect(host().querySelector('.source-tabs button[aria-pressed="true"]')?.textContent).toContain('Fontshare');
     expect(host().querySelectorAll('.font-row').length).toBe(1);
     expect(host().querySelector('.font-category')?.textContent).toContain('Fontshare');
     fixture.componentInstance.clearFilters();
@@ -79,7 +81,7 @@ describe('FontComponent', () => {
 
   it('hides the source filter when every family comes from one source', async () => {
     await create(() => of(fonts));
-    expect(host().querySelector('.source-filter')).toBeNull();
+    expect(host().querySelector('.source-tabs')).toBeNull();
   });
 
   it('has no search field of its own, and shows the active filter as a removable chip', async () => {

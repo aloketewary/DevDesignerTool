@@ -30,11 +30,8 @@
   font-size: 12px;
 }
 
-.source-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
+app-tool-tabs.source-tabs {
+  margin-top: 12px;
 }
 
 .category-filter {

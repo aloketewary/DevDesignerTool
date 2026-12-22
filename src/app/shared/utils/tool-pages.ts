@@ -1,0 +1,62 @@
+import { ResolveFn } from '@angular/router';
+import { ToolBase } from './tool-nav';
+
+export interface ToolPage {
+  readonly title: string;
+  readonly description: string;
+}
+
+const RUNS_LOCALLY = 'Runs in your browser.';
+
+/** Document title and meta description of each tool page. Plain English, like every other route title. */
+const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
+  separator: { title: 'List separator and joiner', description: `Turn a pasted list into one delimited line, with optional quotes, tags and intervals. Split on newlines, spaces, commas or semicolons. ${RUNS_LOCALLY}` },
+  lines: { title: 'Line sorter and cleaner', description: `Trim, filter, de-duplicate and sort lines of text. ${RUNS_LOCALLY}` },
+  base64: { title: 'Base64 encoder and decoder', description: `Encode or decode text as Base64 (UTF-8). ${RUNS_LOCALLY}` },
+  url: { title: 'URL encoder and decoder', description: `Encode or decode URL components. ${RUNS_LOCALLY}` },
+  sql: { title: 'SQL formatter', description: `Lay out an SQL query with one clause per line and indented subqueries, or compact it to one line. ${RUNS_LOCALLY}` },
+  uuid: { title: 'UUID generator', description: `Generate random UUIDs: v4 is fully random, v7 sorts by creation time. ${RUNS_LOCALLY}` },
+  hash: { title: 'Hash and HMAC generator', description: `SHA-1, SHA-256, SHA-384 or SHA-512 of any text as hex or Base64, with an optional HMAC key. ${RUNS_LOCALLY}` },
+  jwt: { title: 'JWT decoder', description: `Decode a JWT header and payload and convert its dates. The signature is not verified. ${RUNS_LOCALLY}` },
+  time: { title: 'Unix timestamp converter', description: `Convert Unix seconds or milliseconds, or a date string, to ISO, UTC and local time. ${RUNS_LOCALLY}` },
+  cron: { title: 'Cron expression explainer', description: `Explain a cron expression in plain English, build one from dropdowns and list its next runs. Supports Unix and AWS formats. ${RUNS_LOCALLY}` },
+  regex: { title: 'Regex tester', description: `Test a regular expression against text with live highlighting, capture groups and an optional replacement. ${RUNS_LOCALLY}` },
+  urlparts: { title: 'URL parser', description: `Split a URL into scheme, host, port, path, query and fragment, with each query parameter decoded. ${RUNS_LOCALLY}` },
+  curl: { title: 'cURL to code converter', description: `Turn a cURL command into code for fetch, axios, Python requests or Go. ${RUNS_LOCALLY}` },
+  numbers: { title: 'Number base converter', description: `Convert a whole number between binary, octal, decimal and hex, with its size in bits and bytes. Big numbers work. ${RUNS_LOCALLY}` },
+  chmod: { title: 'chmod calculator', description: `Turn a Unix file mode into octal, letters and plain words, or tick the boxes to build one. ${RUNS_LOCALLY}` },
+  prompt: { title: 'Prompt builder', description: 'Turn a short request into a structured prompt for any AI assistant. Nothing leaves your browser.' },
+  structured: { title: 'Structured output schema helper', description: `Turn a JSON Schema into an OpenAI response format, an OpenAI or Anthropic tool, or a Gemini schema, and check a model reply against it. ${RUNS_LOCALLY}` },
+  context: { title: 'Context window fit checker', description: `See how much of each GPT, Claude and Gemini context window a prompt uses, and how much room is left for the reply. ${RUNS_LOCALLY}` },
+  tokens: { title: 'Token counter and API cost', description: `Count the tokens in a prompt or JSON payload and see what it costs to send to GPT, Claude and Gemini. ${RUNS_LOCALLY}` },
+  format: { title: 'JSON formatter and minifier', description: `Format or minify JSON with a choice of indent. Errors show the parser message. ${RUNS_LOCALLY}` },
+  compare: { title: 'JSON compare', description: `Compare two JSON documents side by side, with changed, added and removed values highlighted. ${RUNS_LOCALLY}` },
+  schema: { title: 'JSON Schema validator', description: `Check JSON data against a JSON Schema (draft 2020-12 or draft-07) and list every problem with its path. ${RUNS_LOCALLY}` },
+  openapi: { title: 'OpenAPI body checker', description: `Check one endpoint's request or response body against an OpenAPI 3.0, 3.1 or Swagger 2.0 spec written as JSON or YAML. ${RUNS_LOCALLY}` },
+  yaml: { title: 'JSON and YAML converter', description: `Convert JSON to YAML or YAML to JSON. Anchors are expanded and multi-document files become an array. ${RUNS_LOCALLY}` },
+  code: { title: 'JSON to code', description: `Turn a JSON sample into types for TypeScript, Zod, Java, Kotlin, C#, Go, Rust, Swift, Dart, Python, PHP or JSON Schema. ${RUNS_LOCALLY}` },
+  mock: { title: 'Mock JSON data generator', description: `Make fake JSON records from a JSON Schema. Field names such as email or city get matching values, and a seed repeats the output. ${RUNS_LOCALLY}` },
+};
+
+const SECTION_FALLBACK: Readonly<Record<ToolBase, ToolPage>> = {
+  ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit and shape structured output.' },
+  text: { title: 'Text tools', description: 'Free browser tools for text: Base64, URL encoding, hashes, JWTs, timestamps, cron, regex, SQL, cURL and more.' },
+  json: { title: 'JSON tools', description: 'Free browser tools for JSON: format, compare, validate, convert to YAML or code, and make mock data.' },
+};
+
+/** Title and description of one tool, for routes that are not a `:tool` route. */
+export function toolPage(id: string): ToolPage {
+  return TOOL_PAGES[id];
+}
+
+function pageOf(base: ToolBase, id: string | null): ToolPage {
+  return (id ? TOOL_PAGES[id] : undefined) ?? SECTION_FALLBACK[base];
+}
+
+/** Route `title` for a `:tool` route. */
+export const toolPageTitle = (base: ToolBase): ResolveFn<string> =>
+  route => pageOf(base, route.paramMap.get('tool')).title;
+
+/** Route `resolve.description` for a `:tool` route. The SEO service reads it from the route data. */
+export const toolPageDescription = (base: ToolBase): ResolveFn<string> =>
+  route => pageOf(base, route.paramMap.get('tool')).description;

@@ -85,19 +85,77 @@
       @for (group of groups(); track group.id) {
         <p class="group-label">{{ group.label | translate }}</p>
         @for (tab of group.tabs; track tab.href) {
-          <a
-            tuiButton
-            #active="routerLinkActive"
-            routerLink="/{{ tab.href }}"
-            routerLinkActive
-            ariaCurrentWhenActive="page"
-            size="l"
-            [appearance]="active.isActive ? 'primary' : 'flat'"
-            [iconStart]="iconFor(tab.href)"
-            (click)="open.set(false)"
-          >
-            {{ tab.label | translate }}
-          </a>
+          @if (menus[tab.href]; as menu) {
+            @if (flatMenus.includes(tab.href)) {
+              @for (tools of menu; track tools.labelKey) {
+                @for (tool of tools.tools; track tool.id) {
+                  <a
+                    tuiButton
+                    #flatActive="routerLinkActive"
+                    [routerLink]="tool.link"
+                    routerLinkActive
+                    ariaCurrentWhenActive="page"
+                    size="l"
+                    [appearance]="flatActive.isActive ? 'primary' : 'flat'"
+                    [iconStart]="tool.icon"
+                    (click)="open.set(false)"
+                  >
+                    {{ tool.labelKey | translate }}
+                  </a>
+                }
+              }
+            } @else {
+              <button
+                tuiButton
+                type="button"
+                size="l"
+                [appearance]="currentSection() === tab.href ? 'secondary' : 'flat'"
+                [iconStart]="iconFor(tab.href)"
+                [iconEnd]="unfolded() === tab.href ? '@tui.chevron-up' : '@tui.chevron-down'"
+                [attr.aria-expanded]="unfolded() === tab.href"
+                [attr.aria-controls]="'drawer-menu-' + tab.href"
+                (click)="toggleMenu(tab.href)"
+              >
+                {{ tab.label | translate }}
+              </button>
+              @if (unfolded() === tab.href) {
+                <div class="sub-menu" [id]="'drawer-menu-' + tab.href">
+                  @for (tools of menu; track tools.labelKey) {
+                    <p class="sub-label">{{ tools.labelKey | translate }}</p>
+                    @for (tool of tools.tools; track tool.id) {
+                      <a
+                        tuiButton
+                        #toolActive="routerLinkActive"
+                        [routerLink]="tool.link"
+                        routerLinkActive
+                        ariaCurrentWhenActive="page"
+                        size="m"
+                        [appearance]="toolActive.isActive ? 'primary' : 'flat'"
+                        [iconStart]="tool.icon"
+                        (click)="open.set(false)"
+                      >
+                        {{ tool.labelKey | translate }}
+                      </a>
+                    }
+                  }
+                </div>
+              }
+            }
+          } @else {
+            <a
+              tuiButton
+              #active="routerLinkActive"
+              routerLink="/{{ tab.href }}"
+              routerLinkActive
+              ariaCurrentWhenActive="page"
+              size="l"
+              [appearance]="active.isActive ? 'primary' : 'flat'"
+              [iconStart]="iconFor(tab.href)"
+              (click)="open.set(false)"
+            >
+              {{ tab.label | translate }}
+            </a>
+          }
         }
       }
     </nav>

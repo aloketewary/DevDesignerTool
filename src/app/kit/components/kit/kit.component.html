@@ -85,6 +85,26 @@
           </ul>
         </div>
       }
+      <div class="field">
+        <span class="label" id="kit-icons-label">{{ 'KIT.ICONS' | translate }}</span>
+        @if (icons().length) {
+          <ul class="kit-icons" aria-labelledby="kit-icons-label">
+            @for (icon of icons(); track icon.id) {
+              <li class="kit-icon">
+                <span class="kit-icon-glyph" aria-hidden="true" [innerHTML]="icon.svg | safeSvg"></span>
+                <span class="kit-icon-name" [attr.title]="icon.libraryName">{{ icon.name }}</span>
+                <button tuiButton type="button" size="xs" appearance="flat" iconStart="@tui.x"
+                  [attr.aria-label]="'KIT.ICON_REMOVE' | translate: { name: icon.name }" (click)="removeIcon(icon.id)"></button>
+              </li>
+            }
+          </ul>
+          @if (exportableCount() < icons().length) {
+            <p class="hint">{{ 'KIT.ICONS_SKIPPED' | translate }}</p>
+          }
+        } @else {
+          <p class="hint">{{ 'KIT.ICONS_EMPTY' | translate }} <a routerLink="/icons">{{ 'KIT.ICONS_OPEN' | translate }}</a></p>
+        }
+      </div>
     </section>
 
     <section class="panel app-glass preview" aria-labelledby="kit-preview-title">
