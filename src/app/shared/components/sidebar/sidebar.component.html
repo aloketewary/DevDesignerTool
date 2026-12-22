@@ -3,6 +3,16 @@
     <a tuiAsideItem routerLink="/" [routerLinkActiveOptions]="{ exact: true }" iconStart="@tui.layout-dashboard">
       {{ 'MAIN.TABS.DASHBOARD' | translate }}
     </a>
+    @if (pinnedTools().length) {
+      @if (expanded()) {
+        <p class="group-label">{{ 'NAV.GROUP.PINNED' | translate }}</p>
+      } @else {
+        <hr class="group-rule" aria-hidden="true" />
+      }
+      @for (tool of pinnedTools(); track tool.path) {
+        <a tuiAsideItem [routerLink]="tool.path" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
+      }
+    }
     @for (group of groups(); track group.id) {
       @if (expanded()) {
         <p class="group-label">{{ group.label | translate }}</p>

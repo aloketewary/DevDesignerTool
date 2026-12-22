@@ -9,8 +9,10 @@ import { FontsData } from '../fonts/models/fonts-data';
 import { MainTabs } from '../shared/model/main-tabs';
 import { sectionOf } from '../shared/services/recent-sections.service';
 import { ThemeService } from '../shared/services/theme.service';
+import { ToolShortcutsService } from '../shared/services/tool-shortcuts.service';
 import { UiService } from '../shared/services/ui.service';
 import { sectionIcon } from '../shared/utils/section-icons';
+import { ToolRef } from '../shared/utils/tool-nav';
 import { rankMatches } from './search-ranking';
 import { IconSearchIndex, SearchGroup, SearchResult, SearchScope } from './search.model';
 
@@ -90,6 +92,7 @@ export class GlobalSearchService {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly theme = inject(ThemeService);
+  private readonly shortcuts = inject(ToolShortcutsService);
 
   readonly isOpen = signal(false);
   readonly scope = signal<SearchScope>('all');
@@ -190,11 +193,18 @@ export class GlobalSearchService {
       return [];
     }
     const destinations = scope === 'all' ? this.mainDestinations() : SUB_DESTINATIONS.filter(item => item.section === 'colors');
-    const groups: SearchGroup[] = [{
+    const groups: SearchGroup[] = [];
+    if (scope === 'all') {
+      groups.push(
+        { id: 'pinned', label: 'SEARCH.GROUP.PINNED', results: this.shortcuts.pinned().map(tool => this.toolResult('pinned', tool)) },
+        { id: 'recent', label: 'SEARCH.GROUP.RECENT', results: this.shortcuts.recents().map(tool => this.toolResult('recent', tool)) }
+      );
+    }
+    groups.push({
       id: 'tools',
       label: 'SEARCH.GROUP.TOOLS',
       results: destinations.map(item => this.toResult(item))
-    }];
+    });
     if (scope === 'all') {
       groups.push({ id: 'actions', label: 'SEARCH.GROUP.ACTIONS', results: this.actions() });
     }
@@ -210,6 +220,18 @@ export class GlobalSearchService {
       section: tab.href,
       keywords: ''
     }));
+  }
+
+  /** A pinned or recent tool: its name, and the section it belongs to as the detail. */
+  private toolResult(group: 'pinned' | 'recent', tool: ToolRef): SearchResult {
+    return {
+      id: `${group}:${tool.path}`,
+      group,
+      title: this.translate.instant(tool.labelKey),
+      detail: this.translate.instant(`MAIN.TABS.${tool.base.toUpperCase()}`),
+      icon: tool.icon,
+      url: tool.path,
+    };
   }
 
   private toResult(item: Destination): SearchResult {

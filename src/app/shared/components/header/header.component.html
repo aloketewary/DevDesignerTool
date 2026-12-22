@@ -82,6 +82,24 @@
     </header>
 
     <nav tuiNavigationNav [attr.aria-label]="'APP.HEADER.SECTIONS' | translate">
+      @if (pinnedTools().length) {
+        <p class="group-label">{{ 'NAV.GROUP.PINNED' | translate }}</p>
+        @for (tool of pinnedTools(); track tool.path) {
+          <a
+            tuiButton
+            #pinnedActive="routerLinkActive"
+            [routerLink]="tool.path"
+            routerLinkActive
+            ariaCurrentWhenActive="page"
+            size="l"
+            [appearance]="pinnedActive.isActive ? 'primary' : 'flat'"
+            [iconStart]="tool.icon"
+            (click)="open.set(false)"
+          >
+            {{ tool.labelKey | translate }}
+          </a>
+        }
+      }
       @for (group of groups(); track group.id) {
         <p class="group-label">{{ group.label | translate }}</p>
         @for (tab of group.tabs; track tab.href) {

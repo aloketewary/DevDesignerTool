@@ -11,6 +11,7 @@ import { GlobalSearchService } from '../../../search/global-search.service';
 import packageJson from '../../../../../package.json';
 import { MainTabs } from '../../model/main-tabs';
 import { ThemeService } from '../../services/theme.service';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
@@ -33,6 +34,7 @@ export class HeaderComponent {
   protected readonly shortcut = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘K' : 'Ctrl K';
 
   protected readonly appVersion = packageJson.version;
+  protected readonly pinnedTools = inject(ToolShortcutsService).pinned;
   protected readonly open = signal(false);
   protected readonly tabs = toSignal(
     this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),

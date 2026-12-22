@@ -7,6 +7,7 @@ import { HeaderComponent } from './shared/components/header/header.component';
 import { SidebarComponent } from './shared/components/sidebar/sidebar.component';
 import { SeoService } from './shared/services/seo.service';
 import { ThemeService } from './shared/services/theme.service';
+import { ToolShortcutsService } from './shared/services/tool-shortcuts.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,4 +26,6 @@ export class AppComponent {
   private readonly theme = inject(ThemeService);
   // Injected so per-route meta tags follow navigation from the first page on.
   private readonly seo = inject(SeoService);
+  // Injected so tools are remembered from the first page on.
+  private readonly toolShortcuts = inject(ToolShortcutsService);
 }

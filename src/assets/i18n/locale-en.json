@@ -1012,6 +1012,8 @@
             "COLORS": "Paste a color such as #9575CD or rgb(149, 117, 205). Press Backspace to search everything."
         },
         "GROUP": {
+            "PINNED": "Pinned tools",
+            "RECENT": "Recent tools",
             "TOOLS": "Go to",
             "ACTIONS": "Actions",
             "ICONS": "Icons",
@@ -1091,6 +1093,7 @@
     },
     "NAV": {
         "GROUP": {
+            "PINNED": "Pinned",
             "ASSETS": "Assets",
             "BUILD": "Build",
             "AI": "AI",
