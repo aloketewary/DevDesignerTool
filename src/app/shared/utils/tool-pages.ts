@@ -38,6 +38,10 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
   aspect: { title: 'Aspect ratio calculator', description: `Reduce a width and height to a ratio, find the nearest common one, scale a size along it and copy the CSS aspect-ratio or Tailwind class. ${RUNS_LOCALLY}` },
   svg: { title: 'SVG optimizer and encoder', description: `Clean up an SVG, compare it with the original, and copy it as a data URI, CSS background or React component. The file never leaves your browser. ${RUNS_LOCALLY}` },
   image: { title: 'Image to Base64 converter', description: `Turn a PNG, JPEG, GIF, WebP or SVG file into a data URI, Base64, a CSS background or an img tag, or decode Base64 back to an image. ${RUNS_LOCALLY}` },
+  cidr: { title: 'CIDR and subnet calculator', description: `Work out the network, broadcast, usable range and host count of an IPv4 or IPv6 CIDR block, split it into subnets and check whether an address is inside it. ${RUNS_LOCALLY}` },
+  http: { title: 'HTTP status codes and headers', description: `Search every HTTP status code and common header: what it means, when to use it, an example and the RFC that defines it. ${RUNS_LOCALLY}` },
+  env: { title: '.env formatter and compare', description: `Tidy and sort a .env file, or compare it with .env.example to find missing and empty names. Values never leave the page. ${RUNS_LOCALLY}` },
+  docker: { title: 'docker run to Compose converter', description: `Turn a docker run command into a docker-compose.yml: ports, volumes, environment, networks, health checks and limits. Options with no Compose key are listed. ${RUNS_LOCALLY}` },
   fluid: { title: 'Fluid typography clamp() calculator', description: `Calculate a clamp() font size that scales between two viewport widths, plus a full fluid type scale as CSS variables in rem. ${RUNS_LOCALLY}` },
   tokens: { title: 'Token counter and API cost', description: `Count the tokens in a prompt or JSON payload and see what it costs to send to GPT, Claude and Gemini. ${RUNS_LOCALLY}` },
   format: { title: 'JSON formatter and minifier', description: `Format or minify JSON with a choice of indent. Errors show the parser message. ${RUNS_LOCALLY}` },
@@ -51,6 +55,7 @@ const TOOL_PAGES: Readonly<Record<string, ToolPage>> = {
 
 const SECTION_FALLBACK: Readonly<Record<ToolBase, ToolPage>> = {
   frontend: { title: 'Frontend tools', description: 'Free browser tools for frontend work: CSS generators, SVG and image encoders, unit converters and more. Everything runs in your browser.' },
+  devops: { title: 'DevOps tools', description: 'Free browser tools for DevOps work: CIDR and subnet calculator, docker run to Compose, .env formatter, HTTP status code and header reference and more. Everything runs in your browser.' },
   ai: { title: 'AI tools', description: 'Free browser tools for AI work: build prompts, count tokens and cost, check context fit and shape structured output.' },
   text: { title: 'Text tools', description: 'Free browser tools for text: Base64, URL encoding, hashes, JWTs, timestamps, cron, regex, SQL, cURL and more.' },
   json: { title: 'JSON tools', description: 'Free browser tools for JSON: format, compare, validate, convert to YAML or code, and make mock data.' },

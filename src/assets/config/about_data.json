@@ -1,5 +1,13 @@
 [
     {
+        "logDate": "Wed Dec 23 2026 02:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "DEVOPS TOOLS"
+        },
+        "description": "Added a DevOps section for infrastructure tools that run in your browser. It starts with a CIDR and subnet calculator for IPv4 and IPv6. Enter a block such as 192.168.1.0/24, 10.0.0.0 255.0.0.0 or 2001:db8::/32 to see the network, broadcast, first and last usable address, host count, netmask and wildcard mask, and what kind of block it is (private, loopback, link-local, documentation and so on). It can split a block into smaller subnets and check whether an address is inside it. The docker run converter turns a docker run command into a docker-compose.yml: ports, volumes (named volumes are declared for you), environment, networks, restart policy, health checks, limits, logging and more. Options that Compose has no key for are listed instead of dropped without a word. The .env tool tidies a .env file (spacing, quotes, duplicates, optional sorting and grouping by prefix) and compares it with .env.example, listing the names that are missing, empty or extra, and can add the missing ones for you. Your values stay in the page. The HTTP reference is a searchable list of status codes and common headers. Each entry says what it means, when to use it and where it is defined, and headers come with an example. Search by number, name or topic, or filter by class or group."
+    },
+    {
         "logDate": "Wed Dec 23 2026 01:30:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",

@@ -56,6 +56,7 @@
             "JSON": "Format, compare, convert, validate",
             "TEXT": "Format, inspect, convert, hash",
             "FRONTEND": "CSS, SVG, units",
+            "DEVOPS": "CIDR, Docker, .env, HTTP",
             "LAST_SEARCH": "Last search: {{term}}",
             "LAST_COLOR": "Last color {{hex}}",
             "LAST_PALETTE": "Your last palette",
@@ -80,7 +81,8 @@
             "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
             "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages.",
             "AI": "Build prompts, count tokens and cost, check context fit and shape structured output.",
-            "FRONTEND": "CSS generators, SVG and image encoders, and unit converters for frontend work."
+            "FRONTEND": "CSS generators, SVG and image encoders, and unit converters for frontend work.",
+            "DEVOPS": "Subnet calculator, docker run to Compose converter, .env formatter and an HTTP status code and header reference for DevOps work."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
@@ -207,7 +209,8 @@
             "TEXT": "Text",
             "JSON": "JSON",
             "AI": "AI",
-            "FRONTEND": "Frontend"
+            "FRONTEND": "Frontend",
+            "DEVOPS": "DevOps"
         }
     },
     "ICONS": {
@@ -633,7 +636,11 @@
             "viewport": "Viewport and DPI",
             "aspect": "Aspect ratio",
             "svg": "SVG optimizer",
-            "image": "Image to Base64"
+            "image": "Image to Base64",
+            "cidr": "CIDR and subnets",
+            "docker": "Docker to Compose",
+            "env": ".env files",
+            "http": "HTTP reference"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -965,7 +972,10 @@
             "LAYOUT": "Layout and type",
             "UNITS": "Units and sizes",
             "ASSETS": "SVG and images",
-            "CONVERT": "Convert"
+            "CONVERT": "Convert",
+            "NETWORK": "Network",
+            "CONFIG": "Config",
+            "REFERENCE": "Reference"
         },
         "JSON_PAGE": {
             "EYEBROW": "JSON"
@@ -1071,7 +1081,11 @@
             "VIEWPORT": "Viewport units and DPI calculator",
             "ASPECT": "Aspect ratio calculator",
             "SVG": "SVG optimizer and encoder",
-            "IMAGE": "Image to Base64 converter"
+            "IMAGE": "Image to Base64 converter",
+            "CIDR": "CIDR and subnet calculator",
+            "DOCKER": "docker run to Compose converter",
+            "ENV": ".env formatter and compare",
+            "HTTP": "HTTP status codes and headers"
         }
     },
     "NAV": {

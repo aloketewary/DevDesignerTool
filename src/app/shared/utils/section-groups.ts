@@ -16,6 +16,7 @@ const GROUP_OF_SECTION: Readonly<Record<string, string>> = {
   kit: 'build',
   ai: 'ai',
   frontend: 'tools',
+  devops: 'tools',
   json: 'tools',
   text: 'tools'
 };

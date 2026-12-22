@@ -1,0 +1,18 @@
+@use '../../../frontend-tools/components/tool';
+
+.field {
+  max-inline-size: 28rem;
+}
+
+.field.narrow {
+  max-inline-size: 12rem;
+}
+
+.tiles.wide {
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+code {
+  font-family: var(--brand-mono);
+  overflow-wrap: anywhere;
+}

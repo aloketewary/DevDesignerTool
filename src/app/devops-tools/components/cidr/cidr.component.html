@@ -1,0 +1,78 @@
+<app-page-header
+  headingId="cidr-title"
+  eyebrow="DevOps"
+  heading="CIDR and subnet calculator"
+  intro="Work out the network, range and host count of an IPv4 or IPv6 block, split it into smaller subnets and check whether an address belongs to it. Runs in your browser."
+/>
+<section class="panel app-glass" aria-labelledby="cidr-title">
+  <label class="option field">
+    <span class="option-label">Address and prefix</span>
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <input tuiInput autocomplete="off" spellcheck="false" placeholder="For example 192.168.1.0/24" [attr.aria-invalid]="parsed().error ? 'true' : null"
+        [ngModel]="text()" (ngModelChange)="text.set($event)" />
+    </tui-textfield>
+  </label>
+  <app-choice-group label="Examples" [options]="examples" [value]="chosenExample()" (valueChange)="useExample($event)" />
+  @if (parsed().error) {
+    <p class="error" role="alert">{{ parsed().error }}</p>
+  } @else if (info(); as i) {
+    <p class="status" role="status">
+      {{ i.kind }}.
+      @if (i.version === 4 && i.address !== i.network) { <span>Host address {{ i.address }} is in the network {{ i.cidr }}.</span> }
+    </p>
+    <div class="tiles" [class.wide]="i.version === 6">
+      @for (tile of tiles(); track tile.label) {
+        <app-copy-tile [label]="tile.label" [value]="tile.value" />
+      }
+    </div>
+    @if (i.netmaskBinary) {
+      <p class="note">Netmask in binary: <code>{{ i.netmaskBinary }}</code></p>
+    }
+    @if (i.note) {
+      <p class="note">{{ i.note }}</p>
+    }
+    @if (i.version === 6) {
+      <p class="note">IPv6 has no broadcast address. {{ count(i.total) }} addresses in total.</p>
+    }
+
+    <div class="block">
+      <h2 class="block-title">Is an address in this range?</h2>
+      <label class="option field">
+        <span class="option-label">Address to check</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput autocomplete="off" spellcheck="false" placeholder="For example 192.168.1.77" [ngModel]="probe()" (ngModelChange)="probe.set($event)" />
+        </tui-textfield>
+      </label>
+      @if (contains(); as c) {
+        @if (c.error) {
+          <p class="error" role="alert">{{ c.error }}</p>
+        } @else if (c.inside !== null) {
+          <p class="status" role="status">{{ probe().trim() }} is {{ c.inside ? 'inside' : 'not inside' }} {{ i.cidr }}.</p>
+        }
+      }
+    </div>
+
+    @if (canSplit()) {
+      <div class="block">
+        <h2 class="block-title">Split into subnets</h2>
+        <label class="option field narrow">
+          <span class="option-label">New prefix length</span>
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput type="number" step="1" min="0" inputmode="numeric" [ngModel]="splitTarget()" (ngModelChange)="setSplit($event)" />
+          </tui-textfield>
+        </label>
+        @if (split(); as s) {
+          @if (s.error) {
+            <p class="error" role="alert">{{ s.error }}</p>
+          } @else if (s.result) {
+            <p class="status" role="status">
+              {{ count(s.result.count) }} subnets of /{{ splitTarget() }}, {{ s.each }} each.
+              @if (s.result.truncated) { <span>Showing the first {{ s.result.subnets.length }}.</span> }
+            </p>
+            <app-code-output label="Subnets" [code]="splitText()" />
+          }
+        }
+      </div>
+    }
+  }
+</section>

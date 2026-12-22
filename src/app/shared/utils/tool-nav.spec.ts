@@ -9,6 +9,7 @@ describe('tool navigation', () => {
     expect(new Set(text).size).toBe(text.length);
     expect(toolIds('ai')).toEqual(['prompt', 'structured', 'tokens', 'context']);
     expect(toolIds('frontend')).toEqual(['shadow', 'radius', 'gradient', 'grid', 'flex', 'fluid', 'units', 'viewport', 'aspect', 'svg', 'image']);
+    expect(toolIds('devops')).toEqual(['cidr', 'docker', 'env', 'http']);
     expect(toolIds('json')).toEqual(['format', 'compare', 'schema', 'openapi', 'yaml', 'code', 'mock']);
   });
 
@@ -29,6 +30,7 @@ describe('tool navigation', () => {
     expect(isToolBase('json')).toBeTrue();
     expect(isToolBase('ai')).toBeTrue();
     expect(isToolBase('frontend')).toBeTrue();
+    expect(isToolBase('devops')).toBeTrue();
     expect(isToolBase('icons')).toBeFalse();
   });
 
@@ -42,13 +44,17 @@ describe('tool navigation', () => {
     expect(TOOL_MENUS['frontend'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/frontend/shadow', '/frontend/radius', '/frontend/gradient', '/frontend/grid', '/frontend/flex', '/frontend/fluid', '/frontend/units', '/frontend/viewport', '/frontend/aspect', '/frontend/svg', '/frontend/image']);
   });
 
+  it('lists the DevOps tools under an expandable parent, with their own pages', () => {
+    expect(FLAT_MENUS).not.toContain('devops');
+    expect(TOOL_MENUS['devops'].flatMap(group => group.tools.map(tool => tool.link))).toEqual(['/devops/cidr', '/devops/docker', '/devops/env', '/devops/http']);
+  });
   it('has a title and description for every tool', () => {
     const route = (tool: string | null) => ({ paramMap: { get: () => tool } }) as never;
-    for (const base of ['text', 'json', 'ai', 'frontend'] as const) {
+    for (const base of ['text', 'json', 'ai', 'frontend', 'devops'] as const) {
       for (const id of toolIds(base)) {
         const title = (toolPageTitle(base) as (r: never) => string)(route(id));
         const description = (toolPageDescription(base) as (r: never) => string)(route(id));
-        expect(title).not.toMatch(/^(Text|JSON|Frontend) tools$/);
+        expect(title).not.toMatch(/^(Text|JSON|Frontend|DevOps) tools$/);
         expect(description.length).toBeGreaterThan(40);
       }
     }

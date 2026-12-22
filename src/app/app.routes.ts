@@ -135,6 +135,31 @@ export const routes: Routes = [
     data: { description: toolPage('fluid').description },
     loadComponent: () => import('./frontend-tools/components/fluid-type/fluid-type.component').then(m => m.FluidTypeComponent)
   },
+  { path: 'devops', redirectTo: 'devops/cidr', pathMatch: 'full' },
+  {
+    path: 'devops/cidr',
+    title: toolPage('cidr').title,
+    data: { description: toolPage('cidr').description },
+    loadComponent: () => import('./devops-tools/components/cidr/cidr.component').then(m => m.CidrComponent)
+  },
+  {
+    path: 'devops/docker',
+    title: toolPage('docker').title,
+    data: { description: toolPage('docker').description },
+    loadComponent: () => import('./devops-tools/components/docker-compose/docker-compose.component').then(m => m.DockerComposeComponent)
+  },
+  {
+    path: 'devops/env',
+    title: toolPage('env').title,
+    data: { description: toolPage('env').description },
+    loadComponent: () => import('./devops-tools/components/env-file/env-file.component').then(m => m.EnvFileComponent)
+  },
+  {
+    path: 'devops/http',
+    title: toolPage('http').title,
+    data: { description: toolPage('http').description },
+    loadComponent: () => import('./devops-tools/components/http-reference/http-reference.component').then(m => m.HttpReferenceComponent)
+  },
   {
     path: 'about/terms',
     title: 'Terms of use',
