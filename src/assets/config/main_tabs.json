@@ -30,6 +30,16 @@
         "label": "MAIN.TABS.AI"
     },
     {
+        "content": "FRONTEND",
+        "href": "frontend",
+        "label": "MAIN.TABS.FRONTEND"
+    },
+    {
+        "content": "DEVOPS",
+        "href": "devops",
+        "label": "MAIN.TABS.DEVOPS"
+    },
+    {
         "content": "JSON",
         "href": "json",
         "label": "MAIN.TABS.JSON"

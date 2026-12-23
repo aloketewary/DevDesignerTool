@@ -17,7 +17,8 @@ export class ColorsShellComponent {
       label: 'Check',
       tabs: [
         { id: 'inspector', label: 'Inspector', icon: '@tui.pipette', link: '/colors/inspector' },
-        { id: 'contrast', label: 'Contrast', icon: '@tui.contrast', link: '/colors/contrast' }
+        { id: 'contrast', label: 'Contrast', icon: '@tui.contrast', link: '/colors/contrast' },
+        { id: 'vision', label: 'Color blindness', icon: '@tui.eye', link: '/colors/vision' }
       ]
     },
     {

@@ -1,17 +1,26 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
-import { provideTaiga } from '@taiga-ui/core';
+import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 import { of } from 'rxjs';
+import { PasteHintService } from '../../../shared/services/paste-hint.service';
+import { ToolInputService } from '../../../shared/services/tool-input.service';
 import { UtilService } from '../../../shared/services/util.service';
 import { CODE_LANGUAGES } from '../../utils/json-to-code';
 import { TextToolsComponent } from './text-tools.component';
 
+/** Taiga dropdowns open into the page's `tui-root`, so a spec that opens one mounts the tool inside it. */
+@Component({ imports: [TuiRoot, TextToolsComponent], template: '<tui-root><app-text-tools /></tui-root>' })
+class RootHostComponent { }
+
 describe('TextToolsComponent', () => {
   let fixture: ComponentFixture<TextToolsComponent>;
+  let instance: TextToolsComponent;
   const host = (): HTMLElement => fixture.nativeElement;
 
-  async function create(tool: string, base: 'text' | 'json' | 'ai' = 'text'): Promise<void> {
+  async function create(tool: string, base: 'text' | 'json' | 'ai' = 'text', beforeCreate?: () => void, inRoot = false): Promise<void> {
     const tools =
       base === 'json'
         ? ['format', 'compare', 'schema', 'openapi', 'code', 'yaml', 'mock']
@@ -19,7 +28,7 @@ describe('TextToolsComponent', () => {
           ? ['tokens']
           : ['separator', 'lines', 'base64', 'url', 'sql', 'uuid', 'hash', 'jwt', 'time', 'cron', 'regex', 'urlparts', 'curl', 'numbers', 'chmod'];
     await TestBed.configureTestingModule({
-      imports: [TextToolsComponent],
+      imports: [TextToolsComponent, RootHostComponent],
       providers: [
         provideRouter([]),
         provideTaiga(),
@@ -28,7 +37,16 @@ describe('TextToolsComponent', () => {
         { provide: UtilService, useValue: { copyMessage: () => undefined, showMessage: () => undefined } },
       ],
     }).compileComponents();
+    beforeCreate?.();
+    if (inRoot) {
+      const wrapper = TestBed.createComponent(RootHostComponent);
+      wrapper.detectChanges();
+      fixture = wrapper as unknown as ComponentFixture<TextToolsComponent>;
+      instance = wrapper.debugElement.query(By.directive(TextToolsComponent)).componentInstance;
+      return;
+    }
     fixture = TestBed.createComponent(TextToolsComponent);
+    instance = fixture.componentInstance;
     fixture.detectChanges();
   }
 
@@ -598,5 +616,208 @@ describe('TextToolsComponent', () => {
     await create('uuid');
     expect(host().querySelectorAll('.io-track--panes > .io').length).toBe(1);
     expect(host().querySelector('.pane-nav')).toBeNull();
+  });
+
+  describe('suggestions and handed-over text', () => {
+    const JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    const hint = () => host().querySelector('app-detect-hint');
+    const paste = async (text: string): Promise<void> => {
+      await TestBed.inject(PasteHintService).loadDetector();
+      const data = new DataTransfer();
+      data.setData('text/plain', text);
+      host().querySelector('#text-input')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+      await new Promise(resolve => setTimeout(resolve));
+      fixture.detectChanges();
+    };
+
+    it('suggests the JWT decoder when a token is pasted into another tool', async () => {
+      await create('base64');
+      expect(hint()).toBeNull();
+      await paste(JWT);
+      expect(hint()).not.toBeNull();
+      expect(hint()!.querySelector('.choices button')!.textContent).toContain('DETECT.OPEN_IN');
+    });
+
+    it('does not suggest the tool that is already open', async () => {
+      await create('jwt');
+      await paste(JWT);
+      expect(hint()).toBeNull();
+    });
+
+    it('does not suggest the JSON formatter for JSON pasted into a JSON tool, nor anything in the regex tool', async () => {
+      await create('schema', 'json');
+      await paste('{"a":1}');
+      expect(hint()).toBeNull();
+      TestBed.resetTestingModule();
+      await create('regex');
+      await paste(JWT);
+      expect(hint()).toBeNull();
+    });
+
+    it('opens the suggested tool with the pasted text, and clears the suggestion', async () => {
+      await create('base64');
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      await paste(JWT);
+      hint()!.querySelector<HTMLButtonElement>('.choices button')!.click();
+      fixture.detectChanges();
+      expect(navigate).toHaveBeenCalledWith(['/text/jwt'], { queryParams: undefined });
+      expect(TestBed.inject(ToolInputService).take('/text/jwt')?.text).toBe(JWT);
+      expect(hint()).toBeNull();
+    });
+
+    it('closes the suggestion when it is dismissed', async () => {
+      await create('base64');
+      await paste(JWT);
+      hint()!.querySelector<HTMLButtonElement>('button[aria-label="DETECT.DISMISS"]')!.click();
+      fixture.detectChanges();
+      expect(hint()).toBeNull();
+    });
+
+    it('takes text that was sent to the tool before it opened', async () => {
+      await create('separator', 'text', () => TestBed.inject(ToolInputService).send('/text/separator', { text: 'a\nb\nc' }));
+      fixture.detectChanges();
+      expect(output()).toBe('a,b,c');
+    });
+
+    it('opens Base64 in decode mode when sent that way', async () => {
+      await create('base64', 'text', () => TestBed.inject(ToolInputService).send('/text/base64', { text: 'aGVsbG8=', direction: 'decode' }));
+      fixture.detectChanges();
+      expect(output()).toBe('hello');
+    });
+
+    it('takes text sent while it is open, once', async () => {
+      await create('separator');
+      TestBed.inject(ToolInputService).send('/text/separator', { text: 'x\ny' });
+      TestBed.tick();
+      fixture.detectChanges();
+      expect(output()).toBe('x,y');
+      type('#text-input', 'p\nq');
+      TestBed.tick();
+      expect(output()).toBe('p,q');
+    });
+
+    it('leaves text meant for another tool alone', async () => {
+      await create('separator', 'text', () => TestBed.inject(ToolInputService).send('/text/jwt', { text: 'for the jwt tool' }));
+      fixture.detectChanges();
+      expect(output()).toBe('');
+      expect(TestBed.inject(ToolInputService).take('/text/jwt')?.text).toBe('for the jwt tool');
+    });
+  });
+
+  describe('send to', () => {
+    interface Target {
+      path: string;
+    }
+    interface Internals {
+      sendOpen: { (): boolean; set(value: boolean): void };
+      sendView(): { fits: Target[]; others: Target[] };
+      sendTo(target: Target): void;
+    }
+    const state = () => instance as unknown as Internals;
+    const sendButton = () => host().querySelector<HTMLButtonElement>('button.send-to')!;
+    const decodeJson = () => create('base64', 'text', () => TestBed.inject(ToolInputService).send('/text/base64', { text: btoa('{"a":1}'), direction: 'decode' }), true);
+    const inRoot = (tool: string) => create(tool, 'text', undefined, true);
+    const paths = (targets: Target[]) => targets.map(item => item.path);
+
+    /**
+     * Renders until `done` is true, so a lazy chunk or an effect has time to finish. It waits on microtasks, not
+     * timers: a headless page counts as hidden and throttles chained timers to one a minute.
+     * The menu is drawn by Taiga's portal, so these specs wait on the component's own signals, not on that markup.
+     */
+    const until = async (done: () => boolean, rounds = 200): Promise<void> => {
+      for (let i = 0; i < rounds && !done(); i++) {
+        fixture.detectChanges();
+        TestBed.tick();
+        await Promise.resolve();
+      }
+      fixture.detectChanges();
+    };
+    const settle = () => until(() => false, 20);
+
+    /** Opens the menu, and waits until the output has been looked at when it is expected to fit a tool. */
+    const openMenu = async (expectFit: boolean): Promise<void> => {
+      await TestBed.inject(PasteHintService).loadDetector();
+      state().sendOpen.set(true);
+      await until(() => !expectFit || state().sendView().fits.length > 0);
+    };
+
+    it('is off until there is output, and opens a menu once there is', async () => {
+      await inRoot('base64');
+      expect(sendButton().disabled).toBeTrue();
+      type('#text-input', 'hello');
+      expect(sendButton().disabled).toBeFalse();
+      expect(sendButton().textContent).toContain('TEXT.SEND.LABEL');
+      sendButton().click();
+      await until(() => state().sendOpen());
+      expect(state().sendOpen()).toBeTrue();
+    });
+
+    it('puts the tool the output fits first, such as the JSON formatter for decoded JSON', async () => {
+      await decodeJson();
+      fixture.detectChanges();
+      expect(output()).toBe('{"a":1}');
+      await openMenu(true);
+      const view = state().sendView();
+      expect(paths(view.fits)).toEqual(['/json/format']);
+      expect(paths(view.others)).not.toContain('/json/format');
+      expect(paths(view.others)).not.toContain('/text/base64');
+      expect(paths(view.others)).not.toContain('/text/uuid');
+      expect(view.others.length).toBeGreaterThan(15);
+    });
+
+    it('offers only the other tools when the output fits nothing', async () => {
+      await inRoot('separator');
+      type('#text-input', 'a\nb');
+      await openMenu(false);
+      expect(state().sendView().fits).toEqual([]);
+      expect(paths(state().sendView().others)).not.toContain('/text/separator');
+      expect(paths(state().sendView().others)).toContain('/text/hash');
+    });
+
+    it('opens the chosen tool with the output, even across Text and JSON', async () => {
+      await decodeJson();
+      fixture.detectChanges();
+      await openMenu(true);
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      state().sendTo(state().sendView().fits[0]);
+      expect(navigate).toHaveBeenCalledWith(['/json/format'], { queryParams: undefined });
+      expect(TestBed.inject(ToolInputService).take('/json/format')).toEqual({ text: '{"a":1}', direction: undefined });
+      expect(state().sendOpen()).toBeFalse();
+    });
+
+    it('can send to a tool the output was not recognised for', async () => {
+      await inRoot('separator');
+      type('#text-input', 'a\nb');
+      await openMenu(false);
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      state().sendTo(state().sendView().others.find(item => item.path === '/text/hash')!);
+      expect(navigate).toHaveBeenCalledWith(['/text/hash'], { queryParams: undefined });
+      expect(TestBed.inject(ToolInputService).take('/text/hash')?.text).toBe('a,b');
+    });
+
+    it('sends a color by address, not as text', async () => {
+      await inRoot('lines');
+      type('#text-input', '#ff8800');
+      await openMenu(true);
+      const color = state().sendView().fits.find(item => item.path === '/colors/inspector')!;
+      const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+      state().sendTo(color);
+      expect(navigate).toHaveBeenCalledWith(['/colors/inspector'], { queryParams: { c: jasmine.stringMatching(/^#ff8800$/i) } });
+      expect(TestBed.inject(ToolInputService).take('/colors/inspector')).toBeNull();
+    });
+
+    it('looks at the output again each time the menu opens', async () => {
+      await decodeJson();
+      fixture.detectChanges();
+      await openMenu(true);
+      expect(paths(state().sendView().fits)).toEqual(['/json/format']);
+      state().sendOpen.set(false);
+      fixture.detectChanges();
+      type('#text-input', 'plain words');
+      state().sendOpen.set(true);
+      await until(() => state().sendOpen());
+      await settle();
+      expect(state().sendView().fits).toEqual([]);
+    });
   });
 });

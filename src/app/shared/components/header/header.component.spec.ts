@@ -7,6 +7,7 @@ import { provideTranslateService } from '@ngx-translate/core';
 import { provideTaiga, TuiRoot } from '@taiga-ui/core';
 import { of } from 'rxjs';
 import { ThemeService } from '../../services/theme.service';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { HeaderComponent } from './header.component';
 
@@ -31,6 +32,8 @@ describe('HeaderComponent', () => {
 
   beforeEach(async () => {
     localStorage.removeItem('tuiDark');
+    localStorage.removeItem('favoriteTools');
+    localStorage.removeItem('recentTools');
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
@@ -47,7 +50,11 @@ describe('HeaderComponent', () => {
     header = fixture.debugElement.query(By.directive(HeaderComponent)).componentInstance;
   });
 
-  afterEach(() => localStorage.removeItem('tuiDark'));
+  afterEach(() => {
+    localStorage.removeItem('tuiDark');
+    localStorage.removeItem('favoriteTools');
+    localStorage.removeItem('recentTools');
+  });
 
   it('renders the app bar with a menu button', () => {
     expect(fixture.nativeElement.querySelector('tui-app-bar')).toBeTruthy();
@@ -77,6 +84,21 @@ describe('HeaderComponent', () => {
     expect(document.querySelector('a[href="/json/format"]')).not.toBeNull();
     header['open'].set(false);
     fixture.detectChanges();
+  });
+  it('lists pinned tools at the top of the drawer, and closes the drawer when one is chosen', () => {
+    const shortcuts = TestBed.inject(ToolShortcutsService);
+    header['open'].set(true);
+    fixture.detectChanges();
+    TestBed.flushEffects();
+    expect(document.querySelector('nav[tuiNavigationNav] a[href="/text/jwt"]')).toBeNull();
+    shortcuts.toggle('/text/jwt');
+    fixture.detectChanges();
+    const links = Array.from(document.querySelectorAll('nav[tuiNavigationNav] a'), node => node.getAttribute('href'));
+    expect(links[0]).toBe('/text/jwt');
+    expect(document.querySelector('nav[tuiNavigationNav] .group-label')?.textContent?.trim()).toBe('NAV.GROUP.PINNED');
+    document.querySelector<HTMLAnchorElement>('nav[tuiNavigationNav] a[href="/text/jwt"]')!.click();
+    fixture.detectChanges();
+    expect(header['open']()).toBeFalse();
   });
   it('switches the theme through the shared ThemeService', () => {
     const theme = TestBed.inject(ThemeService);

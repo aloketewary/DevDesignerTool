@@ -69,6 +69,116 @@ export const routes: Routes = [
     loadComponent: () => import('./ai-tools/components/context-fit/context-fit.component').then(m => m.ContextFitComponent)
   },
   {
+    path: 'ai/mcp',
+    title: toolPage('mcp').title,
+    data: { description: toolPage('mcp').description },
+    loadComponent: () => import('./ai-tools/components/tool-schema/tool-schema.component').then(m => m.ToolSchemaComponent)
+  },
+  {
+    path: 'ai/window',
+    title: toolPage('window').title,
+    data: { description: toolPage('window').description },
+    loadComponent: () => import('./ai-tools/components/context-window/context-window.component').then(m => m.ContextWindowComponent)
+  },
+  {
+    path: 'ai/chunks',
+    title: toolPage('chunks').title,
+    data: { description: toolPage('chunks').description },
+    loadComponent: () => import('./ai-tools/components/rag-chunking/rag-chunking.component').then(m => m.RagChunkingComponent)
+  },
+  { path: 'frontend', redirectTo: 'frontend/shadow', pathMatch: 'full' },
+  {
+    path: 'frontend/shadow',
+    title: toolPage('shadow').title,
+    data: { description: toolPage('shadow').description },
+    loadComponent: () => import('./frontend-tools/components/box-shadow/box-shadow.component').then(m => m.BoxShadowComponent)
+  },
+  {
+    path: 'frontend/radius',
+    title: toolPage('radius').title,
+    data: { description: toolPage('radius').description },
+    loadComponent: () => import('./frontend-tools/components/border-radius/border-radius.component').then(m => m.BorderRadiusComponent)
+  },
+  {
+    path: 'frontend/gradient',
+    title: toolPage('gradient').title,
+    data: { description: toolPage('gradient').description },
+    loadComponent: () => import('./frontend-tools/components/gradient/gradient.component').then(m => m.GradientComponent)
+  },
+  {
+    path: 'frontend/grid',
+    title: toolPage('grid').title,
+    data: { description: toolPage('grid').description },
+    loadComponent: () => import('./frontend-tools/components/grid-builder/grid-builder.component').then(m => m.GridBuilderComponent)
+  },
+  {
+    path: 'frontend/flex',
+    title: toolPage('flex').title,
+    data: { description: toolPage('flex').description },
+    loadComponent: () => import('./frontend-tools/components/flexbox/flexbox.component').then(m => m.FlexboxComponent)
+  },
+  {
+    path: 'frontend/units',
+    title: toolPage('units').title,
+    data: { description: toolPage('units').description },
+    loadComponent: () => import('./frontend-tools/components/units/units.component').then(m => m.UnitsComponent)
+  },
+  {
+    path: 'frontend/viewport',
+    title: toolPage('viewport').title,
+    data: { description: toolPage('viewport').description },
+    loadComponent: () => import('./frontend-tools/components/viewport/viewport.component').then(m => m.ViewportComponent)
+  },
+  {
+    path: 'frontend/aspect',
+    title: toolPage('aspect').title,
+    data: { description: toolPage('aspect').description },
+    loadComponent: () => import('./frontend-tools/components/aspect-ratio/aspect-ratio.component').then(m => m.AspectRatioComponent)
+  },
+  {
+    path: 'frontend/svg',
+    title: toolPage('svg').title,
+    data: { description: toolPage('svg').description },
+    loadComponent: () => import('./frontend-tools/components/svg-tool/svg-tool.component').then(m => m.SvgToolComponent)
+  },
+  {
+    path: 'frontend/image',
+    title: toolPage('image').title,
+    data: { description: toolPage('image').description },
+    loadComponent: () => import('./frontend-tools/components/image-base64/image-base64.component').then(m => m.ImageBase64Component)
+  },
+  {
+    path: 'frontend/fluid',
+    title: toolPage('fluid').title,
+    data: { description: toolPage('fluid').description },
+    loadComponent: () => import('./frontend-tools/components/fluid-type/fluid-type.component').then(m => m.FluidTypeComponent)
+  },
+  { path: 'devops', redirectTo: 'devops/cidr', pathMatch: 'full' },
+  {
+    path: 'devops/cidr',
+    title: toolPage('cidr').title,
+    data: { description: toolPage('cidr').description },
+    loadComponent: () => import('./devops-tools/components/cidr/cidr.component').then(m => m.CidrComponent)
+  },
+  {
+    path: 'devops/docker',
+    title: toolPage('docker').title,
+    data: { description: toolPage('docker').description },
+    loadComponent: () => import('./devops-tools/components/docker-compose/docker-compose.component').then(m => m.DockerComposeComponent)
+  },
+  {
+    path: 'devops/env',
+    title: toolPage('env').title,
+    data: { description: toolPage('env').description },
+    loadComponent: () => import('./devops-tools/components/env-file/env-file.component').then(m => m.EnvFileComponent)
+  },
+  {
+    path: 'devops/http',
+    title: toolPage('http').title,
+    data: { description: toolPage('http').description },
+    loadComponent: () => import('./devops-tools/components/http-reference/http-reference.component').then(m => m.HttpReferenceComponent)
+  },
+  {
     path: 'about/terms',
     title: 'Terms of use',
     data: { description: 'Terms of use for Dev Designer Tool.' },
@@ -108,6 +218,14 @@ export const routes: Routes = [
           description: 'Check text and background contrast with WCAG 2 AA and AAA results, APCA Lc and the closest passing text color.'
         },
         loadComponent: () => import('./colors/components/contrast/contrast.component').then(m => m.ContrastComponent)
+      },
+      {
+        path: 'vision',
+        title: 'Color blindness simulator',
+        data: {
+          description: 'See a text and background color, or an image, as people with protanopia, deuteranopia, tritanopia or achromatopsia see it, with contrast and difference scores.'
+        },
+        loadComponent: () => import('./colors/components/vision/vision.component').then(m => m.VisionComponent)
       },
       {
         path: 'generator',

@@ -64,6 +64,8 @@ const SCREEN_META: Readonly<Record<string, ScreenMeta>> = {
   ai: { icon: '@tui.sparkles', description: 'DASHBOARD.SCREENS.AI' },
   kit: { icon: '@tui.package', description: 'DASHBOARD.SCREENS.KIT' },
   text: { icon: '@tui.text', description: 'DASHBOARD.SCREENS.TEXT' },
+  frontend: { icon: '@tui.layout-template', description: 'DASHBOARD.SCREENS.FRONTEND' },
+  devops: { icon: '@tui.server-cog', description: 'DASHBOARD.SCREENS.DEVOPS' },
   json: { icon: '@tui.braces', description: 'DASHBOARD.SCREENS.JSON' },
   about: { icon: '@tui.book-open', description: 'DASHBOARD.SCREENS.ABOUT' },
 };
@@ -296,6 +298,12 @@ export class DashboardComponent {
   private samplePreview(href: string, s: AppStats | null): Preview {
     if (href === 'ai') {
       return { kind: 'prompt', caption: 'DASHBOARD.PREVIEW.PROMPT', example: 'DASHBOARD.PREVIEW.PROMPT_EXAMPLE' };
+    }
+    if (href === 'frontend') {
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.FRONTEND', chips: ['Shadow', 'Radius', 'Gradient', 'Grid', 'Flexbox', 'clamp()', 'rem', 'DPI', 'Aspect ratio', 'SVG', 'Base64'] };
+    }
+    if (href === 'devops') {
+      return { kind: 'text', caption: 'DASHBOARD.PREVIEW.DEVOPS', chips: ['CIDR', 'Subnet', 'IPv6', 'Docker', '.env', 'HTTP codes', 'Headers'] };
     }
     if (href === 'json') {
       return { kind: 'json', caption: 'DASHBOARD.PREVIEW.JSON' };

@@ -3,9 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import locale from '../../assets/i18n/locale-en.json';
 import { ThemeService } from '../shared/services/theme.service';
+import { ToolInputService } from '../shared/services/tool-input.service';
+import { ToolShortcutsService } from '../shared/services/tool-shortcuts.service';
 import { UiService } from '../shared/services/ui.service';
-import { GlobalSearchService, looksLikeColor, scopeForUrl } from './global-search.service';
+import { isToolBase, toolIds } from '../shared/utils/tool-nav';
+import { GlobalSearchService, looksLikeColor, scopeForUrl, SUB_DESTINATIONS } from './global-search.service';
 import { IconSearchIndex } from './search.model';
 
 const tabs = [
@@ -24,7 +28,8 @@ const fonts = [
 ];
 
 const TRANSLATIONS = {
-  MAIN: { TABS: { ICON: 'Icons', FONT: 'Fonts', COLOR: 'Colors' } },
+  MAIN: { TABS: { ICON: 'Icons', FONT: 'Fonts', COLOR: 'Colors', TEXT: 'Text', JSON: 'JSON' } },
+  TEXT: { TOOL: { jwt: 'JWT', format: 'Format & minify' } },
   SEARCH: {
     DEST: { CONTRAST: 'Contrast checker' },
     ACTION: { DARK: 'Switch to dark theme', LIGHT: 'Switch to light theme' },
@@ -44,6 +49,7 @@ describe('GlobalSearchService', () => {
   }
 
   beforeEach(async () => {
+    localStorage.clear();
     toggleTheme.calls.reset();
     TestBed.configureTestingModule({
       providers: [
@@ -173,6 +179,130 @@ describe('GlobalSearchService', () => {
     expect(service.search('all', '').map(group => group.id)).toEqual(['tools', 'actions']);
     expect(service.search('colors', '').map(group => group.id)).toEqual(['tools']);
     expect(service.search('icons', '')).toEqual([]);
+  });
+
+  describe('pinned and recent tools', () => {
+    let shortcuts: ToolShortcutsService;
+
+    beforeEach(() => {
+      shortcuts = TestBed.inject(ToolShortcutsService);
+      shortcuts.toggle('/text/jwt');
+      shortcuts.recent.set(['/text/jwt', '/json/format']);
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it('lists them first when the query is empty', () => {
+      const groups = service.search('all', '');
+      expect(groups.map(group => group.id)).toEqual(['pinned', 'recent', 'tools', 'actions']);
+      expect(groups[0].results.map(result => [result.title, result.detail, result.url])).toEqual([['JWT', 'Text', '/text/jwt']]);
+      expect(groups[1].results.map(result => [result.title, result.detail, result.url])).toEqual([['Format & minify', 'JSON', '/json/format']]);
+      expect(groups[0].label).toBe('SEARCH.GROUP.PINNED');
+      expect(groups[1].label).toBe('SEARCH.GROUP.RECENT');
+    });
+
+    it('gives each row its own id and the group it belongs to', () => {
+      const rows = service.search('all', '').filter(group => group.id === 'pinned' || group.id === 'recent').flatMap(group => group.results);
+      expect(rows.map(row => [row.id, row.group])).toEqual([['pinned:/text/jwt', 'pinned'], ['recent:/json/format', 'recent']]);
+    });
+
+    it('does not list them in a narrower scope or while searching', () => {
+      expect(service.search('colors', '').map(group => group.id)).toEqual(['tools']);
+      expect(service.search('all', 'icons').map(group => group.id)).not.toContain('pinned');
+    });
+
+    it('leaves the groups out when nothing is pinned or recent', () => {
+      shortcuts.toggle('/text/jwt');
+      shortcuts.recent.set([]);
+      expect(service.search('all', '').map(group => group.id)).toEqual(['tools', 'actions']);
+    });
+  });
+
+  describe('pasted text', () => {
+    const JWT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    const translate = () => TestBed.inject(TranslateService);
+
+    beforeEach(() => {
+      translate().setTranslation('en', {
+        ...TRANSLATIONS,
+        DETECT: { OPEN_IN: 'Open in {{tool}}', KIND: { jwt: 'a JWT', json: 'JSON', color: 'a color' } },
+        TEXT: { TOOL: { jwt: 'JWT', format: 'Format & minify' } },
+      });
+    });
+
+    it('puts the tool that fits first, with what it looks like as the detail', async () => {
+      await service.setPasted(JWT);
+      const groups = service.search('all', JWT);
+      expect(groups[0].id).toBe('detected');
+      expect(groups[0].label).toBe('DETECT.GROUP');
+      expect(groups[0].results.map(result => [result.title, result.detail, result.url])).toEqual([['Open in JWT', 'a JWT', '/text/jwt']]);
+      expect(groups[0].results[0].handoff).toEqual({ text: JWT, direction: undefined });
+    });
+
+    it('matches the field even though it drops line breaks', async () => {
+      const json = '{\n  "a": 1\n}';
+      await service.setPasted(json);
+      expect(service.search('all', '{  "a": 1}')[0].id).toBe('detected');
+      expect(service.search('all', json.replace(/\n/g, ''))[0].results[0].handoff?.text).toBe(json);
+    });
+
+    it('offers nothing once the field no longer holds the pasted text', async () => {
+      await service.setPasted(JWT);
+      expect(service.search('all', `${JWT}x`).map(group => group.id)).not.toContain('detected');
+      expect(service.search('all', 'jwt').map(group => group.id)).not.toContain('detected');
+      expect(service.search('all', '').map(group => group.id)).not.toContain('detected');
+    });
+
+    it('offers nothing in a narrower scope, or when nothing fits', async () => {
+      await service.setPasted(JWT);
+      expect(service.search('colors', JWT).map(group => group.id)).not.toContain('detected');
+      await service.setPasted('just some words');
+      expect(service.search('all', 'just some words').map(group => group.id)).not.toContain('detected');
+    });
+
+    it('leaves colors to the Colors group', async () => {
+      await service.setPasted('#ff8800');
+      const groups = service.search('all', '#ff8800');
+      expect(groups.map(group => group.id)).not.toContain('detected');
+      expect(groups.map(group => group.id)).toContain('colors');
+    });
+
+    it('hands the text to the tool when the result is chosen', async () => {
+      const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+      await service.setPasted(JWT);
+      service.activate(service.search('all', JWT)[0].results[0]);
+      expect(navigate).toHaveBeenCalledWith(['/text/jwt'], { queryParams: undefined, queryParamsHandling: undefined });
+      expect(TestBed.inject(ToolInputService).take('/text/jwt')?.text).toBe(JWT);
+    });
+
+    it('forgets the paste when the overlay opens again', async () => {
+      await service.setPasted(JWT);
+      service.open('all');
+      expect(service.pasted()).toBe('');
+    });
+  });
+
+  describe('tool destinations', () => {
+    const resolve = (key: string): unknown => key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locale);
+
+    it('has a destination for every tool page', () => {
+      const urls = SUB_DESTINATIONS.map(item => item.url);
+      const missing = (['text', 'json', 'ai', 'frontend', 'devops'] as const)
+        .flatMap(base => toolIds(base).map(id => `/${base}/${id}`))
+        .filter(path => !urls.includes(path));
+      expect(missing).toEqual([]);
+    });
+
+    it('points only at tool pages that exist, and each id is used once', () => {
+      const toolUrls = SUB_DESTINATIONS.filter(item => isToolBase(item.section)).map(item => item.url);
+      const known = (['text', 'json', 'ai', 'frontend', 'devops'] as const).flatMap(base => toolIds(base).map(id => `/${base}/${id}`));
+      expect(toolUrls.filter(url => !known.includes(url))).toEqual([]);
+      expect(new Set(SUB_DESTINATIONS.map(item => item.id)).size).toBe(SUB_DESTINATIONS.length);
+    });
+
+    it('has a translation for every label, so no raw key is ever shown', () => {
+      expect(SUB_DESTINATIONS.filter(item => typeof resolve(item.labelKey) !== 'string').map(item => item.labelKey)).toEqual([]);
+    });
   });
 
   it('opens scoped to the current screen and resets the query', async () => {

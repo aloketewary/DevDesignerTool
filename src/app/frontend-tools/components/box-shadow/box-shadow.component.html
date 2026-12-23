@@ -1,0 +1,86 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="shadow-title"
+  eyebrow="Frontend"
+  heading="Box shadow"
+  intro="Stack shadow layers, see the result as you drag, and copy the CSS or a Tailwind class. Paste an existing box-shadow to edit it. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="shadow-title">
+  <div class="presets" role="group" aria-label="Presets">
+    <span class="label">Start from</span>
+    @for (preset of presets; track preset.id) {
+      <button tuiButton type="button" size="s" appearance="outline" (click)="usePreset(preset.layers)">{{ preset.label }}</button>
+    }
+  </div>
+
+  <div class="workspace">
+    <div class="controls">
+      @for (layer of layers(); track $index; let i = $index) {
+        <fieldset class="layer group">
+          <legend class="label">Layer {{ i + 1 }}</legend>
+          @for (field of fields; track field.key) {
+            <div class="row">
+              <label class="row-label" [for]="'shadow-' + i + '-' + field.key">{{ field.label }}</label>
+              <input type="range" tuiSlider step="1" [id]="'shadow-' + i + '-' + field.key"
+                [min]="field.min" [max]="field.max" [value]="layer[field.key]" (input)="setNumber(i, field.key, $event)" />
+              <output class="value">{{ layer[field.key] }}px</output>
+            </div>
+          }
+          <div class="row">
+            <label class="row-label" [for]="'shadow-' + i + '-alpha'">Opacity</label>
+            <input type="range" tuiSlider step="1" min="0" max="100" [id]="'shadow-' + i + '-alpha'"
+              [value]="percent(layer.alpha)" (input)="setAlpha(i, $event)" />
+            <output class="value">{{ percent(layer.alpha) }}%</output>
+          </div>
+          <div class="group-actions">
+            <label class="color">
+              <span class="row-label">Color</span>
+              <input type="color" [value]="layer.color.toLowerCase()" (input)="setColor(i, $event)" />
+              <code>{{ layer.color }}</code>
+            </label>
+            <button tuiButton type="button" size="s" [appearance]="layer.inset ? 'primary' : 'outline'" [attr.aria-pressed]="layer.inset" (click)="toggleInset(i)">Inset</button>
+            <button tuiButton type="button" size="s" appearance="flat" [attr.aria-label]="'Remove layer ' + (i + 1)" (click)="removeLayer(i)">Remove</button>
+          </div>
+        </fieldset>
+      }
+      <button tuiButton type="button" size="s" appearance="outline" [disabled]="layers().length >= maxLayers" (click)="addLayer()">
+        Add layer
+      </button>
+    </div>
+
+    <div class="result">
+      <div class="stage" [style.background]="stage().stage">
+        <div class="sample" role="img" aria-label="Preview of the shadow"
+          [style.background]="stage().box" [style.box-shadow]="previewShadow()" [style.border-radius.px]="radius()"></div>
+      </div>
+      <div class="stage-options">
+        <div class="row">
+          <label class="row-label" for="shadow-radius">Corner radius</label>
+          <input type="range" tuiSlider step="1" min="0" max="64" id="shadow-radius" [value]="radius()" (input)="setRadius($event)" />
+          <output class="value">{{ radius() }}px</output>
+        </div>
+        <tui-segmented size="s" aria-label="Preview surface" [activeItemIndex]="dark() ? 1 : 0" (activeItemIndexChange)="dark.set($event === 1)">
+          <button type="button">Light</button>
+          <button type="button">Dark</button>
+        </tui-segmented>
+      </div>
+
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+
+      <div class="import">
+        <label class="label" for="shadow-source">Edit an existing shadow</label>
+        <div class="import-row">
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <input tuiInput id="shadow-source" placeholder="0 4px 12px rgba(0, 0, 0, 0.25)" [ngModel]="source()" (ngModelChange)="source.set($event)" (keydown.enter)="loadSource()" />
+          </tui-textfield>
+          <button tuiButton type="button" size="m" appearance="outline" [disabled]="!source().trim()" (click)="loadSource()">Load</button>
+        </div>
+        @if (sourceFailed()) {
+          <p class="error" role="alert">Could not read that. Use pixel lengths and a plain color; var(), calc() and rem are not supported.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+@use '../tool';
+
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+
+.ref {
+  inline-size: 100%;
+  min-inline-size: 22rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref th,
+.ref td {
+  padding: 0.4rem 0.75rem;
+  text-align: start;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ref thead th {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.ref tbody tr + tr {
+  border-block-start: 1px solid var(--tui-border-normal);
+}

@@ -1,0 +1,93 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="units-title"
+  eyebrow="Frontend"
+  heading="px, rem and em"
+  intro="Convert a length between px, rem, em, pt and percent with your own root and parent font size, or rewrite every px value in a piece of CSS as rem or em. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="units-title">
+  <div class="options">
+    <label class="option">
+      <span class="option-label">Root size (px per rem)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" step="1" inputmode="decimal" [ngModel]="root()" (ngModelChange)="setNumber('root', $event)" />
+      </tui-textfield>
+    </label>
+    <label class="option">
+      <span class="option-label">Parent size (px per em)</span>
+      <tui-textfield [tuiTextfieldCleaner]="false">
+        <input tuiInput type="number" min="0" step="1" inputmode="decimal" [ngModel]="parent()" (ngModelChange)="setNumber('parent', $event)" />
+      </tui-textfield>
+    </label>
+  </div>
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="block" aria-labelledby="units-one">
+    <h2 id="units-one" class="block-title">Convert one value</h2>
+    <div class="two">
+      <label class="option">
+        <span class="option-label">Value</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" step="any" inputmode="decimal" [ngModel]="value()" (ngModelChange)="setNumber('value', $event)" />
+        </tui-textfield>
+      </label>
+      <app-choice-group label="From" [options]="unitChoices" [value]="from()" (valueChange)="setFrom($event)" />
+    </div>
+    @if (results()) {
+      <div class="tiles">
+        @for (unit of units; track unit) {
+          <app-copy-tile [label]="unit" [value]="format(unit)" />
+        }
+      </div>
+      <p class="status">1rem is {{ root() }}px. 1em and 100% are {{ parent() }}px. 1pt is 1.3333px. Click a result to copy it.</p>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="units-css">
+    <h2 id="units-css" class="block-title">Convert px in CSS</h2>
+    <div class="two">
+      <app-choice-group label="Convert to" [options]="targets" [value]="target()" (valueChange)="setTarget($event)" />
+      <div class="toggle">
+        <button tuiButton type="button" size="s" [appearance]="keepOnePixel() ? 'primary' : 'outline'" [attr.aria-pressed]="keepOnePixel()" (click)="keepOnePixel.set(!keepOnePixel())">
+          Keep 1px
+        </button>
+        <span class="status">Hairline borders usually should not scale.</span>
+      </div>
+    </div>
+    <label class="option">
+      <span class="option-label">CSS</span>
+      <textarea class="text-area" id="units-css-input" spellcheck="false" placeholder="Paste CSS with px values" [ngModel]="css()" (ngModelChange)="css.set($event)"></textarea>
+    </label>
+    @if (!error()) {
+      <p class="status" role="status">{{ conversion().count }} {{ conversion().count === 1 ? 'length' : 'lengths' }} converted. url() values and other units are left as they are.</p>
+      <app-code-output label="Converted CSS" [code]="conversion().css" />
+    }
+  </section>
+
+  @if (reference().length) {
+    <section class="block" aria-labelledby="units-table">
+      <h2 id="units-table" class="block-title">Common sizes</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Common px sizes">
+        <table class="ref">
+          <thead>
+            <tr><th scope="col">px</th><th scope="col">rem</th><th scope="col">em</th><th scope="col">pt</th></tr>
+          </thead>
+          <tbody>
+            @for (row of reference(); track row.px) {
+              <tr>
+                <th scope="row">{{ row.px }}px</th>
+                <td>{{ formatValue(row.rem, 'rem') }}</td>
+                <td>{{ formatValue(row.em, 'em') }}</td>
+                <td>{{ formatValue(row.pt, 'pt') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

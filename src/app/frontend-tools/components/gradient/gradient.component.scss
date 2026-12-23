@@ -1,0 +1,23 @@
+@use '../tool';
+
+.stage--gradient {
+  min-block-size: 22rem;
+  padding: 0;
+}
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-end: auto;
+}
+
+.color input {
+  inline-size: 2.25rem;
+  block-size: 2rem;
+  padding: 0;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}

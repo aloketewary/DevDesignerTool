@@ -9,12 +9,17 @@ import { FontsData } from '../fonts/models/fonts-data';
 import { MainTabs } from '../shared/model/main-tabs';
 import { sectionOf } from '../shared/services/recent-sections.service';
 import { ThemeService } from '../shared/services/theme.service';
+import { PasteHintService } from '../shared/services/paste-hint.service';
+import { ToolInputService } from '../shared/services/tool-input.service';
+import { ToolShortcutsService } from '../shared/services/tool-shortcuts.service';
 import { UiService } from '../shared/services/ui.service';
 import { sectionIcon } from '../shared/utils/section-icons';
+import type { Detection } from '../shared/utils/detect-input';
+import { ToolRef, toolRef } from '../shared/utils/tool-nav';
 import { rankMatches } from './search-ranking';
 import { IconSearchIndex, SearchGroup, SearchResult, SearchScope } from './search.model';
 
-interface Destination {
+export interface Destination {
   readonly id: string;
   readonly labelKey: string;
   readonly url: string;
@@ -24,9 +29,11 @@ interface Destination {
 }
 
 /** Pages inside a section that are worth jumping to directly. Main sections come from `main_tabs.json`. */
-const SUB_DESTINATIONS: readonly Destination[] = [
+/** Pages inside a section, for search. Exported for the spec that checks every tool has one. */
+export const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'colors-inspector', labelKey: 'SEARCH.DEST.INSPECTOR', url: '/colors/inspector', icon: '@tui.pipette', section: 'colors', keywords: 'color picker hex rgb hsl oklch' },
   { id: 'colors-contrast', labelKey: 'SEARCH.DEST.CONTRAST', url: '/colors/contrast', icon: '@tui.contrast', section: 'colors', keywords: 'wcag accessibility ratio apca' },
+  { id: 'colors-vision', labelKey: 'SEARCH.DEST.VISION', url: '/colors/vision', icon: '@tui.eye', section: 'colors', keywords: 'color blind blindness colorblind protanopia deuteranopia tritanopia achromatopsia simulator accessibility daltonism red green vision deficiency' },
   { id: 'colors-generator', labelKey: 'SEARCH.DEST.GENERATOR', url: '/colors/generator', icon: '@tui.wand-sparkles', section: 'colors', keywords: 'scale shades tints random brand' },
   { id: 'colors-material', labelKey: 'SEARCH.DEST.MATERIAL', url: '/colors/material', icon: '@tui.swatch-book', section: 'colors', keywords: 'google palettes' },
   { id: 'json-format', labelKey: 'SEARCH.DEST.JSON_FORMAT', url: '/json/format', icon: '@tui.braces', section: 'json', keywords: 'prettify minify beautify' },
@@ -52,7 +59,25 @@ const SUB_DESTINATIONS: readonly Destination[] = [
   { id: 'ai-prompt', labelKey: 'SEARCH.DEST.PROMPT', url: '/ai/prompt', icon: '@tui.sparkles', section: 'ai', keywords: 'ai prompt builder chatgpt claude copilot assistant request' },
   { id: 'ai-structured', labelKey: 'SEARCH.DEST.STRUCTURED', url: '/ai/structured', icon: '@tui.file-json', section: 'ai', keywords: 'structured output json schema function calling tool use response format openai anthropic gemini validate reply' },
   { id: 'ai-context', labelKey: 'SEARCH.DEST.CONTEXT', url: '/ai/context', icon: '@tui.gauge', section: 'ai', keywords: 'context window limit fit tokens room reply max length gpt claude gemini' },
+  { id: 'ai-mcp', labelKey: 'SEARCH.DEST.MCP', url: '/ai/mcp', icon: '@tui.plug', section: 'ai', keywords: 'mcp model context protocol tool schema builder function calling declaration openai anthropic claude gemini inputschema input_schema parameters server tools' },
+  { id: 'ai-window', labelKey: 'SEARCH.DEST.WINDOW', url: '/ai/window', icon: '@tui.chart-bar-stacked', section: 'ai', keywords: 'context window visualizer stacked bar system prompt rag chunks tool definitions chat history limit truncation pricing tier long prompt gpt claude gemini' },
+  { id: 'ai-chunks', labelKey: 'SEARCH.DEST.CHUNKS', url: '/ai/chunks', icon: '@tui.scissors', section: 'ai', keywords: 'rag chunking chunk size overlap splitter text splitter langchain retrieval embeddings vector split document characters words tokens' },
   { id: 'ai-tokens', labelKey: 'SEARCH.DEST.TOKENS', url: '/ai/tokens', icon: '@tui.coins', section: 'ai', keywords: 'token count counter tokenizer cost price pricing estimate openai gpt claude anthropic gemini llm prompt context window api budget' },
+  { id: 'frontend-shadow', labelKey: 'SEARCH.DEST.SHADOW', url: '/frontend/shadow', icon: '@tui.layers', section: 'frontend', keywords: 'css box shadow drop elevation glow inset layered tailwind' },
+  { id: 'frontend-radius', labelKey: 'SEARCH.DEST.RADIUS', url: '/frontend/radius', icon: '@tui.square-round-corner', section: 'frontend', keywords: 'css border radius rounded corners pill circle blob elliptical tailwind' },
+  { id: 'frontend-gradient', labelKey: 'SEARCH.DEST.GRADIENT', url: '/frontend/gradient', icon: '@tui.blend', section: 'frontend', keywords: 'css gradient linear radial conic color stops oklch background tailwind' },
+  { id: 'frontend-fluid', labelKey: 'SEARCH.DEST.FLUID', url: '/frontend/fluid', icon: '@tui.a-large-small', section: 'frontend', keywords: 'css clamp fluid typography responsive font size scale vw rem utopia' },
+  { id: 'frontend-grid', labelKey: 'SEARCH.DEST.GRID', url: '/frontend/grid', icon: '@tui.layout-grid', section: 'frontend', keywords: 'css grid layout columns rows template areas gap span auto-fit minmax responsive tailwind' },
+  { id: 'frontend-flex', labelKey: 'SEARCH.DEST.FLEX', url: '/frontend/flex', icon: '@tui.columns-3', section: 'frontend', keywords: 'css flexbox flex layout justify align items wrap direction grow shrink basis gap tailwind' },
+  { id: 'frontend-units', labelKey: 'SEARCH.DEST.UNITS', url: '/frontend/units', icon: '@tui.ruler', section: 'frontend', keywords: 'px rem em pt percent convert pixels root font size base 16 css converter' },
+  { id: 'frontend-viewport', labelKey: 'SEARCH.DEST.VIEWPORT', url: '/frontend/viewport', icon: '@tui.monitor-smartphone', section: 'frontend', keywords: 'vw vh vmin vmax dvh viewport units dpi ppi pixel density dpr retina android ios print resolution a4 300' },
+  { id: 'frontend-aspect', labelKey: 'SEARCH.DEST.ASPECT', url: '/frontend/aspect', icon: '@tui.proportions', section: 'frontend', keywords: 'aspect ratio 16:9 4:3 1:1 resize scale width height video image css aspect-ratio padding hack' },
+  { id: 'frontend-svg', labelKey: 'SEARCH.DEST.SVG', url: '/frontend/svg', icon: '@tui.pen-tool', section: 'frontend', keywords: 'svg optimizer minifier minify svgo compress data uri jsx react component css background inline encode preview icon' },
+  { id: 'devops-cidr', labelKey: 'SEARCH.DEST.CIDR', url: '/devops/cidr', icon: '@tui.network', section: 'devops', keywords: 'cidr subnet calculator ip ipv4 ipv6 netmask mask wildcard broadcast network address usable hosts range prefix slash vlsm split networking' },
+  { id: 'devops-docker', labelKey: 'SEARCH.DEST.DOCKER', url: '/devops/docker', icon: '@tui.container', section: 'devops', keywords: 'docker run compose docker-compose yml yaml convert container ports volumes environment restart network healthcheck composerize' },
+  { id: 'devops-env', labelKey: 'SEARCH.DEST.ENV', url: '/devops/env', icon: '@tui.file-cog', section: 'devops', keywords: 'env dotenv .env environment variables example sort format diff compare missing keys config secrets docker' },
+  { id: 'devops-http', labelKey: 'SEARCH.DEST.HTTP', url: '/devops/http', icon: '@tui.book-open-text', section: 'devops', keywords: 'http status code header reference 404 500 301 302 401 403 429 502 503 cors cache-control content-type etag redirect error rest api' },
+  { id: 'frontend-image', labelKey: 'SEARCH.DEST.IMAGE', url: '/frontend/image', icon: '@tui.image', section: 'frontend', keywords: 'image base64 data uri encode decode png jpeg jpg gif webp img inline css background convert' },
   { id: 'text-chmod', labelKey: 'SEARCH.DEST.CHMOD', url: '/text/chmod', icon: '@tui.text', section: 'text', keywords: 'permissions unix file mode umask rwx octal' },
   { id: 'text-cron', labelKey: 'SEARCH.DEST.CRON', url: '/text/cron', icon: '@tui.text', section: 'text', keywords: 'crontab schedule job timer' },
 ];
@@ -74,10 +99,16 @@ export class GlobalSearchService {
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
   private readonly theme = inject(ThemeService);
+  private readonly shortcuts = inject(ToolShortcutsService);
+  private readonly toolInput = inject(ToolInputService);
+  private readonly pasteHints = inject(PasteHintService);
 
   readonly isOpen = signal(false);
   readonly scope = signal<SearchScope>('all');
   readonly query = signal('');
+  /** The text last pasted into the field, as the clipboard held it. The field itself flattens line breaks. */
+  readonly pasted = signal('');
+  private readonly pastedDetections = signal<readonly Detection[]>([]);
 
   private readonly wanted = signal(false);
   private readonly tabs = toSignal(
@@ -111,8 +142,22 @@ export class GlobalSearchService {
   open(scope?: SearchScope): void {
     this.scope.set(scope ?? scopeForUrl(this.router.url));
     this.query.set('');
+    this.setPasted('');
     this.warm();
     this.isOpen.set(true);
+  }
+
+  /** Remembers the text pasted into the field and, once the detector has loaded, the tools that fit it. */
+  async setPasted(text: string): Promise<void> {
+    this.pasted.set(text);
+    this.pastedDetections.set([]);
+    if (!text.trim()) {
+      return;
+    }
+    const { detectInput } = await this.pasteHints.loadDetector();
+    if (this.pasted() === text) {
+      this.pastedDetections.set(detectInput(text));
+    }
   }
 
   close(): void {
@@ -133,6 +178,9 @@ export class GlobalSearchService {
     if (result.action === 'toggle-theme') {
       this.theme.toggle();
     } else if (result.url) {
+      if (result.handoff) {
+        this.toolInput.send(result.url, result.handoff);
+      }
       void this.router.navigate([result.url], {
         queryParams: result.queryParams,
         queryParamsHandling: result.merge ? 'merge' : undefined
@@ -147,7 +195,31 @@ export class GlobalSearchService {
   search(scope: SearchScope, query: string): SearchGroup[] {
     const term = query.trim();
     const groups = term ? this.matchGroups(scope, term) : this.idleGroups(scope);
-    return groups.filter(group => group.results.length > 0);
+    const detected = this.detectedGroup(scope, term);
+    return [...(detected ? [detected] : []), ...groups].filter(group => group.results.length > 0);
+  }
+
+  /**
+   * The tools that fit text pasted into the field, while the field still holds that text. The field drops line
+   * breaks, so the two are compared without whitespace. Colors are left out: the Colors group already offers them.
+   */
+  private detectedGroup(scope: SearchScope, term: string): SearchGroup | null {
+    const pasted = this.pasted();
+    if (scope !== 'all' || !pasted || pasted.replace(/\s+/g, '') !== term.replace(/\s+/g, '')) {
+      return null;
+    }
+    const results = this.pastedDetections()
+      .filter(item => !item.queryParams)
+      .map<SearchResult>(item => ({
+        id: `detected:${item.path}`,
+        group: 'detected',
+        title: this.translate.instant('DETECT.OPEN_IN', { tool: this.translate.instant(item.labelKey) }),
+        detail: this.translate.instant(`DETECT.KIND.${item.kind}`),
+        icon: toolRef(item.path)?.icon ?? '@tui.sparkles',
+        url: item.path,
+        handoff: { text: item.text ?? pasted, direction: item.direction },
+      }));
+    return { id: 'detected', label: 'DETECT.GROUP', results };
   }
 
   private matchGroups(scope: SearchScope, term: string): SearchGroup[] {
@@ -174,11 +246,18 @@ export class GlobalSearchService {
       return [];
     }
     const destinations = scope === 'all' ? this.mainDestinations() : SUB_DESTINATIONS.filter(item => item.section === 'colors');
-    const groups: SearchGroup[] = [{
+    const groups: SearchGroup[] = [];
+    if (scope === 'all') {
+      groups.push(
+        { id: 'pinned', label: 'SEARCH.GROUP.PINNED', results: this.shortcuts.pinned().map(tool => this.toolResult('pinned', tool)) },
+        { id: 'recent', label: 'SEARCH.GROUP.RECENT', results: this.shortcuts.recents().map(tool => this.toolResult('recent', tool)) }
+      );
+    }
+    groups.push({
       id: 'tools',
       label: 'SEARCH.GROUP.TOOLS',
       results: destinations.map(item => this.toResult(item))
-    }];
+    });
     if (scope === 'all') {
       groups.push({ id: 'actions', label: 'SEARCH.GROUP.ACTIONS', results: this.actions() });
     }
@@ -194,6 +273,18 @@ export class GlobalSearchService {
       section: tab.href,
       keywords: ''
     }));
+  }
+
+  /** A pinned or recent tool: its name, and the section it belongs to as the detail. */
+  private toolResult(group: 'pinned' | 'recent', tool: ToolRef): SearchResult {
+    return {
+      id: `${group}:${tool.path}`,
+      group,
+      title: this.translate.instant(tool.labelKey),
+      detail: this.translate.instant(`MAIN.TABS.${tool.base.toUpperCase()}`),
+      icon: tool.icon,
+      url: tool.path,
+    };
   }
 
   private toResult(item: Destination): SearchResult {

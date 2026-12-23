@@ -1,0 +1,61 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="image-title"
+  eyebrow="Frontend"
+  heading="Image to Base64"
+  intro="Turn an image into a data URI, Base64, a CSS background or an img tag, or turn Base64 back into an image. The file is read in your browser and is never uploaded."
+/>
+
+<section class="panel app-glass" aria-labelledby="image-title">
+  <app-choice-group label="Direction" [options]="modes" [value]="mode()" (valueChange)="setMode($event)" />
+
+  @if (mode() === 'encode') {
+    <div class="drop" role="group" aria-label="Choose an image" [class.drop--active]="dragging()"
+      (dragover)="over($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+      <input #picker type="file" hidden accept="image/*,.svg,.ico,.avif" (change)="choose($event)" />
+      <p class="drop-text">Drop an image here, or</p>
+      <button tuiButton type="button" size="m" appearance="primary" [disabled]="busy()" (click)="picker.click()">Choose an image</button>
+      <p class="note">PNG, JPEG, GIF, WebP, SVG, ICO or AVIF, up to {{ maxLabel }}.</p>
+    </div>
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    @if (image(); as loaded) {
+      <div class="loaded">
+        <div class="stage checker"><img [src]="loaded.uri" alt="Preview of the chosen image" /></div>
+        <dl class="facts">
+          @for (fact of facts(); track fact.label) {
+            <div class="fact"><dt class="label">{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>
+          }
+        </dl>
+      </div>
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" [limit]="limit" (formatChange)="pickFormat($event)" />
+      @if (large()) {
+        <p class="note" role="status">Base64 makes the image about a third bigger and it cannot be cached on its own. Inlining pays off for icons under about 10 KB. For anything larger a separate file is usually better.</p>
+      }
+    }
+  } @else {
+    <label class="field">
+      <span class="label">Base64 or data URI</span>
+      <textarea class="text-area text-area--code" id="image-encoded" spellcheck="false" placeholder="Paste data:image/png;base64,... or the Base64 text alone"
+        [ngModel]="encoded()" (ngModelChange)="encoded.set($event)"></textarea>
+    </label>
+    @if (decodeError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+    @if (decoded(); as picture) {
+      <div class="loaded">
+        <div class="stage checker"><img [src]="picture.uri" alt="The decoded image" /></div>
+        <dl class="facts">
+          <div class="fact"><dt class="label">Type</dt><dd>{{ picture.mime }}</dd></div>
+          <div class="fact"><dt class="label">Size</dt><dd>{{ size(picture.bytes.length) }}</dd></div>
+        </dl>
+      </div>
+      <div class="actions">
+        <button tuiButton type="button" size="s" appearance="primary" (click)="download()">Download</button>
+      </div>
+    }
+  }
+</section>

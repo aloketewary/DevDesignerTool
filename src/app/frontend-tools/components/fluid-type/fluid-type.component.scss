@@ -1,0 +1,54 @@
+@use '../tool';
+
+.row--wide {
+  grid-template-columns: 10rem minmax(0, 1fr) 4rem;
+}
+
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+}
+
+.scale {
+  inline-size: 100%;
+  min-inline-size: 34rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale th,
+.scale td {
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.scale thead th {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.scale tbody tr + tr {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.scale .num {
+  text-align: end;
+}
+
+.scale .sample {
+  line-height: 1.2;
+  color: var(--brand-heading);
+}
+
+@media (max-width: 959.98px) {
+  .row--wide {
+    grid-template-columns: 7.5rem minmax(0, 1fr) 4rem;
+  }
+}

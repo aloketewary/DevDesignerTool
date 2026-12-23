@@ -1,0 +1,199 @@
+/* Layout shared by the frontend tool screens. Each screen adds its own rules on top. */
+:host {
+  --page-max: 1600px;
+}
+
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  padding: 1.25rem;
+}
+
+.label,
+.row-label,
+.option-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.controls,
+.result {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.controls > button {
+  justify-self: start;
+}
+
+.group {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  min-inline-size: 0;
+}
+
+.group legend {
+  padding-inline: 0.25rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  text-align: end;
+  color: var(--tui-text-secondary);
+}
+
+.group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-block-size: 18rem;
+  padding: 2rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 12px;
+}
+
+.stage-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.stage-options .row {
+  flex: 1 1 18rem;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-status-negative);
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-text-secondary);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.option {
+  display: grid;
+  align-content: end;
+  gap: 0.375rem;
+}
+
+.option tui-textfield {
+  display: block;
+  inline-size: 100%;
+}
+
+/* Taiga reserves room at the end of a text field for a clear button. These fields have none. */
+.option tui-textfield input {
+  padding-inline-end: 1rem !important;
+}
+
+@media (max-width: 959.98px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 3.25rem;
+  }
+}
+
+.block {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.block + .block {
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.block-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--brand-heading);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+}
+
+.status {
+  margin: 0;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--tui-text-secondary);
+}
+
+.text-area {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 8rem;
+  box-sizing: border-box;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: 10px;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font-family: var(--brand-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 1.5rem;
+}

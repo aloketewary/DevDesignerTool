@@ -1,0 +1,40 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="docker-title"
+  eyebrow="DevOps"
+  heading="docker run to Compose"
+  intro="Paste a docker run command and get a docker-compose.yml for it. Options with no Compose key are listed so nothing is dropped silently. Runs in your browser."
+/>
+<section class="panel app-glass" aria-labelledby="docker-title">
+  <div class="block">
+    <div class="io-head">
+      <label class="label" for="docker-input">docker run command</label>
+      <div class="actions">
+        <button tuiButton type="button" size="s" appearance="flat" (click)="useSample()">Sample</button>
+        <button tuiButton type="button" size="s" appearance="flat" [disabled]="!input()" (click)="clear()">Clear</button>
+      </div>
+    </div>
+    <textarea id="docker-input" class="text-area text-area--code" spellcheck="false" autocomplete="off" placeholder="docker run -p 8080:80 nginx"
+      [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
+  </div>
+
+  @if (view().error) {
+    <p class="error" role="alert">{{ view().error }}</p>
+  } @else if (view().result; as result) {
+    <app-code-output label="docker-compose.yml" [code]="result.yaml" />
+    @if (result.notes.length) {
+      <div class="block">
+        <h2 class="block-title">Check these</h2>
+        <ul class="notes" aria-label="Notes about the conversion">
+          @for (item of result.notes; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </div>
+    }
+    <p class="note">Save it as docker-compose.yml and start it with <code>docker compose up -d</code>. The file has no <code>version:</code> line, which current Compose no longer needs.</p>
+  } @else {
+    <p class="note">Paste a command to see the Compose file.</p>
+  }
+</section>

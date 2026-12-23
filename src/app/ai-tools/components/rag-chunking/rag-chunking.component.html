@@ -1,0 +1,118 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="chunks-title"
+  eyebrow="AI"
+  heading="RAG chunking"
+  intro="Paste a document, set the chunk size and overlap, and see where a fixed-size splitter cuts it. Splits that land inside a word or a sentence are a common reason a search returns the wrong passage. The text stays in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="chunks-title">
+  <div class="io">
+    <label class="label" for="chunks-input">Document</label>
+    <textarea id="chunks-input" class="text-area" placeholder="Paste the text you plan to index"
+      [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
+    <div class="actions">
+      <button tuiButton type="button" appearance="outline" size="s" (click)="useSample()">Sample text</button>
+      <button tuiButton type="button" appearance="flat" size="s" [disabled]="!input()" (click)="clear()">Clear</button>
+    </div>
+  </div>
+
+  <div class="settings">
+    <app-choice-group label="Count by" [options]="units" [value]="unit()" (valueChange)="setUnit($event)" />
+    <div class="options">
+      <label class="option">
+        <span class="option-label">chunk_size ({{ noun() }})</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" min="1" inputmode="numeric" [ngModel]="sizeField()" (ngModelChange)="setNumber('size', $event)" />
+        </tui-textfield>
+      </label>
+      <label class="option">
+        <span class="option-label">chunk_overlap ({{ noun() }})</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput type="number" min="0" inputmode="numeric" [ngModel]="overlapField()" (ngModelChange)="setNumber('overlap', $event)" />
+        </tui-textfield>
+      </label>
+    </div>
+  </div>
+
+  @if (overlapCapped()) {
+    <p class="note" role="status">The overlap must be smaller than the chunk size, so {{ number(settings().overlap) }} is used.</p>
+  }
+  @if (truncated()) {
+    <p class="note" role="status">The page splits the first {{ number(maxText) }} characters of a document.</p>
+  }
+  @if (failed()) {
+    <p class="error" role="alert">
+      Could not load the tokenizer. Check your connection.
+      <button tuiButton type="button" appearance="flat" size="s" (click)="retry()">Try again</button>
+    </p>
+  }
+
+  <p class="status" role="status">
+    @if (waitingForTokenizer()) {
+      Loading the tokenizer.
+    } @else if (tooMany() > 0) {
+      These settings make {{ number(tooMany()) }} chunks. Raise the chunk size to see fewer than {{ number(maxChunks) }}.
+    } @else if (summary().chunks === 0) {
+      Paste a document to see its chunks.
+    } @else {
+      {{ number(summary().chunks) }} {{ summary().chunks === 1 ? 'chunk' : 'chunks' }} from {{ number(unitCount()) }} {{ noun() }}, {{ number(summary().averageSize) }} {{ noun() }} on average.
+      @if (summary().chunks > 1) {
+        {{ summary().wordCuts }} start inside a word. {{ summary().sentenceCuts }} do not start at the beginning of a sentence or line.
+      }
+    }
+  </p>
+
+  @if (chunks().length > 0) {
+    <div class="block">
+      <h2 class="block-title">Where the text splits</h2>
+      <div class="doc" tabindex="0" role="region" aria-label="Document with each chunk highlighted">
+        @for (segment of segments(); track segment.start) {
+          <span class="seg" [class.seg--overlap]="segment.overlaps" [class.seg--start]="segment.startsChunk !== null"
+            [attr.data-chunk]="segment.startsChunk !== null ? segment.startsChunk + 1 : null"
+            [style.--tone-a]="'var(--chunk-' + segment.toneA + ')'" [style.--tone-b]="'var(--chunk-' + segment.toneB + ')'">{{ segment.text }}</span>
+        }
+      </div>
+      <p class="note">
+        Each chunk has its own tint, and the number marks where it starts. Striped, underlined text is in two or more chunks: that is the overlap.
+      </p>
+    </div>
+
+    <div class="block">
+      <h2 class="block-title">Chunks</h2>
+      <ol class="chunks">
+        @for (chunk of shownChunks(); track chunk.index) {
+          <li class="chunk">
+            <div class="chunk-head">
+              <span class="chunk-index" [style.--tone-a]="'var(--chunk-' + (chunk.index % 6) + ')'">{{ chunk.index + 1 }}</span>
+              <span class="chunk-meta">{{ number(chunk.size) }} {{ noun() }}, characters {{ number(chunk.start) }} to {{ number(chunk.end) }}</span>
+              @if (chunk.overlapChars > 0) {
+                <span class="flag">Repeats {{ number(chunk.overlapChars) }} {{ chunk.overlapChars === 1 ? 'character' : 'characters' }} of the previous chunk</span>
+              }
+              @if (chunk.startsMidWord) {
+                <span class="flag flag--warn">Starts inside a word</span>
+              } @else if (chunk.startsMidSentence) {
+                <span class="flag flag--warn">Starts inside a sentence</span>
+              }
+              @if (chunk.endsMidWord) {
+                <span class="flag flag--warn">Ends inside a word</span>
+              }
+            </div>
+            <pre class="chunk-text">{{ chunk.text }}</pre>
+          </li>
+        }
+      </ol>
+      @if (remaining() > 0) {
+        <button tuiButton type="button" appearance="outline" size="s" class="more" (click)="showMore()">
+          Show {{ number(nextPage()) }} more ({{ number(remaining()) }} not shown)
+        </button>
+      }
+    </div>
+  }
+
+  <p class="note">
+    A fixed-size splitter cuts at the same count every time, whatever the text says. Splitters that prefer paragraph and sentence breaks (such as a recursive character splitter) cut less often inside a sentence, but the size and overlap settings work the same way.
+    Tokens are counted with OpenAI's o200k_base vocabulary. Other embedding models count differently, so treat token sizes as close, not exact.
+  </p>
+</section>

@@ -3,6 +3,16 @@
     <a tuiAsideItem routerLink="/" [routerLinkActiveOptions]="{ exact: true }" iconStart="@tui.layout-dashboard">
       {{ 'MAIN.TABS.DASHBOARD' | translate }}
     </a>
+    @if (pinnedTools().length) {
+      @if (expanded()) {
+        <p class="group-label">{{ 'NAV.GROUP.PINNED' | translate }}</p>
+      } @else {
+        <hr class="group-rule" aria-hidden="true" />
+      }
+      @for (tool of pinnedTools(); track tool.path) {
+        <a tuiAsideItem [routerLink]="tool.path" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
+      }
+    }
     @for (group of groups(); track group.id) {
       @if (expanded()) {
         <p class="group-label">{{ group.label | translate }}</p>
@@ -11,34 +21,26 @@
       }
       @for (tab of group.tabs; track tab.href) {
         @if (menus[tab.href]; as menu) {
-          @if (flatMenus.includes(tab.href)) {
-            @for (tools of menu; track tools.labelKey) {
-              @for (tool of tools.tools; track tool.id) {
-                <a tuiAsideItem [routerLink]="tool.link" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
-              }
-            }
-          } @else {
-            <tui-aside-group [open]="isUnfolded(tab.href)" (openChange)="setUnfolded(tab.href, $event)">
-              <button
-                tuiAsideItem
-                tuiChevron
-                type="button"
-                [iconStart]="iconFor(tab.href)"
-                [class.section-active]="currentSection() === tab.href && !(expanded() && isUnfolded(tab.href))"
-                [attr.aria-expanded]="expanded() && isUnfolded(tab.href)"
-              >
-                {{ tab.label | translate }}
-              </button>
-              <ng-template>
-                @for (tools of menu; track tools.labelKey) {
-                  <p class="sub-label">{{ tools.labelKey | translate }}</p>
-                  @for (tool of tools.tools; track tool.id) {
-                    <a tuiAsideItem [routerLink]="tool.link" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
-                  }
+          <tui-aside-group [open]="isUnfolded(tab.href)" (openChange)="setUnfolded(tab.href, $event)">
+            <button
+              tuiAsideItem
+              tuiChevron
+              type="button"
+              [iconStart]="iconFor(tab.href)"
+              [class.section-active]="currentSection() === tab.href && !(expanded() && isUnfolded(tab.href))"
+              [attr.aria-expanded]="expanded() && isUnfolded(tab.href)"
+            >
+              {{ tab.label | translate }}
+            </button>
+            <ng-template>
+              @for (tools of menu; track tools.labelKey) {
+                <p class="sub-label">{{ tools.labelKey | translate }}</p>
+                @for (tool of tools.tools; track tool.id) {
+                  <a tuiAsideItem [routerLink]="tool.link" [iconStart]="tool.icon">{{ tool.labelKey | translate }}</a>
                 }
-              </ng-template>
-            </tui-aside-group>
-          }
+              }
+            </ng-template>
+          </tui-aside-group>
         } @else {
           <a tuiAsideItem [routerLink]="'/' + tab.href" [iconStart]="iconFor(tab.href)">
             {{ tab.label | translate }}

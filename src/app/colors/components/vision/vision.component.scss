@@ -1,0 +1,220 @@
+@use '../colors-brand' as brand;
+@include brand.colors-brand-tokens;
+
+:host {
+  display: block;
+}
+
+.vision-page {
+  display: grid;
+  gap: 24px;
+  color: var(--cb-ink);
+}
+
+.controls,
+.block {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--app-radius-panel);
+  background: var(--app-glass-fill);
+  box-shadow: 0 0 0 1px var(--cb-line), var(--app-glass-edge), var(--cb-shadow);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.swap {
+  align-self: center;
+  background: var(--cb-chip-bg);
+  color: var(--cb-action);
+}
+
+.severity {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 20rem) 3rem;
+  align-items: center;
+  gap: 12px;
+}
+
+.severity-label {
+  font-family: var(--brand-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cb-ink-muted);
+}
+
+.severity-value {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  color: var(--cb-ink-muted);
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cb-ink-muted);
+}
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.block-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.cards,
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--cb-line);
+}
+
+.swatch {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-block-size: 7rem;
+  padding: 16px;
+}
+
+.swatch-large {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.swatch-body {
+  font-size: 1rem;
+}
+
+.card-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card-note {
+  margin: 0;
+  min-block-size: 3.6em;
+  font-size: 12.5px;
+  color: var(--cb-ink-muted);
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.facts div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.facts dt {
+  color: var(--cb-ink-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-family: var(--app-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge.pass {
+  background: var(--cb-pass-bg);
+  color: var(--cb-pass-ink);
+}
+
+.badge.fail {
+  background: color-mix(in srgb, var(--tui-text-negative) 14%, transparent);
+  color: var(--tui-text-negative);
+}
+
+.picture {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--cb-line);
+}
+
+.picture figcaption {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--tui-status-negative);
+}
+
+@media (max-width: 719.98px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .swap {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .severity {
+    grid-template-columns: 5rem minmax(0, 1fr) 3rem;
+  }
+}

@@ -1,0 +1,84 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="gradient-title"
+  eyebrow="Frontend"
+  heading="Gradient"
+  intro="Make a linear, radial or conic gradient from up to eight color stops, optionally blended in OKLCH. Copy the CSS or a Tailwind class. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="gradient-title">
+  <div class="presets" role="group" aria-label="Presets">
+    <span class="label">Start from</span>
+    @for (preset of presets; track preset.id) {
+      <button tuiButton type="button" size="s" appearance="outline" (click)="usePreset(preset)">{{ preset.label }}</button>
+    }
+  </div>
+
+  <div class="workspace">
+    <div class="controls">
+      <div class="group">
+        <div class="group-actions">
+          <tui-segmented size="s" aria-label="Gradient type" [activeItemIndex]="kindIndex()" (activeItemIndexChange)="setKind($event)">
+            @for (item of kinds; track item.id) {
+              <button type="button">{{ item.label }}</button>
+            }
+          </tui-segmented>
+          @if (spec().kind === 'radial') {
+            <tui-segmented size="s" aria-label="Shape" [activeItemIndex]="shapeIndex()" (activeItemIndexChange)="setShape($event)">
+              @for (item of shapes; track item) {
+                <button type="button">{{ item }}</button>
+              }
+            </tui-segmented>
+          }
+        </div>
+        @if (hasAngle()) {
+          <div class="row">
+            <label class="row-label" for="gradient-angle">{{ spec().kind === 'conic' ? 'Start angle' : 'Angle' }}</label>
+            <input type="range" tuiSlider step="1" min="0" max="360" id="gradient-angle" [value]="spec().angle" (input)="setAngle($event)" />
+            <output class="value">{{ spec().angle }}deg</output>
+          </div>
+        }
+        <div class="group-actions">
+          <span class="row-label">Blend in</span>
+          <tui-segmented size="s" aria-label="Color space" [activeItemIndex]="spaceIndex()" (activeItemIndexChange)="setSpace($event)">
+            @for (item of spaces; track item.id) {
+              <button type="button">{{ item.label }}</button>
+            }
+          </tui-segmented>
+        </div>
+      </div>
+
+      @for (stop of spec().stops; track $index; let i = $index) {
+        <fieldset class="group">
+          <legend class="label">Stop {{ i + 1 }}</legend>
+          <div class="row">
+            <label class="row-label" [for]="'gradient-' + i + '-position'">Position</label>
+            <input type="range" tuiSlider step="1" min="0" max="100" [id]="'gradient-' + i + '-position'" [value]="stop.position" (input)="setPosition(i, $event)" />
+            <output class="value">{{ stop.position }}%</output>
+          </div>
+          <div class="row">
+            <label class="row-label" [for]="'gradient-' + i + '-alpha'">Opacity</label>
+            <input type="range" tuiSlider step="1" min="0" max="100" [id]="'gradient-' + i + '-alpha'" [value]="percent(stop.alpha)" (input)="setAlpha(i, $event)" />
+            <output class="value">{{ percent(stop.alpha) }}%</output>
+          </div>
+          <div class="group-actions">
+            <label class="color">
+              <span class="row-label">Color</span>
+              <input type="color" [value]="stop.color.toLowerCase()" (input)="setColor(i, $event)" />
+              <code>{{ stop.color }}</code>
+            </label>
+            <button tuiButton type="button" size="s" appearance="flat" [disabled]="spec().stops.length <= minStops" [attr.aria-label]="'Remove stop ' + (i + 1)" (click)="remove(i)">Remove</button>
+          </div>
+        </fieldset>
+      }
+      <button tuiButton type="button" size="s" appearance="outline" [disabled]="spec().stops.length >= maxStops" (click)="add()">Add stop</button>
+    </div>
+
+    <div class="result">
+      <div class="stage stage--gradient" role="img" aria-label="Preview of the gradient" [style.background]="background()"></div>
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+      <p class="note">OKLCH blending needs a current browser (Chrome 111, Safari 16.2, Firefox 127). Older ones ignore the whole declaration, so keep a plain background before it if you must support them.</p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="env-title"
+  eyebrow="DevOps"
+  heading=".env formatter and compare"
+  intro="Tidy and sort a .env file, or compare it with .env.example to find the names that are missing. Your values stay in this page. Nothing is uploaded."
+/>
+<section class="panel app-glass" aria-labelledby="env-title">
+  <app-choice-group label="Tool" [options]="modes" [value]="mode()" (valueChange)="pickMode($event)" />
+
+  @if (mode() === 'format') {
+    <div class="block">
+      <div class="io-head">
+        <label class="label" for="env-input">.env file</label>
+        <div class="actions">
+          <button tuiButton type="button" size="s" appearance="flat" (click)="useSample()">Sample</button>
+          <button tuiButton type="button" size="s" appearance="flat" [disabled]="!input()" (click)="clearFormat()">Clear</button>
+        </div>
+      </div>
+      <textarea id="env-input" class="text-area text-area--code" spellcheck="false" autocomplete="off" placeholder="KEY=value"
+        [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
+    </div>
+
+    <div class="group">
+      <span class="label">Options</span>
+      <div class="chips" role="group" aria-label="Format options">
+        @for (item of toggles; track item.key) {
+          <button tuiButton type="button" size="s" [appearance]="options()[item.key] ? 'primary' : 'outline'"
+            [attr.aria-pressed]="options()[item.key]" [attr.title]="item.hint" [disabled]="item.key === 'groupPrefix' && !options().sort"
+            (click)="toggle(item.key)">{{ item.label }}</button>
+        }
+      </div>
+      <p class="note">Pressed options are applied. Hover or focus an option to see what it does. Values are written as they were, and only a value with spaces gets quotes.</p>
+    </div>
+
+    @if (issues().length) {
+      <ul class="issues" aria-label="Problems found">
+        @for (issue of issues(); track $index) {
+          <li class="issue" [attr.data-level]="issue.level">
+            <span class="issue-tag">{{ issue.level === 'error' ? 'Error' : 'Warning' }}</span>
+            <span class="issue-line">Line {{ issue.line }}</span>
+            <span>{{ issue.message }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @if (input().trim()) {
+      <p class="status" role="status">{{ entryCount() }} {{ entryCount() === 1 ? 'entry' : 'entries' }}.</p>
+      <app-code-output label="Formatted .env" [code]="formatted()" />
+    }
+  } @else {
+    <div class="two">
+      <div class="block">
+        <div class="io-head">
+          <label class="label" for="env-local">.env</label>
+        </div>
+        <textarea id="env-local" class="text-area text-area--code" spellcheck="false" autocomplete="off" placeholder="Your local or deployed .env"
+          [ngModel]="envText()" (ngModelChange)="envText.set($event)"></textarea>
+      </div>
+      <div class="block">
+        <div class="io-head">
+          <label class="label" for="env-example">.env.example</label>
+          <div class="actions">
+            <button tuiButton type="button" size="s" appearance="flat" (click)="useCompareSample()">Sample</button>
+            <button tuiButton type="button" size="s" appearance="flat" [disabled]="!envText() && !exampleText()" (click)="clearCompare()">Clear</button>
+          </div>
+        </div>
+        <textarea id="env-example" class="text-area text-area--code" spellcheck="false" autocomplete="off" placeholder="The example file in your repository"
+          [ngModel]="exampleText()" (ngModelChange)="exampleText.set($event)"></textarea>
+      </div>
+    </div>
+    <p class="note">Only names are compared. A name counts as set even if the values differ, which they should.</p>
+
+    @for (issue of compareIssues(); track $index) {
+      <p class="error" role="alert">{{ issue.file }} line {{ issue.line }}: {{ issue.message }}</p>
+    }
+
+    @if (!envText().trim() && !exampleText().trim()) {
+      <p class="note">Paste both files to compare them.</p>
+    } @else {
+      @if (inSync()) {
+        <p class="status" role="status">Every name in .env.example is set in .env, and .env has nothing extra. Names in both: {{ diff().matching }}.</p>
+      } @else {
+        <p class="status" role="status">
+          {{ diff().missing.length }} missing, {{ diff().empty.length }} empty, {{ diff().extra.length }} not in the example. Names in both: {{ diff().matching }}.
+        </p>
+      }
+      <div class="results">
+        @for (group of groups(); track group.id) {
+          <section class="result" [attr.data-kind]="group.id" [attr.aria-label]="group.title">
+            <h2 class="block-title">{{ group.title }} <span class="count">{{ group.names.length }}</span></h2>
+            @if (group.names.length) {
+              <p class="note">{{ group.hint }}</p>
+              <ul class="keys">
+                @for (name of group.names; track name) {
+                  <li>{{ name }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="note">None.</p>
+            }
+          </section>
+        }
+      </div>
+      @if (diff().missing.length) {
+        <app-code-output label=".env with the missing names added" [code]="patched()" />
+        <p class="note">The missing names are added at the end with the values from .env.example. Replace any placeholder value before you use the file.</p>
+      }
+    }
+  }
+</section>

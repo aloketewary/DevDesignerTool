@@ -1,10 +1,15 @@
 <div class="tools">
   <app-page-header
+    localOnly
+    pinnable
     headingId="text-title"
     [eyebrow]="eyebrowKey() | translate"
     [heading]="'TEXT.TOOL.' + tool() | translate"
     [intro]="'TEXT.HINT.' + tool() | translate"
   />
+  @if (hint(); as suggestion) {
+    <app-detect-hint [hint]="suggestion" (open)="openHint($event)" (dismiss)="hint.set(null)" />
+  }
   <section class="panel app-glass" aria-labelledby="text-title">
     @switch (tool()) {
       @case ('separator') {
@@ -808,7 +813,7 @@
       @if (tool() !== 'uuid') {
         <div class="io">
           <label class="io-label" for="text-input">{{ 'TEXT.INPUT' | translate }}</label>
-          <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)"
+          <textarea id="text-input" class="text-area" [ngModel]="input()" (ngModelChange)="input.set($event)" (paste)="onPaste($event)"
             [attr.placeholder]="'TEXT.PLACEHOLDER.' + tool() | translate"></textarea>
         </div>
       }
@@ -822,8 +827,38 @@
         <div class="actions">
           <button tuiButton type="button" appearance="primary" size="s" [disabled]="!result().text" (click)="copy()">{{ 'TEXT.COPY' | translate }}</button>
           <button tuiButton type="button" appearance="outline" size="s" [disabled]="!result().text" (click)="useOutput()">{{ 'TEXT.USE_OUTPUT' | translate }}</button>
+          <button tuiButton type="button" appearance="outline" size="s" iconEnd="@tui.chevron-down" [disabled]="!result().text"
+            class="send-to" [tuiDropdown]="sendMenu" [(tuiDropdownOpen)]="sendOpen">{{ 'TEXT.SEND.LABEL' | translate }}</button>
           <button tuiButton type="button" appearance="flat" size="s" (click)="clear()">{{ 'TEXT.CLEAR' | translate }}</button>
         </div>
+        <ng-template #sendMenu>
+          <tui-data-list role="menu" class="send-menu" [attr.aria-label]="'TEXT.SEND.LABEL' | translate">
+            @if (sendView().fits.length) {
+              <div role="group" [attr.aria-label]="'TEXT.SEND.FITS' | translate">
+                <span class="send-heading" aria-hidden="true">{{ 'TEXT.SEND.FITS' | translate }}</span>
+                @for (target of sendView().fits; track target.path) {
+                  <button tuiOption type="button" role="menuitem" (click)="sendTo(target)">
+                    <span class="send-item">
+                      <span>{{ target.labelKey | translate }}</span>
+                      <span class="send-meta">{{ 'MAIN.TABS.' + target.base.toUpperCase() | translate }}</span>
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+            <div role="group" [attr.aria-label]="'TEXT.SEND.ALL' | translate">
+              <span class="send-heading" aria-hidden="true">{{ 'TEXT.SEND.ALL' | translate }}</span>
+              @for (target of sendView().others; track target.path) {
+                <button tuiOption type="button" role="menuitem" (click)="sendTo(target)">
+                  <span class="send-item">
+                    <span>{{ target.labelKey | translate }}</span>
+                    <span class="send-meta">{{ 'MAIN.TABS.' + target.base.toUpperCase() | translate }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          </tui-data-list>
+        </ng-template>
       </div>
     </div>
     }

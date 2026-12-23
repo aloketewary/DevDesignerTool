@@ -1,0 +1,91 @@
+@use '../tool';
+
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--tui-border-normal);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.drop--active {
+  border-color: var(--tui-border-focus);
+  background: var(--tui-background-neutral-1);
+}
+
+.drop-text {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.loaded {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.stage {
+  display: block;
+  box-sizing: border-box;
+  min-block-size: 0;
+  block-size: 12rem;
+  padding: 0.75rem;
+  overflow: hidden;
+}
+
+.stage img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.checker {
+  background-color: var(--tui-background-base);
+  background-image: repeating-conic-gradient(#8883 0% 25%, transparent 0% 50%);
+  background-size: 20px 20px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.text-area--code {
+  min-block-size: 10rem;
+  block-size: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 959.98px) {
+  .loaded {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

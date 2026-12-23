@@ -1,5 +1,61 @@
 [
     {
+        "logDate": "Wed Dec 23 2026 06:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "AI TOOLS"
+        },
+        "description": "Three new tools in the AI section. Tool schema builder defines a tool's name, description and parameters in a form, including nested objects, arrays and lists of allowed values, and copies them as MCP tools, OpenAI functions (with an optional strict mode), Anthropic tools or Gemini function declarations. Notes list what a provider needed changed. Context window stacks your system prompt, tool definitions, RAG chunks and chat history as colored bars against the window of each model you pick, and warns when a request is nearly full, leaves no room for the reply, goes over the window, or crosses into a long-prompt price rate. RAG chunking splits a pasted document by characters, words or tokens with your chunk size and overlap, highlights each chunk and the text that repeats between chunks, and flags chunks that start in the middle of a word or a sentence. Both run in your browser."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 05:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "SMART PASTE"
+        },
+        "description": "Paste something and the app suggests the tool that fits it. Paste a token anywhere on a page and a small prompt offers the JWT decoder. Paste into a tool's input and a banner offers a better match. Paste into the Cmd or Ctrl and K search and the matching tool is the first result, so paste then Enter opens it. It recognises JWTs, JSON and OpenAPI specs, Base64, URLs, cURL and docker run commands, cron expressions, SQL, colors, Unix timestamps, file permissions, .env files, IP ranges and SVG. The text is handed over in memory only and never stored, put in an address or sent anywhere."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 04:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "TOOLS"
+        },
+        "description": "You can now pin any tool with the star next to its title. Pinned tools get their own group at the top of the sidebar and the mobile menu, and appear first when you open search with Cmd or Ctrl and K, followed by the tools you opened last. Only the tool names are kept in your browser, never what you typed into them. The Privacy page lists both."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 03:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "PRIVACY"
+        },
+        "description": "Every page in Text, JSON, AI, Frontend and DevOps now says \"Processed locally. Nothing is sent to a server.\" under its title. The build also checks the code of those tools and fails if one of them ever makes a network request, so the notice stays true."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 02:00:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "DEVOPS TOOLS"
+        },
+        "description": "Added a DevOps section for infrastructure tools that run in your browser. It starts with a CIDR and subnet calculator for IPv4 and IPv6. Enter a block such as 192.168.1.0/24, 10.0.0.0 255.0.0.0 or 2001:db8::/32 to see the network, broadcast, first and last usable address, host count, netmask and wildcard mask, and what kind of block it is (private, loopback, link-local, documentation and so on). It can split a block into smaller subnets and check whether an address is inside it. The docker run converter turns a docker run command into a docker-compose.yml: ports, volumes (named volumes are declared for you), environment, networks, restart policy, health checks, limits, logging and more. Options that Compose has no key for are listed instead of dropped without a word. The .env tool tidies a .env file (spacing, quotes, duplicates, optional sorting and grouping by prefix) and compares it with .env.example, listing the names that are missing, empty or extra, and can add the missing ones for you. Your values stay in the page. The HTTP reference is a searchable list of status codes and common headers. Each entry says what it means, when to use it and where it is defined, and headers come with an example. Search by number, name or topic, or filter by class or group."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 01:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "COLORS"
+        },
+        "description": "Added a Color blindness tab to Colors. Pick a text and background color to see them as someone with protanopia, deuteranopia, tritanopia or achromatopsia sees them, with the contrast ratio and a difference score that warns when two colors are easy to confuse. A severity slider covers the milder forms such as deuteranomaly. You can also choose an image, or use the sample, to see it the same way. The image stays in your browser."
+    },
+    {
+        "logDate": "Wed Dec 23 2026 00:30:00 GMT+0530 (India Standard Time)",
+        "header": {
+            "firstText": "FEATURE",
+            "secondText": "FRONTEND TOOLS"
+        },
+        "description": "Added a Frontend section for CSS, SVG and unit tools that run in your browser. It starts with eleven tools. Box shadow stacks up to six layers with a live preview and can load an existing shadow. Border radius sets each corner with its own horizontal and vertical radius. Gradient builds linear, radial and conic gradients with up to eight stops, optionally blended in OKLCH. Fluid type calculates clamp() font sizes in rem and a whole type scale as CSS variables. CSS Grid builds a layout from column and row tracks, gaps and item placement, including a responsive auto-fit grid. Flexbox shows a container and its items and writes the settings that differ from the defaults. The unit tools convert px, rem, em, pt and percent with your own root size and rewrite px in pasted CSS, convert px to vw and vh, work out screen PPI, CSS viewport size, Android and iOS density and print pixel sizes, and reduce a size to its aspect ratio. The SVG optimizer cleans an SVG without a library (editor data, scripts, defaults, long numbers and path data), shows it next to the original, and copies it as SVG, a data URI, Base64, a CSS background or a React component in JSX or TSX. Image to Base64 turns a PNG, JPEG, GIF, WebP or SVG file into a data URI, a CSS background or an img tag, and decodes Base64 back to an image. Both read files in your browser and upload nothing. Each one copies as CSS or a Tailwind class where that applies."
+    },
+    {
         "logDate": "Tue Dec 22 2026 21:00:00 GMT+0530 (India Standard Time)",
         "header": {
             "firstText": "FEATURE",

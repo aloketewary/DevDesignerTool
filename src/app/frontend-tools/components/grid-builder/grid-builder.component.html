@@ -1,0 +1,121 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="grid-title"
+  eyebrow="Frontend"
+  heading="CSS Grid"
+  intro="Define columns and rows, set the gaps, and place items across tracks. Copy the CSS or Tailwind classes. Click an item in the preview to place it. Runs in your browser."
+/>
+
+<section class="panel app-glass" aria-labelledby="grid-title">
+  <div class="presets" role="group" aria-label="Presets">
+    <span class="label">Start from</span>
+    @for (preset of presets; track preset.id) {
+      <button tuiButton type="button" size="s" appearance="outline" (click)="usePreset(preset)">{{ preset.label }}</button>
+    }
+  </div>
+
+  <div class="workspace">
+    <div class="controls">
+      <div class="group">
+        <app-choice-group label="Columns" [options]="modes" [value]="spec().mode" (valueChange)="setMode($event)" />
+        @if (spec().mode === 'fixed') {
+          <label class="option">
+            <span class="option-label">Column tracks</span>
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <input tuiInput id="grid-columns" autocomplete="off" spellcheck="false" placeholder="For example repeat(3, 1fr)"
+                [attr.aria-invalid]="columnsInvalid()" [attr.aria-describedby]="columnsInvalid() ? 'grid-columns-error' : null"
+                [ngModel]="columnsText()" (ngModelChange)="setTracks('columns', $event)" />
+            </tui-textfield>
+          </label>
+          @if (columnsInvalid()) {
+            <p class="error" id="grid-columns-error" role="alert">{{ trackHelp }}</p>
+          }
+          <div class="row">
+            <label class="row-label" for="grid-column-count">Equal columns</label>
+            <input type="range" tuiSlider step="1" min="1" [max]="maxTracks" id="grid-column-count" [value]="spec().columns.length || 1" (input)="setCount('columns', $event)" />
+            <output class="value">{{ spec().columns.length }}</output>
+          </div>
+          <label class="option">
+            <span class="option-label">Row tracks (optional)</span>
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <input tuiInput id="grid-rows" autocomplete="off" spellcheck="false" placeholder="Optional, for example auto 1fr"
+                [attr.aria-invalid]="rowsInvalid()" [attr.aria-describedby]="rowsInvalid() ? 'grid-rows-error' : null"
+                [ngModel]="rowsText()" (ngModelChange)="setTracks('rows', $event)" />
+            </tui-textfield>
+          </label>
+          @if (rowsInvalid()) {
+            <p class="error" id="grid-rows-error" role="alert">{{ trackHelp }}</p>
+          }
+          <div class="row">
+            <label class="row-label" for="grid-row-count">Equal rows</label>
+            <input type="range" tuiSlider step="1" min="0" [max]="maxRows" id="grid-row-count" [value]="spec().rows.length" (input)="setCount('rows', $event)" />
+            <output class="value">{{ spec().rows.length }}</output>
+          </div>
+        } @else {
+          <app-choice-group label="Fill" [options]="fills" [value]="spec().fill" (valueChange)="setFill($event)" />
+          <div class="row">
+            <label class="row-label" for="grid-min">Min column width</label>
+            <input type="range" tuiSlider step="10" min="80" max="500" id="grid-min" [value]="spec().minWidth" (input)="setNumber('minWidth', $event)" />
+            <output class="value">{{ spec().minWidth }}px</output>
+          </div>
+        }
+      </div>
+
+      <div class="group">
+        <div class="row">
+          <label class="row-label" for="grid-column-gap">Column gap</label>
+          <input type="range" tuiSlider step="1" min="0" max="64" id="grid-column-gap" [value]="spec().columnGap" (input)="setNumber('columnGap', $event)" />
+          <output class="value">{{ spec().columnGap }}px</output>
+        </div>
+        <div class="row">
+          <label class="row-label" for="grid-row-gap">Row gap</label>
+          <input type="range" tuiSlider step="1" min="0" max="64" id="grid-row-gap" [value]="spec().rowGap" (input)="setNumber('rowGap', $event)" />
+          <output class="value">{{ spec().rowGap }}px</output>
+        </div>
+        <app-choice-group label="Justify items" [options]="aligns" [value]="spec().justifyItems" (valueChange)="setAlign('justifyItems', $event)" />
+        <app-choice-group label="Align items" [options]="aligns" [value]="spec().alignItems" (valueChange)="setAlign('alignItems', $event)" />
+      </div>
+
+      <fieldset class="group">
+        <legend class="label">Item {{ selected() + 1 }}</legend>
+        <div class="row">
+          <label class="row-label" for="grid-item-count">Items</label>
+          <input type="range" tuiSlider step="1" min="1" [max]="maxItems" id="grid-item-count" [value]="spec().items.length" (input)="setItemCount($event)" />
+          <output class="value">{{ spec().items.length }}</output>
+        </div>
+        <app-choice-group label="Item" [options]="itemChoices()" [value]="'' + selected()" (valueChange)="select($event)" />
+        @for (field of placementFields; track field.key) {
+          <div class="row">
+            <label class="row-label" [for]="'grid-' + field.key">{{ field.label }}</label>
+            <input type="range" tuiSlider step="1" [min]="field.min" [max]="field.max" [id]="'grid-' + field.key" [value]="item()[field.key]" (input)="setPlacement(field.key, $event)" />
+            <output class="value">{{ value(field.key) }}</output>
+          </div>
+        }
+      </fieldset>
+    </div>
+
+    <div class="result">
+      <div class="frame">
+        @if (cells().length) {
+          <div class="ghost" aria-hidden="true" [style.grid-template-columns]="template()" [style.grid-template-rows]="rowTemplate()"
+            [style.column-gap.px]="spec().columnGap" [style.row-gap.px]="spec().rowGap">
+            @for (cell of cells(); track cell) {
+              <span class="cell"></span>
+            }
+          </div>
+        }
+        <div class="grid" role="group" aria-label="Preview of the grid" [style.grid-template-columns]="template()" [style.grid-template-rows]="rowTemplate()"
+          [style.column-gap.px]="spec().columnGap" [style.row-gap.px]="spec().rowGap"
+          [style.justify-items]="spec().justifyItems" [style.align-items]="spec().alignItems">
+          @for (entry of spec().items; track $index; let i = $index) {
+            <button type="button" class="grid-item" [class.grid-item--selected]="i === selected()" [attr.aria-pressed]="i === selected()"
+              [attr.aria-label]="'Item ' + (i + 1)" [style.grid-column]="column(entry)" [style.grid-row]="row(entry)" (click)="select('' + i)">{{ i + 1 }}</button>
+          }
+        </div>
+      </div>
+      <app-code-output [code]="output()" [formats]="formats" [format]="format()" (formatChange)="pickFormat($event)" />
+      <p class="note">Start 0 means automatic placement. Faint cells show the tracks when you set rows. In Responsive mode the number of columns changes with the width of the container, so resize the window to see it.</p>
+    </div>
+  </div>
+</section>

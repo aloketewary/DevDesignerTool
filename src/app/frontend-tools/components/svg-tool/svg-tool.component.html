@@ -1,0 +1,70 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="svg-title"
+  eyebrow="Frontend"
+  heading="SVG optimizer"
+  intro="Clean up an SVG, compare it with the original, and copy it as SVG, a data URI, a CSS background or a React component. The file never leaves your browser, and scripts in it never run."
+/>
+
+<section class="panel app-glass" aria-labelledby="svg-title">
+  <div class="io">
+    <div class="io-head">
+      <label class="label" for="svg-input">SVG code</label>
+      <div class="actions">
+        <input #picker type="file" hidden accept=".svg,image/svg+xml" (change)="load($event)" />
+        <button tuiButton type="button" size="s" appearance="outline" (click)="picker.click()">Choose file</button>
+        <button tuiButton type="button" size="s" appearance="flat" (click)="useSample()">Sample</button>
+        <button tuiButton type="button" size="s" appearance="flat" [disabled]="!input()" (click)="clear()">Clear</button>
+      </div>
+    </div>
+    <textarea id="svg-input" class="text-area text-area--code" spellcheck="false" placeholder="Paste SVG code here"
+      [ngModel]="input()" (ngModelChange)="input.set($event)"></textarea>
+    @if (fileError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div class="group">
+    <span class="label">Clean up</span>
+    <div class="chips" role="group" aria-label="Clean-up steps">
+      @for (item of toggles; track item.key) {
+        <button tuiButton type="button" size="s" [appearance]="options()[item.key] ? 'primary' : 'outline'"
+          [attr.aria-pressed]="options()[item.key]" [attr.title]="item.hint" (click)="setToggle(item.key)">{{ item.label }}</button>
+      }
+    </div>
+    <div class="row row--wide">
+      <label class="row-label" for="svg-precision">Decimals kept</label>
+      <input type="range" tuiSlider step="1" min="0" max="8" id="svg-precision" [value]="options().precision" (input)="setPrecision($event)" />
+      <output class="value">{{ options().precision }}</output>
+    </div>
+    <p class="note">Pressed steps are applied. Hover or focus a step to see what it does. Fewer decimals make smaller files and slightly looser curves, so check the preview.</p>
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else {
+    <div class="previews">
+      <figure class="preview">
+        <figcaption class="label">Original, {{ sizes()!.before }} bytes</figcaption>
+        <div class="stage checker"><img [src]="originalUri()" alt="The original SVG" /></div>
+      </figure>
+      <figure class="preview">
+        <figcaption class="label">Optimized, {{ sizes()!.after }} bytes</figcaption>
+        <div class="stage checker"><img [src]="optimizedUri()" alt="The optimized SVG" /></div>
+      </figure>
+    </div>
+    <p class="status" role="status">{{ summary() }}</p>
+
+    @if (isComponent()) {
+      <label class="option option--name">
+        <span class="option-label">Component name</span>
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <input tuiInput autocomplete="off" spellcheck="false" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+        </tui-textfield>
+        <span class="status">Written as {{ componentLabel() }}</span>
+      </label>
+    }
+    <app-code-output [code]="output()" [formats]="formats" [format]="format()" [limit]="20000" (formatChange)="pickFormat($event)" />
+  }
+</section>

@@ -1,0 +1,28 @@
+@use '../tool';
+
+.frame {
+  display: flex;
+  box-sizing: border-box;
+  block-size: 22rem;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px dashed var(--tui-border-normal);
+  border-radius: 12px;
+}
+
+.flex-item {
+  min-inline-size: 3.5rem;
+  padding-inline: 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.flex-item--selected {
+  border-color: var(--tui-border-focus);
+  background: var(--tui-background-neutral-1-hover);
+}

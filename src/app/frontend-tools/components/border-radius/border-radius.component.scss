@@ -1,0 +1,16 @@
+@use '../tool';
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sample {
+  inline-size: 14rem;
+  block-size: 9rem;
+  max-inline-size: 100%;
+  border: 2px solid var(--tui-border-focus);
+  background: var(--tui-background-neutral-1);
+}

@@ -1,0 +1,57 @@
+<app-page-header
+  localOnly
+  pinnable
+  headingId="http-title"
+  eyebrow="DevOps"
+  heading="HTTP status codes and headers"
+  intro="Look up what a status code or header means, when to use it and where it is defined. Search by number, name or topic. Runs in your browser."
+/>
+<section class="panel app-glass" aria-labelledby="http-title">
+  <app-choice-group label="Reference" [options]="references" [value]="reference()" (valueChange)="pickReference($event)" />
+  <label class="option field">
+    <span class="option-label">Search</span>
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <input tuiInput autocomplete="off" spellcheck="false" [placeholder]="reference() === 'status' ? 'For example 404, redirect or 4xx' : 'For example cache, cors or bearer'"
+        [ngModel]="query()" (ngModelChange)="query.set($event)" />
+    </tui-textfield>
+  </label>
+  <app-choice-group [label]="filterLabel()" [options]="filterOptions()" [value]="filterValue()" (valueChange)="pickFilter($event)" />
+  <p class="status" role="status">{{ summary() }}</p>
+
+  @if (empty()) {
+    <p class="note">Nothing matches "{{ query().trim() }}". Try a number such as 404, a word such as redirect, or a class such as 4xx.</p>
+  } @else if (reference() === 'status') {
+    <ul class="list" aria-label="Status codes">
+      @for (item of statuses(); track item.code) {
+        <li class="entry">
+          <span class="badge" [attr.data-class]="classOf(item.code)">{{ item.code }}</span>
+          <div class="body">
+            <h2 class="entry-title">
+              {{ item.name }}
+              @if (item.note) { <span class="tag">{{ item.note }}</span> }
+            </h2>
+            <p class="entry-text">{{ item.text }}</p>
+            <p class="entry-spec">{{ item.spec }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <ul class="list" aria-label="Headers">
+      @for (item of headers(); track item.name) {
+        <li class="entry header">
+          <div class="body">
+            <h2 class="entry-title mono">
+              {{ item.name }}
+              <span class="tag">{{ item.kind }}</span>
+              <span class="tag">{{ item.group }}</span>
+            </h2>
+            <p class="entry-text">{{ item.text }}</p>
+            <code class="example">{{ item.example }}</code>
+            <p class="entry-spec">{{ item.spec }}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -11,10 +11,11 @@ import { GlobalSearchService } from '../../../search/global-search.service';
 import packageJson from '../../../../../package.json';
 import { MainTabs } from '../../model/main-tabs';
 import { ThemeService } from '../../services/theme.service';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
-import { FLAT_MENUS, injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
+import { injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,7 @@ export class HeaderComponent {
   protected readonly shortcut = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘K' : 'Ctrl K';
 
   protected readonly appVersion = packageJson.version;
+  protected readonly pinnedTools = inject(ToolShortcutsService).pinned;
   protected readonly open = signal(false);
   protected readonly tabs = toSignal(
     this.uiService.getMainTabs().pipe(catchError(() => of([] as MainTabs[]))),
@@ -47,7 +49,6 @@ export class HeaderComponent {
   );
 
   protected readonly menus = TOOL_MENUS;
-  protected readonly flatMenus = FLAT_MENUS;
   protected readonly currentSection = injectCurrentSection();
   /** The section whose tools are listed. It follows the page and the user can fold it. */
   protected readonly unfolded = linkedSignal<string, string | null>({

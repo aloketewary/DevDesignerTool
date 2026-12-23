@@ -2,6 +2,7 @@
     "APP": {
         "NAME": "Dev Designer Tool",
         "LOADING": "Loading",
+        "LOCAL_ONLY": "Processed locally. Nothing is sent to a server.",
 "SUBNAME": {
             "1": "Made with",
             "HEART": "♥",
@@ -55,6 +56,8 @@
             "KIT": "Colors, font, Tailwind",
             "JSON": "Format, compare, convert, validate",
             "TEXT": "Format, inspect, convert, hash",
+            "FRONTEND": "CSS, SVG, units",
+            "DEVOPS": "CIDR, Docker, .env, HTTP",
             "LAST_SEARCH": "Last search: {{term}}",
             "LAST_COLOR": "Last color {{hex}}",
             "LAST_PALETTE": "Your last palette",
@@ -78,7 +81,9 @@
             "KIT": "Get colors, a font and a Tailwind config in one download.",
             "TEXT": "SQL, regex, cron, cURL, JWT, Base64, hashes and more developer text tools.",
             "JSON": "Format, compare, validate and convert JSON, check bodies against an OpenAPI spec, make fake data, and get types for 13 languages.",
-            "AI": "Build prompts, count tokens and cost, check context fit and shape structured output."
+            "AI": "Build prompts, count tokens and cost, check context fit, see a context window filled, preview RAG chunks, build tool schemas and shape structured output.",
+            "FRONTEND": "CSS generators, SVG and image encoders, and unit converters for frontend work.",
+            "DEVOPS": "Subnet calculator, docker run to Compose converter, .env formatter and an HTTP status code and header reference for DevOps work."
         },
         "NO_TOOLS": {
             "HEADING": "No tools to show",
@@ -204,7 +209,9 @@
             "DASHBOARD": "Dashboard",
             "TEXT": "Text",
             "JSON": "JSON",
-            "AI": "AI"
+            "AI": "AI",
+            "FRONTEND": "Frontend",
+            "DEVOPS": "DevOps"
         }
     },
     "ICONS": {
@@ -544,6 +551,11 @@
         "OUTPUT": "Output",
         "COPY": "Copy",
         "USE_OUTPUT": "Use output as input",
+        "SEND": {
+            "LABEL": "Send to",
+            "FITS": "Fits this output",
+            "ALL": "All tools"
+        },
         "CLEAR": "Clear",
         "JSON_MODE": "JSON mode",
         "JSON": {
@@ -619,7 +631,25 @@
             "tokens": "Tokens and cost",
             "prompt": "Prompt builder",
             "structured": "Structured output",
-            "context": "Context fit"
+            "context": "Context fit",
+            "mcp": "Tool schema builder",
+            "window": "Context window",
+            "chunks": "RAG chunking",
+            "shadow": "Box shadow",
+            "radius": "Border radius",
+            "gradient": "Gradient",
+            "fluid": "Fluid type",
+            "grid": "CSS Grid",
+            "flex": "Flexbox",
+            "units": "px, rem, em",
+            "viewport": "Viewport and DPI",
+            "aspect": "Aspect ratio",
+            "svg": "SVG optimizer",
+            "image": "Image to Base64",
+            "cidr": "CIDR and subnets",
+            "docker": "Docker to Compose",
+            "env": ".env files",
+            "http": "HTTP reference"
         },
         "HINT": {
             "separator": "Turn a list into one delimited line, with optional quotes, tags and intervals.",
@@ -946,8 +976,16 @@
             "INSPECT": "Inspect and test",
             "VIEW": "Inspect",
             "DEV": "Developer",
-            "AI": "AI",
-            "CONVERT": "Convert"
+            "AI_BUILD": "Prompts and schemas",
+            "AI_MEASURE": "Tokens and context",
+            "CSS": "CSS",
+            "LAYOUT": "Layout and type",
+            "UNITS": "Units and sizes",
+            "ASSETS": "SVG and images",
+            "CONVERT": "Convert",
+            "NETWORK": "Network",
+            "CONFIG": "Config",
+            "REFERENCE": "Reference"
         },
         "JSON_PAGE": {
             "EYEBROW": "JSON"
@@ -983,6 +1021,8 @@
             "COLORS": "Paste a color such as #9575CD or rgb(149, 117, 205). Press Backspace to search everything."
         },
         "GROUP": {
+            "PINNED": "Pinned tools",
+            "RECENT": "Recent tools",
             "TOOLS": "Go to",
             "ACTIONS": "Actions",
             "ICONS": "Icons",
@@ -1014,6 +1054,7 @@
         "DEST": {
             "INSPECTOR": "Color inspector",
             "CONTRAST": "Contrast checker",
+            "VISION": "Color blindness simulator",
             "GENERATOR": "Color generator",
             "MATERIAL": "Material palette",
             "JSON_FORMAT": "JSON format and minify",
@@ -1041,14 +1082,59 @@
             "TIME": "Unix timestamp converter",
             "PROMPT": "AI prompt builder",
             "STRUCTURED": "Structured output schema for OpenAI, Anthropic and Gemini",
-            "CONTEXT": "Context window fit checker for GPT, Claude and Gemini"
+            "CONTEXT": "Context window fit checker for GPT, Claude and Gemini",
+            "MCP": "MCP and function calling tool schema builder for OpenAI, Anthropic and Gemini",
+            "WINDOW": "Context window visualizer: system prompt, RAG chunks, tools and history",
+            "CHUNKS": "RAG chunking visualizer: chunk size and overlap",
+            "SHADOW": "CSS box-shadow generator",
+            "RADIUS": "CSS border-radius generator",
+            "GRADIENT": "CSS gradient generator",
+            "FLUID": "Fluid typography clamp() calculator",
+            "GRID": "CSS Grid generator",
+            "FLEX": "Flexbox playground and generator",
+            "UNITS": "px to rem and em converter",
+            "VIEWPORT": "Viewport units and DPI calculator",
+            "ASPECT": "Aspect ratio calculator",
+            "SVG": "SVG optimizer and encoder",
+            "IMAGE": "Image to Base64 converter",
+            "CIDR": "CIDR and subnet calculator",
+            "DOCKER": "docker run to Compose converter",
+            "ENV": ".env formatter and compare",
+            "HTTP": "HTTP status codes and headers"
+        }
+    },
+    "DETECT": {
+        "LOOKS_LIKE": "Looks like {{kind}}.",
+        "OPEN_IN": "Open in {{tool}}",
+        "DISMISS": "Dismiss",
+        "GROUP": "Detected",
+        "KIND": {
+            "jwt": "a JWT",
+            "json": "JSON",
+            "openapi": "an OpenAPI spec",
+            "base64": "Base64",
+            "urlencoded": "URL-encoded text",
+            "url": "a URL",
+            "curl": "a cURL command",
+            "timestamp": "a Unix timestamp",
+            "isotime": "a date and time",
+            "cron": "a cron expression",
+            "sql": "an SQL query",
+            "color": "a color",
+            "number": "a number in hex, binary or octal",
+            "chmod": "file permissions",
+            "docker": "a docker run command",
+            "env": "a .env file",
+            "cidr": "an IP range",
+            "ip": "an IP address",
+            "svg": "an SVG"
         }
     },
     "NAV": {
         "GROUP": {
+            "PINNED": "Pinned",
             "ASSETS": "Assets",
             "BUILD": "Build",
-            "AI": "AI",
             "TOOLS": "Tools",
             "MORE": "More"
         }

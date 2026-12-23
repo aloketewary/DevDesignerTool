@@ -8,10 +8,11 @@ import { TuiNavigation } from '@taiga-ui/layout';
 import { catchError, map, of } from 'rxjs';
 import packageJson from '../../../../../package.json';
 import { MainTabs } from '../../model/main-tabs';
+import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
-import { FLAT_MENUS, injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
+import { injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
 
 /** Desktop navigation: a collapsible Taiga sidebar with the main sections. Renders nothing on small screens. */
 @Component({
@@ -38,6 +39,7 @@ export class SidebarComponent {
 
   protected readonly groups = computed(() => groupTabs(this.tabs()));
   protected readonly appVersion = packageJson.version;
+  protected readonly pinnedTools = inject(ToolShortcutsService).pinned;
   protected readonly currentSection = injectCurrentSection();
   /** Sections with their tool list unfolded. Opening a tool section closes the other; other pages leave it as is. */
   private readonly unfolded = linkedSignal<string, ReadonlySet<string>>({
@@ -45,7 +47,6 @@ export class SidebarComponent {
     computation: (section, previous) => (isToolBase(section) ? new Set([section]) : (previous?.value ?? new Set<string>())),
   });
   protected readonly menus = TOOL_MENUS;
-  protected readonly flatMenus = FLAT_MENUS;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {
