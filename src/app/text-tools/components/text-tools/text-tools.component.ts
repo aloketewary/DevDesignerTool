@@ -260,6 +260,7 @@ export class TextToolsComponent {
   protected readonly sendOpen = signal(false);
   /** What the output looks like, worked out each time the menu opens. */
   private readonly outputDetections = signal<readonly Detection[]>([]);
+  private detectRun = 0;
   protected readonly sendView = computed(() => sendTargets(this.outputDetections(), this.path()));
   /** The page of the tool on screen, such as `/text/jwt`. */
   private readonly path = computed(() => `/${this.base()}/${this.tool()}`);
@@ -587,16 +588,18 @@ export class TextToolsComponent {
         this.direction.set(incoming.direction);
       }
     });
-    // Each time the menu opens, look at the output to put the tools it fits first. Closing it forgets the answer.
+    // Each time the menu opens, look at the output to put the tools it fits first. An older answer never replaces a newer one.
     effect(() => {
-      const open = this.sendOpen();
-      const text = untracked(() => this.result().text);
-      if (!open) {
-        untracked(() => this.outputDetections.set([]));
+      if (!this.sendOpen()) {
         return;
       }
+      const run = ++this.detectRun;
+      const text = untracked(() => {
+        this.outputDetections.set([]);
+        return this.result().text;
+      });
       void this.pasteHints.loadDetector().then(({ detectInput }) => {
-        if (this.sendOpen()) {
+        if (run === this.detectRun) {
           this.outputDetections.set(detectInput(text));
         }
       });

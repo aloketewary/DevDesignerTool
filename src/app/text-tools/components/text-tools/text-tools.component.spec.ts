@@ -705,71 +705,81 @@ describe('TextToolsComponent', () => {
   });
 
   describe('send to', () => {
-    type Internals = { sendOpen(): boolean; sendView(): { fits: unknown[] } };
-    /** The menu's own state. Its markup is removed after a leave animation, so it is not a reliable thing to wait for. */
+    interface Target {
+      path: string;
+    }
+    interface Internals {
+      sendOpen: { (): boolean; set(value: boolean): void };
+      sendView(): { fits: Target[]; others: Target[] };
+      sendTo(target: Target): void;
+    }
     const state = () => instance as unknown as Internals;
     const sendButton = () => host().querySelector<HTMLButtonElement>('button.send-to')!;
-    const items = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.send-menu [role="menuitem"]'));
-    const itemNames = (group: string) =>
-      Array.from(host().querySelectorAll(`.send-menu [role="group"][aria-label="${group}"] [role="menuitem"] span:first-child > span:first-child`)).map(item => item.textContent?.trim());
-    const settle = async (): Promise<void> => {
-      fixture.detectChanges();
-      await new Promise(resolve => setTimeout(resolve));
-      fixture.detectChanges();
-    };
-    /** Presses the button like a user, and lets the detector answer for the output. */
-    const openMenu = async (): Promise<void> => {
-      await TestBed.inject(PasteHintService).loadDetector();
-      sendButton().click();
-      await settle();
-    };
     const decodeJson = () => create('base64', 'text', () => TestBed.inject(ToolInputService).send('/text/base64', { text: btoa('{"a":1}'), direction: 'decode' }), true);
     const inRoot = (tool: string) => create(tool, 'text', undefined, true);
+    const paths = (targets: Target[]) => targets.map(item => item.path);
 
-    it('is off until there is output', async () => {
+    /**
+     * Renders until `done` is true, so a lazy chunk or an effect has time to finish. It waits on microtasks, not
+     * timers: a headless page counts as hidden and throttles chained timers to one a minute.
+     * The menu is drawn by Taiga's portal, so these specs wait on the component's own signals, not on that markup.
+     */
+    const until = async (done: () => boolean, rounds = 200): Promise<void> => {
+      for (let i = 0; i < rounds && !done(); i++) {
+        fixture.detectChanges();
+        TestBed.tick();
+        await Promise.resolve();
+      }
+      fixture.detectChanges();
+    };
+    const settle = () => until(() => false, 20);
+
+    /** Opens the menu, and waits until the output has been looked at when it is expected to fit a tool. */
+    const openMenu = async (expectFit: boolean): Promise<void> => {
+      await TestBed.inject(PasteHintService).loadDetector();
+      state().sendOpen.set(true);
+      await until(() => !expectFit || state().sendView().fits.length > 0);
+    };
+
+    it('is off until there is output, and opens a menu once there is', async () => {
       await inRoot('base64');
       expect(sendButton().disabled).toBeTrue();
       type('#text-input', 'hello');
       expect(sendButton().disabled).toBeFalse();
       expect(sendButton().textContent).toContain('TEXT.SEND.LABEL');
+      sendButton().click();
+      await until(() => state().sendOpen());
+      expect(state().sendOpen()).toBeTrue();
     });
 
     it('puts the tool the output fits first, such as the JSON formatter for decoded JSON', async () => {
       await decodeJson();
       fixture.detectChanges();
       expect(output()).toBe('{"a":1}');
-      await openMenu();
-      expect(itemNames('TEXT.SEND.FITS')).toEqual(['TEXT.TOOL.format']);
-      const others = itemNames('TEXT.SEND.ALL');
-      expect(others.length).toBeGreaterThan(15);
-      expect(others).not.toContain('TEXT.TOOL.format');
-      expect(others).not.toContain('TEXT.TOOL.base64');
-      expect(others).not.toContain('TEXT.TOOL.uuid');
+      await openMenu(true);
+      const view = state().sendView();
+      expect(paths(view.fits)).toEqual(['/json/format']);
+      expect(paths(view.others)).not.toContain('/json/format');
+      expect(paths(view.others)).not.toContain('/text/base64');
+      expect(paths(view.others)).not.toContain('/text/uuid');
+      expect(view.others.length).toBeGreaterThan(15);
     });
 
-    it('labels each tool with its section', async () => {
+    it('offers only the other tools when the output fits nothing', async () => {
       await inRoot('separator');
       type('#text-input', 'a\nb');
-      await openMenu();
-      const row = items().find(item => item.textContent?.includes('TEXT.TOOL.format'))!;
-      expect(row.querySelector('.send-meta')?.textContent?.trim()).toBe('MAIN.TABS.JSON');
-    });
-
-    it('lists only the other tools when the output fits nothing', async () => {
-      await inRoot('separator');
-      type('#text-input', 'a\nb');
-      await openMenu();
-      expect(host().querySelector('.send-menu [role="group"][aria-label="TEXT.SEND.FITS"]')).toBeNull();
-      expect(itemNames('TEXT.SEND.ALL')).not.toContain('TEXT.TOOL.separator');
+      await openMenu(false);
+      expect(state().sendView().fits).toEqual([]);
+      expect(paths(state().sendView().others)).not.toContain('/text/separator');
+      expect(paths(state().sendView().others)).toContain('/text/hash');
     });
 
     it('opens the chosen tool with the output, even across Text and JSON', async () => {
       await decodeJson();
       fixture.detectChanges();
-      await openMenu();
+      await openMenu(true);
       const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-      items().find(item => item.textContent?.includes('TEXT.TOOL.format'))!.click();
-      await settle();
+      state().sendTo(state().sendView().fits[0]);
       expect(navigate).toHaveBeenCalledWith(['/json/format'], { queryParams: undefined });
       expect(TestBed.inject(ToolInputService).take('/json/format')).toEqual({ text: '{"a":1}', direction: undefined });
       expect(state().sendOpen()).toBeFalse();
@@ -778,10 +788,9 @@ describe('TextToolsComponent', () => {
     it('can send to a tool the output was not recognised for', async () => {
       await inRoot('separator');
       type('#text-input', 'a\nb');
-      await openMenu();
+      await openMenu(false);
       const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-      items().find(item => item.textContent?.includes('TEXT.TOOL.hash'))!.click();
-      await settle();
+      state().sendTo(state().sendView().others.find(item => item.path === '/text/hash')!);
       expect(navigate).toHaveBeenCalledWith(['/text/hash'], { queryParams: undefined });
       expect(TestBed.inject(ToolInputService).take('/text/hash')?.text).toBe('a,b');
     });
@@ -789,26 +798,25 @@ describe('TextToolsComponent', () => {
     it('sends a color by address, not as text', async () => {
       await inRoot('lines');
       type('#text-input', '#ff8800');
-      await openMenu();
+      await openMenu(true);
+      const color = state().sendView().fits.find(item => item.path === '/colors/inspector')!;
       const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-      items().find(item => item.textContent?.includes('SEARCH.DEST.INSPECTOR'))!.click();
-      await settle();
+      state().sendTo(color);
       expect(navigate).toHaveBeenCalledWith(['/colors/inspector'], { queryParams: { c: jasmine.stringMatching(/^#ff8800$/i) } });
       expect(TestBed.inject(ToolInputService).take('/colors/inspector')).toBeNull();
     });
 
-    it('does not keep the answer for the next time the menu opens', async () => {
+    it('looks at the output again each time the menu opens', async () => {
       await decodeJson();
       fixture.detectChanges();
-      await openMenu();
-      expect(state().sendView().fits.length).toBe(1);
-      sendButton().click();
-      await settle();
-      expect(state().sendOpen()).toBeFalse();
-      expect(state().sendView().fits).toEqual([]);
+      await openMenu(true);
+      expect(paths(state().sendView().fits)).toEqual(['/json/format']);
+      state().sendOpen.set(false);
+      fixture.detectChanges();
       type('#text-input', 'plain words');
-      await openMenu();
-      expect(state().sendOpen()).toBeTrue();
+      state().sendOpen.set(true);
+      await until(() => state().sendOpen());
+      await settle();
       expect(state().sendView().fits).toEqual([]);
     });
   });

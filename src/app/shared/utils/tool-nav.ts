@@ -81,7 +81,8 @@ const TOOL_GROUPS: Readonly<Record<ToolBase, readonly { readonly labelKey: strin
     { labelKey: 'TEXT.GROUP.GENERATE', tools: ['mock'] },
   ],
   ai: [
-    { labelKey: 'TEXT.GROUP.AI', tools: ['prompt', 'structured', 'mcp', 'tokens', 'context', 'window', 'chunks'] },
+    { labelKey: 'TEXT.GROUP.AI_BUILD', tools: ['prompt', 'structured', 'mcp'] },
+    { labelKey: 'TEXT.GROUP.AI_MEASURE', tools: ['tokens', 'context', 'window', 'chunks'] },
   ],
   frontend: [
     { labelKey: 'TEXT.GROUP.CSS', tools: ['shadow', 'radius', 'gradient'] },
@@ -153,8 +154,6 @@ export const TOOL_MENUS: Readonly<Record<string, readonly ToolNavGroup[]>> = {
   devops: toolNavGroups('devops'),
 };
 
-/** Sections whose tools are listed straight under the group caption, with no parent item to unfold. */
-export const FLAT_MENUS: readonly string[] = ['ai'];
 
 /** First path segment of the current URL ("json" for `/json/format?x=1`), kept up to date on navigation. */
 export function injectCurrentSection() {

@@ -12,7 +12,7 @@ import { ToolShortcutsService } from '../../services/tool-shortcuts.service';
 import { UiService } from '../../services/ui.service';
 import { groupTabs } from '../../utils/section-groups';
 import { sectionIcon } from '../../utils/section-icons';
-import { FLAT_MENUS, injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
+import { injectCurrentSection, isToolBase, TOOL_MENUS } from '../../utils/tool-nav';
 
 /** Desktop navigation: a collapsible Taiga sidebar with the main sections. Renders nothing on small screens. */
 @Component({
@@ -47,7 +47,6 @@ export class SidebarComponent {
     computation: (section, previous) => (isToolBase(section) ? new Set([section]) : (previous?.value ?? new Set<string>())),
   });
   protected readonly menus = TOOL_MENUS;
-  protected readonly flatMenus = FLAT_MENUS;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {

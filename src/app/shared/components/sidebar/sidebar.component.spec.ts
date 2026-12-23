@@ -34,7 +34,7 @@ describe('SidebarComponent', () => {
       ]
     }).compileComponents();
     TestBed.inject(TranslateService).setTranslation('en', {
-      NAV: { GROUP: { PINNED: 'Pinned', ASSETS: 'Assets', BUILD: 'Build', AI: 'AI', TOOLS: 'Tools', MORE: 'More' } }
+      NAV: { GROUP: { PINNED: 'Pinned', ASSETS: 'Assets', BUILD: 'Build', TOOLS: 'Tools', MORE: 'More' } }
     });
     TestBed.inject(TranslateService).use('en');
     fixture = TestBed.createComponent(HostComponent);
@@ -43,7 +43,7 @@ describe('SidebarComponent', () => {
 
   it('lists sections under labelled groups in a fixed order', () => {
     const labels = Array.from(el().querySelectorAll('.group-label'), node => node.textContent?.trim());
-    expect(labels).toEqual(['Assets', 'Build', 'AI', 'Tools', 'More']);
+    expect(labels).toEqual(['Assets', 'Build', 'Tools', 'More']);
     const hrefs = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href'));
     expect(hrefs.filter(href => !href?.startsWith('/json/') && !href?.startsWith('/ai/'))).toEqual(['/', '/icons', '/kit', '/about']);
   });
@@ -55,11 +55,23 @@ describe('SidebarComponent', () => {
     expect(links).toContain('/json/mock');
     expect(links).not.toContain('/json');
   });
-  it('lists the AI tools directly under the AI caption, with no parent to unfold', () => {
-    const links = Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href')).filter(href => href?.startsWith('/ai/'));
-    expect(links).toEqual(['/ai/prompt', '/ai/structured', '/ai/mcp', '/ai/tokens', '/ai/context', '/ai/window', '/ai/chunks']);
-    const parents = Array.from(el().querySelectorAll('button[tuiAsideItem]')).filter(node => node.textContent?.includes('MAIN.TABS.ai'));
-    expect(parents.length).toBe(0);
+  it('lists the AI tools under a parent that unfolds, in two captions, like the other tool sections', async () => {
+    const parent = () => Array.from(el().querySelectorAll('button[tuiAsideItem]')).find(node => node.textContent?.includes('MAIN.TABS.ai'))!;
+    expect(parent()).toBeTruthy();
+    expect(parent().getAttribute('aria-expanded')).not.toBe('true');
+    const aiLinks = () => Array.from(el().querySelectorAll('a[tuiAsideItem]'), node => node.getAttribute('href')).filter(href => href?.startsWith('/ai/'));
+    await TestBed.inject(Router).navigateByUrl('/ai/prompt');
+    fixture.detectChanges();
+    expect(parent().getAttribute('aria-expanded')).toBe('true');
+    expect(aiLinks()).toEqual(['/ai/prompt', '/ai/structured', '/ai/mcp', '/ai/tokens', '/ai/context', '/ai/window', '/ai/chunks']);
+    const captions = Array.from(el().querySelectorAll('.sub-label'), node => node.textContent?.trim()).filter(text => text?.startsWith('TEXT.GROUP.AI_'));
+    expect(captions).toEqual(['TEXT.GROUP.AI_BUILD', 'TEXT.GROUP.AI_MEASURE']);
+  });
+  it('shows the AI parent beside the JSON parent, both under the Tools caption', () => {
+    const parents = Array.from(el().querySelectorAll('button[tuiAsideItem]'), node => node.textContent?.trim()).filter(text => text?.startsWith('MAIN.TABS.'));
+    expect(parents).toEqual(['MAIN.TABS.ai', 'MAIN.TABS.json']);
+    const labels = Array.from(el().querySelectorAll('.group-label'), node => node.textContent?.trim());
+    expect(labels).not.toContain('AI');
   });
   it('unfolds the section of the current page and folds the other', async () => {
     const router = TestBed.inject(Router);
@@ -77,7 +89,7 @@ describe('SidebarComponent', () => {
     el().querySelector<HTMLButtonElement>('footer button')!.click();
     fixture.detectChanges();
     expect(el().querySelectorAll('.group-label').length).toBe(0);
-    expect(el().querySelectorAll('hr.group-rule').length).toBe(5);
+    expect(el().querySelectorAll('hr.group-rule').length).toBe(4);
     expect(el().querySelector('.version')).toBeNull();
   });
 
@@ -102,7 +114,7 @@ describe('SidebarComponent', () => {
     fixture.detectChanges();
     el().querySelector<HTMLButtonElement>('footer button')!.click();
     fixture.detectChanges();
-    expect(el().querySelectorAll('hr.group-rule').length).toBe(6);
+    expect(el().querySelectorAll('hr.group-rule').length).toBe(5);
     expect(el().querySelector('a[tuiAsideItem][href="/text/jwt"]')).not.toBeNull();
   });
   it('marks Dashboard active only on the home page', async () => {

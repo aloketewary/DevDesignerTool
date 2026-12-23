@@ -976,7 +976,8 @@
             "INSPECT": "Inspect and test",
             "VIEW": "Inspect",
             "DEV": "Developer",
-            "AI": "AI",
+            "AI_BUILD": "Prompts and schemas",
+            "AI_MEASURE": "Tokens and context",
             "CSS": "CSS",
             "LAYOUT": "Layout and type",
             "UNITS": "Units and sizes",
@@ -1134,7 +1135,6 @@
             "PINNED": "Pinned",
             "ASSETS": "Assets",
             "BUILD": "Build",
-            "AI": "AI",
             "TOOLS": "Tools",
             "MORE": "More"
         }
