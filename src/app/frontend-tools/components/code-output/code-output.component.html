@@ -9,4 +9,4 @@
   }
   <button tuiButton type="button" size="s" appearance="primary" (click)="copy()">Copy</button>
 </div>
-<pre class="code" tabindex="0" aria-label="Generated code"><code>{{ shown() }}</code></pre>
+<pre class="code" role="region" tabindex="0" [attr.aria-label]="label() + ' generated code'"><code>{{ shown() }}</code></pre>

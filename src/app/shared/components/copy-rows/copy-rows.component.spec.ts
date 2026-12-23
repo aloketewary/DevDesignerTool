@@ -16,6 +16,8 @@ describe('CopyRowsComponent', () => {
     fixture.detectChanges();
     const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button.copy-row');
     expect(buttons.length).toBe(2);
+    expect(buttons[1].getAttribute('aria-label')).toContain('RGB');
+    expect(buttons[1].getAttribute('aria-label')).toBe('RGB: rgb(255, 255, 255), APP.COPY.TEXT');
     buttons[1].click();
     fixture.detectChanges();
     expect(copyMessage).toHaveBeenCalledWith('rgb(255, 255, 255)');

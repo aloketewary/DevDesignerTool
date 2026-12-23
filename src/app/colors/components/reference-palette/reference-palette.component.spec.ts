@@ -38,6 +38,12 @@ describe('ReferencePaletteComponent', () => {
     fixture.detectChanges();
   }
 
+  it('keeps the visible palette heading without adding a page-level heading', async () => {
+    await create(() => of(JSON.parse(JSON.stringify(palette))));
+    expect(host().querySelector('h1')).toBeNull();
+    expect(host().querySelector('h2.reference-title')?.textContent?.trim()).toBe('Reference palette');
+  });
+
   it('renders a button per step with an accessible name', async () => {
     await create(() => of(JSON.parse(JSON.stringify(palette))));
     const steps = host().querySelectorAll('button.step');

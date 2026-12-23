@@ -17,5 +17,6 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.app-shell')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('app-header[role="banner"]')).toBeTruthy();
   });
 });

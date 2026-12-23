@@ -6,9 +6,8 @@ import { UtilService } from '../../../shared/services/util.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-copy-tile',
   template: `
-    <button type="button" class="tile" [attr.aria-label]="'Copy ' + value()" (click)="copy()">
-      <span class="tile-label">{{ label() }}</span>
-      <span class="tile-value">{{ value() }}</span>
+    <button type="button" class="tile" [attr.aria-label]="label() + ': ' + value() + ', Copy'" (click)="copy()">
+      <span class="tile-label">{{ label() }}</span><span class="tile-value">{{ value() }}</span>
     </button>
   `,
   styleUrls: ['./copy-tile.component.scss'],

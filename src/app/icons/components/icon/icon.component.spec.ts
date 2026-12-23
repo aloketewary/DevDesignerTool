@@ -52,7 +52,7 @@ describe('IconComponent', () => {
   const host = () => fixture.nativeElement as HTMLElement;
   const railButtons = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.collection-choice'));
 
-  async function create(options: { states?: CollectionState[]; params?: Record<string, string>; inventory?: InventoryStatus } = {}) {
+  async function create(options: { states?: CollectionState[]; params?: Record<string, string>; inventory?: InventoryStatus; small?: boolean } = {}) {
     collections = signal(options.states ?? [material, fa, mdi]);
     inventoryStatus = signal<InventoryStatus>(options.inventory ?? 'ready');
     catalog = { collections, inventoryStatus, retry: jasmine.createSpy('retry'), retryInventory: jasmine.createSpy('retryInventory') };
@@ -65,7 +65,7 @@ describe('IconComponent', () => {
         provideTranslateService(),
         { provide: Router, useValue: { navigate } },
         { provide: ActivatedRoute, useValue: { queryParamMap: of(queryParamMap), snapshot: { queryParamMap } } },
-        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false }) } },
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: options.small ?? false }) } },
         { provide: IconCatalogService, useValue: catalog }
       ]
     }).compileComponents();
@@ -83,6 +83,15 @@ describe('IconComponent', () => {
     await create();
     expect(host().querySelectorAll('button.icon-pack__icon').length).toBe(2);
     expect(component.selectedCatalogId()).toBe('material-filled');
+  });
+
+  it('shows the translated collection picker label on small screens', async () => {
+    await create({ small: true });
+    expect(component.isSmallDevice()).toBeTrue();
+    const picker = host().querySelector<HTMLButtonElement>('.filter-row button');
+    expect(picker).not.toBeNull();
+    expect(picker?.textContent?.trim()).toBe('Choose icon collection');
+    expect(picker?.getAttribute('aria-label')).toBe('Choose icon collection');
   });
 
   it('lists every catalog record with author, license, provenance, reason and ready entry count', async () => {

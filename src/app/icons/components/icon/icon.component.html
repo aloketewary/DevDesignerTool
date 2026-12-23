@@ -74,9 +74,11 @@
                 </button>
               }
               @if (isSmallDevice()) {
-                <button tuiIconButton type="button" appearance="outline" iconStart="@tui.more-vertical"
+                <button tuiButton type="button" size="s" appearance="outline" iconStart="@tui.more-vertical"
                   [attr.aria-label]="'ICONS.COLLECTIONS.CHOOSE' | translate"
-                  [tuiDropdown]="collectionMenu" [(tuiDropdownOpen)]="menuOpen"></button>
+                  [tuiDropdown]="collectionMenu" [(tuiDropdownOpen)]="menuOpen">
+                  {{'ICONS.COLLECTIONS.CHOOSE' | translate}}
+                </button>
               }
             </div>
           }

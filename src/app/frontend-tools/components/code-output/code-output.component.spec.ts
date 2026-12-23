@@ -17,8 +17,13 @@ describe('CodeOutputComponent', () => {
   });
 
   it('shows the code and no format switch for a single output', () => {
+    fixture.componentRef.setInput('label', 'Base size');
     fixture.detectChanges();
-    expect(host().querySelector('.code')?.textContent).toBe('a { color: red; }');
+    const code = host().querySelector('.code') as HTMLPreElement;
+    expect(code.textContent).toBe('a { color: red; }');
+    expect(code.getAttribute('role')).toBe('region');
+    expect(code.getAttribute('aria-label')).toBe('Base size generated code');
+    expect(code.tabIndex).toBe(0);
     expect(host().querySelector('tui-segmented')).toBeNull();
   });
 

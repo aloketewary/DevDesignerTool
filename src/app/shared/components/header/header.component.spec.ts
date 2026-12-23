@@ -29,8 +29,10 @@ const tabs = [
 describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let header: HeaderComponent;
+  let smallScreen: boolean;
 
   beforeEach(async () => {
+    smallScreen = true;
     localStorage.removeItem('tuiDark');
     localStorage.removeItem('favoriteTools');
     localStorage.removeItem('recentTools');
@@ -41,8 +43,8 @@ describe('HeaderComponent', () => {
         provideTaiga(),
         provideTranslateService(),
         { provide: UiService, useValue: { getMainTabs: () => of(tabs) } },
-        // The menu button and drawer only render on small screens, so these tests pin the viewport to small.
-        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: true, breakpoints: {} }) } }
+        // These tests control the viewport breakpoint without a browser resize.
+        { provide: BreakpointObserver, useValue: { observe: () => of({ matches: smallScreen, breakpoints: {} }) } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
@@ -59,6 +61,18 @@ describe('HeaderComponent', () => {
   it('renders the app bar with a menu button', () => {
     expect(fixture.nativeElement.querySelector('tui-app-bar')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('button[aria-label="APP.HEADER.MENU"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('button[aria-label="SEARCH.OPEN"]')).toBeTruthy();
+  });
+
+  it('uses the visible search text as its desktop accessible name', () => {
+    fixture.destroy();
+    smallScreen = false;
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const search = fixture.nativeElement.querySelector('button.search-trigger') as HTMLButtonElement;
+    expect(search.getAttribute('aria-label')).toBe(
+      search.querySelector('.search-text')?.textContent?.trim() + ' ' + search.querySelector('.shortcut')?.textContent?.trim()
+    );
   });
 
   it('keeps the drawer closed until the menu button opens it', () => {

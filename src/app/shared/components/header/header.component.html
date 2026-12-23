@@ -22,7 +22,7 @@
       type="button"
       class="search-trigger"
       aria-keyshortcuts="Control+K Meta+K"
-      [attr.aria-label]="'SEARCH.OPEN' | translate"
+      [attr.aria-label]="('SEARCH.PLACEHOLDER.ALL' | translate) + ' ' + shortcut"
       (click)="search.open()"
     >
       <tui-icon aria-hidden="true" icon="@tui.search" />

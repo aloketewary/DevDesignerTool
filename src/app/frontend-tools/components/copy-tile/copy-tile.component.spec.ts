@@ -23,7 +23,8 @@ describe('CopyTileComponent', () => {
   it('shows the label and value, and copies the value on click', () => {
     const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
     expect(button.textContent).toContain('rem');
-    expect(button.getAttribute('aria-label')).toBe('Copy 1.5rem');
+    expect(button.getAttribute('aria-label')).toBe('rem: 1.5rem, Copy');
+
     button.click();
     expect(copied).toEqual(['1.5rem']);
   });
